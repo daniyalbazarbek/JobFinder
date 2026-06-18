@@ -90,10 +90,18 @@ ok "Migrations applied"
 info "Running containers:"
 docker compose ps
 
+# ─── extract nginx port from docker-compose.yml ───────────
+NGINX_PORT=$(grep -A2 'nginx:' docker-compose.yml | grep -oP '"\K[0-9]+(?=:80)' | head -1)
+if [ -z "$NGINX_PORT" ]; then
+    NGINX_PORT=8000
+fi
+
 echo ""
 echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}  Setup complete!${NC}"
 echo -e "${GREEN}========================================${NC}"
+echo ""
+echo -e "  ${GREEN}App URL:${NC} http://localhost:${NGINX_PORT}"
 echo ""
 echo -e "  ${CYAN}npm run dev${NC}      — start Vite dev server"
 echo -e "  ${CYAN}php artisan serve${NC} — start Laravel dev server"
