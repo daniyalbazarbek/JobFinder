@@ -25,6 +25,7 @@ check_cmd php
 check_cmd composer
 check_cmd node
 check_cmd npm
+check_cmd docker
 
 echo ""
 
@@ -53,43 +54,49 @@ else
     ok "Application key already set"
 fi
 
-if php -r "echo file_exists('database/database.sqlite') ? '1' : '0';" 2>/dev/null | grep -q 1; then
-    ok "SQLite database already exists"
-else
-    info "Creating SQLite database..."
-    touch database/database.sqlite
-    ok "SQLite database created"
-fi
-
 if [ ! -d vendor ] || [ ! -d node_modules ]; then
     warn "Something went wrong — vendor or node_modules is missing."
     exit 1
 fi
 
-echo ""
-echo -e "${GREEN}========================================${NC}"
-echo -e "${GREEN}  Setup complete!${NC}"
-echo -e "${GREEN}========================================${NC}"
-echo ""
 # ─── npm run build ────────────────────────────────────────
 info "Building frontend assets..."
 npm run build
 ok "Frontend built"
-
-# ─── php artisan migrate ──────────────────────────────────
-info "Running database migrations..."
-php artisan migrate --force
-ok "Migrations applied"
 
 # ─── sudo chmod -R 777 . ──────────────────────────────────
 info "Setting permissions for Docker (chmod -R 777)..."
 sudo chmod -R 777 .
 ok "Permissions set"
 
-echo -e "  ${CYAN}npm run build${NC}    — build frontend assets"
+# ─── docker compose up ─────────────────────────────────────
+info "Starting Docker containers..."
+docker compose up -d
+ok "Docker containers started"
+
+# ─── wait for MySQL ────────────────────────────────────────
+info "Waiting for MySQL to be ready..."
+until docker compose exec -T mysql mysqladmin ping -h localhost --silent 2>/dev/null; do
+    sleep 1
+done
+ok "MySQL is ready"
+
+# ─── php artisan migrate (inside container) ────────────────
+info "Running database migrations..."
+docker compose exec -T app php artisan migrate --force
+ok "Migrations applied"
+
+# ─── show status ───────────────────────────────────────────
+info "Running containers:"
+docker compose ps
+
+echo ""
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}  Setup complete!${NC}"
+echo -e "${GREEN}========================================${NC}"
+echo ""
 echo -e "  ${CYAN}npm run dev${NC}      — start Vite dev server"
 echo -e "  ${CYAN}php artisan serve${NC} — start Laravel dev server"
-echo -e "  ${CYAN}php artisan migrate${NC} — run database migrations"
 echo ""
 echo -e "  Or run everything together:"
 echo -e "  ${CYAN}composer dev${NC}"

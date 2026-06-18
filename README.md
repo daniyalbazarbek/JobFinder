@@ -5,31 +5,57 @@
 git clone <repo-url>
 cd <project-dir>
 
-# Запустить установку (composer install, npm install, .env, key:generate)
+# Запустить установку (всё ниже выполняется автоматически)
 ./setup.sh
-
-# Запустить через Docker
-docker compose up -d
-
-# Запустить dev-сервер
-php artisan serve
-npm run dev
 ```
 
 Скрипт `setup.sh` автоматически:
-- Проверяет наличие PHP, Composer, Node.js и npm
-- Копирует `.env.example` в `.env`, если его нет
-- Устанавливает PHP-зависимости (`composer install`)
-- Устанавливает JS-зависимости (`npm install`)
-- Генерирует ключ приложения, если не задан
-- Создаёт SQLite базу данных, если её нет
 
-После установки доступные команды:
+1. **Проверяет инструменты** — PHP, Composer, Node.js, npm, Docker
+2. **Копирует `.env.example` → `.env`** (если `.env` ещё не существует)
+3. **Устанавливает зависимости** — `composer install` и `npm install`
+4. **Генерирует APP_KEY** — `php artisan key:generate` (если пусто)
+5. **Собирает frontend** — `npm run build`
+6. **Выставляет права** — `sudo chmod -R 777 .`
+7. **Запускает Docker-контейнеры** — `docker compose up -d` (app, nginx, mysql)
+8. **Ждёт готовности MySQL** — опрашивает `mysqladmin ping` до успешного ответа
+9. **Запускает миграции** — `docker compose exec -T app php artisan migrate --force` (внутри контейнера)
+10. **Выводит статус контейнеров** — `docker compose ps`
+
+> **Важно:** миграции выполняются **внутри Docker-контейнера**, а не на хосте, поэтому `DB_HOST=mysql` в `.env` работает корректно. Контейнер MySQL уже запущен после `setup.sh` — отдельно `docker compose up -d` запускать не нужно.
+
+## База данных (MySQL в Docker)
+
+База данных MySQL 8.0 поднимается в Docker-контейнере. Настройки в `.env`:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=mysql          # имя Docker-сервиса
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=laravel
+DB_PASSWORD=laravel
+```
+
+Порт `3306` проброшен на хост — можно подключаться внешними клиентами (DBeaver, DataGrip и т.д.).
+
+## Доступные команды
 
 | Команда | Описание |
 |---------|----------|
-| `php artisan serve` | Запустить Laravel dev server |
-| `npm run dev` | Запустить Vite dev server |
+| `docker compose ps` | Показать статус контейнеров |
+| `docker compose up -d` | Запустить все контейнеры |
+| `docker compose down` | Остановить все контейнеры |
+| `docker compose exec app php artisan migrate` | Запустить миграции |
+| `docker compose exec app php artisan serve` | Laravel dev server (внутри контейнера) |
+| `npm run dev` | Vite dev server (на хосте) |
 | `npm run build` | Собрать frontend-ассеты |
-| `php artisan migrate` | Запустить миграции БД |
-| `composer dev` | Запустить всё вместе (сервер + queue + Vite) |
+| `composer dev` | Запустить всё вместе |
+
+## Доступ
+
+После запуска `./setup.sh` приложение доступно по адресу:
+
+```
+http://localhost:8000
+```
