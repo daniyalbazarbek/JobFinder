@@ -26,6 +26,11 @@ check_cmd composer
 check_cmd node
 check_cmd npm
 check_cmd docker
+if ! docker compose version &>/dev/null; then
+    err "docker compose is not available. Please install Docker Compose plugin."
+    exit 1
+fi
+ok "docker compose found"
 
 echo ""
 
@@ -71,19 +76,19 @@ ok "Permissions set"
 
 # ─── docker compose up ─────────────────────────────────────
 info "Starting Docker containers..."
-docker compose up -d
+docker compose up -d --force-recreate
 ok "Docker containers started"
 
 # ─── wait for MySQL ────────────────────────────────────────
 info "Waiting for MySQL to be ready..."
-until docker compose exec -T mysql mysqladmin ping -h localhost --silent 2>/dev/null; do
+until docker compose exec -T --workdir /var/www app php -r '$s=@fsockopen("mysql",3306,$errno,$errstr,5); if ($s) { fclose($s); exit(0); } exit(1);' 2>/dev/null; do
     sleep 1
 done
 ok "MySQL is ready"
 
 # ─── php artisan migrate (inside container) ────────────────
 info "Running database migrations..."
-docker compose exec -T app php artisan migrate --force
+docker compose exec -T --workdir /var/www app php artisan migrate --force
 ok "Migrations applied"
 
 # ─── show status ───────────────────────────────────────────
@@ -91,7 +96,7 @@ info "Running containers:"
 docker compose ps
 
 # ─── extract nginx port from docker-compose.yml ───────────
-NGINX_PORT=$(grep -A2 'nginx:' docker-compose.yml | grep -oP '"\K[0-9]+(?=:80)' | head -1)
+NGINX_PORT=$(awk -F: '/:[[:space:]]*"?80"?/ { gsub(/[^0-9]/, "", $1); print $1; exit }' docker-compose.yml || true)
 if [ -z "$NGINX_PORT" ]; then
     NGINX_PORT=8000
 fi
