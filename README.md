@@ -8,6 +8,9 @@ cd <project-dir>
 # Запустить установку (composer install, npm install, .env, key:generate)
 ./setup.sh
 
+# Запустить через Docker
+docker compose up -d
+
 # Запустить dev-сервер
 php artisan serve
 npm run dev

@@ -71,6 +71,17 @@ echo -e "${GREEN}========================================${NC}"
 echo -e "${GREEN}  Setup complete!${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo ""
+# ─── npm run build ────────────────────────────────────────
+info "Building frontend assets..."
+npm run build
+ok "Frontend built"
+
+# ─── php artisan migrate ──────────────────────────────────
+info "Running database migrations..."
+php artisan migrate --force
+ok "Migrations applied"
+
+# ─── sudo chmod -R 777 . ──────────────────────────────────
 info "Setting permissions for Docker (chmod -R 777)..."
 sudo chmod -R 777 .
 ok "Permissions set"
