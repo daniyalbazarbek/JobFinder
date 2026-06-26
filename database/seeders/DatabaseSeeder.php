@@ -2,22 +2,49 @@
 
 namespace Database\Seeders;
 
+use App\Models\Application;
+use App\Models\Company;
+use App\Models\Resume;
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Vacancy;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $employers = User::factory(5)->employer()->create();
+        $applicants = User::factory(15)->applicant()->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $employers->each(function (User $employer) {
+            $company = Company::factory()->create([
+                'user_id' => $employer->id,
+            ]);
+
+            Vacancy::factory(fake()->numberBetween(3, 8))
+                ->create(['company_id' => $company->id]);
+        });
+
+        $applicants->each(function (User $applicant) {
+            Resume::factory(fake()->numberBetween(1, 2))
+                ->create(['user_id' => $applicant->id]);
+        });
+
+        $vacancies = Vacancy::all();
+        $vacancies->each(function (Vacancy $vacancy) use ($applicants) {
+            $randomApplicants = $applicants->random(fake()->numberBetween(0, 4));
+
+            $randomApplicants->each(function (User $applicant) use ($vacancy) {
+                $resume = $applicant->resumes()->inRandomOrder()->first();
+
+                if ($resume) {
+                    Application::factory()->create([
+                        'vacancy_id' => $vacancy->id,
+                        'user_id' => $applicant->id,
+                        'resume_id' => $resume->id,
+                    ]);
+                }
+            });
+        });
     }
 }
