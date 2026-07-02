@@ -13,17 +13,17 @@ abstract class BaseRepository implements BaseRepositoryInterface
 
     public function all()
     {
-        return $this->model->query->all();
+        return $this->model->query()->get();
     }
 
     public function find(int $id)
     {
-        return $this->model->query->findOrFail($id);
+        return $this->model->query()->findOrFail($id);
     }
 
     public function create(array $data)
     {
-        return $this->model->query->create($data);
+        return $this->model->query()->create($data);
     }
 
     public function update(int $id, array $data)

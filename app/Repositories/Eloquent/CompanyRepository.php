@@ -3,9 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Company;
-use App\Repositories\Interfaces\VacancyRepositoryInterface;
+use App\Repositories\Interfaces\CompanyRepositoryInterface;
 
-class CompanyRepository extends BaseRepository implements VacancyRepositoryInterface
+class CompanyRepository extends BaseRepository implements CompanyRepositoryInterface
 {
     public function __construct(Company $company)
     {
