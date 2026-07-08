@@ -21,9 +21,12 @@ cd hh
 5. **Собирает frontend** — `npm run build`
 6. **Выставляет права** — `sudo chmod -R 777 .`
 7. **Запускает Docker-контейнеры** — `docker compose up -d` (app, nginx, mysql)
-8. **Ждёт готовности MySQL** — опрашивает `mysqladmin ping` до успешного ответа
+8. **Ждёт готовности MySQL** — опрашивает порт 3306 до успешного ответа
 9. **Запускает миграции** — `docker compose exec -T app php artisan migrate --force` (внутри контейнера)
-10. **Выводит статус контейнеров** — `docker compose ps`
+10. **Настраивает JWT** — публикует `config/jwt.php` и генерирует `JWT_SECRET`, если он отсутствует
+11. **Сбрасывает кэш конфигурации** и перезапускает контейнер приложения
+12. **Проверяет JWT** — setup завершится с ошибкой, если Laravel не видит JWT secret
+13. **Выводит статус контейнеров** — `docker compose ps`
 
 ### Вариант 2: через Makefile
 
@@ -36,13 +39,40 @@ make setup
 1. **Копирует `.env.example` → `.env`** (если `.env` ещё не существует)
 2. **Собирает и запускает Docker-контейнеры** — `docker compose up -d --build`
 3. **Ждёт готовности MySQL** — опрашивает порт 3306 до успешного ответа
-4. **Устанавливает зависимости** — `composer install` (внутри контейнера)
+4. **Устанавливает зависимости** — `composer install`
 5. **Запускает миграции** — `php artisan migrate --force` (внутри контейнера)
 6. **Генерирует APP_KEY** — `php artisan key:generate` (если пусто)
-7. **Выводит статус контейнеров** — `docker compose ps`
+7. **Настраивает JWT** — публикует конфигурацию и генерирует `JWT_SECRET`, если он отсутствует
+8. **Сбрасывает кэш**, перезапускает контейнер приложения и проверяет JWT secret
+9. **Выводит статус контейнеров** — `docker compose ps`
 
 > После выполнения `./setup.sh` или `make setup` контейнеры запускаются автоматически, поэтому команду
 `docker compose up -d` выполнять не требуется.
+
+## JWT
+
+Команды `./setup.sh` и `make setup` автоматически:
+
+1. Публикуют конфигурацию пакета в `config/jwt.php`, если файл ещё не существует.
+2. Генерируют `JWT_SECRET` в `.env`, если значение отсутствует или пустое.
+3. Очищают кэш конфигурации Laravel.
+4. Перезапускают контейнер `app` и проверяют, что Laravel видит секрет.
+
+Запускайте скрипт с точным именем файла:
+
+```bash
+./setup.sh
+```
+
+Если Laravel показывает `Tymon\JWTAuth\Exceptions\JWTException: Secret is not set`, выполните:
+
+```bash
+docker compose exec -T app php artisan jwt:secret --force
+docker compose exec -T app php artisan config:clear
+docker compose restart app
+```
+
+Затем убедитесь, что в `.env` появилась непустая строка `JWT_SECRET=...`, и обновите страницу. Старую страницу ошибки в браузере можно обновить через `Cmd+Shift+R` на macOS или `Ctrl+Shift+R` на Windows/Linux.
 
 ## База данных (MySQL в Docker)
 

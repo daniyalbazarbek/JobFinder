@@ -35,6 +35,29 @@ setup:
 	else \
 		echo "[INFO] APP_KEY already set"; \
 	fi
+	@if [ ! -f config/jwt.php ]; then \
+		echo "[INFO] Publishing JWT config..."; \
+		$(EXEC) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
+		echo "[INFO] JWT config published"; \
+	else \
+		echo "[INFO] JWT config already published"; \
+	fi
+	@JWT_SECRET=$$(grep ^JWT_SECRET= .env | cut -d= -f2 || true); \
+	if [ -z "$$JWT_SECRET" ]; then \
+		echo "[INFO] Generating JWT secret..."; \
+		$(EXEC) php artisan jwt:secret --force; \
+		echo "[INFO] JWT secret generated"; \
+	else \
+		echo "[INFO] JWT secret already set"; \
+	fi
+	@echo "[INFO] Clearing config cache..."; \
+	$(EXEC) php artisan config:clear; \
+	echo "[INFO] Config cache cleared"
+	@echo "[INFO] Restarting application container..."
+	@$(DOCKER) restart app
+	@echo "[INFO] Verifying JWT secret..."
+	@$(DOCKER) exec -T --workdir /var/www app php -r 'require "vendor/autoload.php"; $$app = require "bootstrap/app.php"; $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(blank(config("jwt.secret")) ? 1 : 0);'
+	@echo "[INFO] JWT secret is available to Laravel"
 	@$(DOCKER) ps
 	@echo ""
 	@echo "[OK] Setup complete! App URL: http://localhost:8000"

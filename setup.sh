@@ -91,6 +91,36 @@ info "Running database migrations..."
 docker compose exec -T --workdir /var/www app php artisan migrate --force
 ok "Migrations applied"
 
+# ─── JWT setup (inside container) ───────────────────────────
+if [ ! -f config/jwt.php ]; then
+    info "Publishing JWT config..."
+    docker compose exec -T --workdir /var/www app php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"
+    ok "JWT config published"
+else
+    ok "JWT config already published"
+fi
+
+JWT_SECRET=$(grep ^JWT_SECRET= .env | cut -d= -f2 || true)
+if [ -z "$JWT_SECRET" ]; then
+    info "Generating JWT secret..."
+    docker compose exec -T --workdir /var/www app php artisan jwt:secret --force
+    ok "JWT secret generated"
+else
+    ok "JWT secret already set"
+fi
+
+info "Clearing config cache..."
+docker compose exec -T --workdir /var/www app php artisan config:clear
+ok "Config cache cleared"
+
+info "Restarting application container..."
+docker compose restart app
+ok "Application container restarted"
+
+info "Verifying JWT secret..."
+docker compose exec -T --workdir /var/www app php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(blank(config("jwt.secret")) ? 1 : 0);'
+ok "JWT secret is available to Laravel"
+
 # ─── show status ───────────────────────────────────────────
 info "Running containers:"
 docker compose ps
