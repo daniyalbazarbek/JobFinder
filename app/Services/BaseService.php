@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Repositories\Interfaces\BaseRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
 abstract class BaseService
 {
@@ -10,22 +12,22 @@ abstract class BaseService
     {
     }
 
-    public function all()
+    public function all(): Collection
     {
         return $this->repository->all();
     }
 
-    public function find(int $id)
+    public function find(int $id): Model
     {
         return $this->repository->find($id);
     }
 
-    public function create(array $data)
+    public function create(array $data): Model
     {
         return $this->repository->create($data);
     }
 
-    public function update(int $id, array $data)
+    public function update(int $id, array $data): Model
     {
         return $this->repository->update($id, $data);
     }
