@@ -1,11 +1,11 @@
 <?php
 
-use App\Http\Controllers\ApplicationController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CompanyController;
-use App\Http\Controllers\ResumeController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\VacancyController;
+use App\Http\Controllers\Api\ApplicationController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CompanyController;
+use App\Http\Controllers\Api\ResumeController;
+use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\VacancyController;
 use Illuminate\Support\Facades\Route;
 
 //Route::get('/user', function (Request $request) {
