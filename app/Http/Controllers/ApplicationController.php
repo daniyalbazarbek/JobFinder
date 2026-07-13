@@ -8,6 +8,7 @@ use App\Http\Resources\ApplicationResource;
 use App\Services\ApplicationService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ApplicationController extends Controller
 {
@@ -26,7 +27,7 @@ class ApplicationController extends Controller
 
         return (new ApplicationResource($application))
             ->response()
-            ->setStatusCode(201);
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function show(int $id): ApplicationResource
@@ -43,6 +44,6 @@ class ApplicationController extends Controller
     {
         $this->applicationService->delete($id);
 
-        return response()->json(null, 204);
+        return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }

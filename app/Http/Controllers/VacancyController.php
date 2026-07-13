@@ -8,6 +8,7 @@ use App\Http\Resources\VacancyResource;
 use App\Services\VacancyService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class VacancyController extends Controller
 {
@@ -26,7 +27,7 @@ class VacancyController extends Controller
 
         return (new VacancyResource($vacancy))
             ->response()
-            ->setStatusCode(201);
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function show(int $id): VacancyResource
@@ -43,6 +44,6 @@ class VacancyController extends Controller
     {
         $this->vacancyService->delete($id);
 
-        return response()->json(null, 204);
+        return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }

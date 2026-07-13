@@ -8,6 +8,7 @@ use App\Http\Resources\ResumeResource;
 use App\Services\ResumeService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ResumeController extends Controller
 {
@@ -26,7 +27,7 @@ class ResumeController extends Controller
 
         return (new ResumeResource($resume))
             ->response()
-            ->setStatusCode(201);
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function show(int $id): ResumeResource
@@ -43,6 +44,6 @@ class ResumeController extends Controller
     {
         $this->resumeService->delete($id);
 
-        return response()->json(null, 204);
+        return response()->json(null, Response::HTTP_NO_CONTENT);
     }
 }
