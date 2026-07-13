@@ -66,7 +66,8 @@
                     <div>
                         <div class="mb-2 flex items-center justify-between gap-4">
                             <label for="password" class="block text-sm font-semibold text-slate-700">Пароль</label>
-                            <a href="#" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Забыли
+                            <a href="{{route('forgot-password')}}"
+                               class="text-sm font-semibold text-blue-600 hover:text-blue-700">Забыли
                                 пароль?</a>
                         </div>
                         <div class="relative">
