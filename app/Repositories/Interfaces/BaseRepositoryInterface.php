@@ -9,11 +9,11 @@ interface BaseRepositoryInterface
 {
     public function all(): Collection;
 
-    public function find(int $id): Model;
+    public function show(Model $model): Model;
 
     public function create(array $data): Model;
 
-    public function update(int $id, array $data): Model;
+    public function update(Model $model, array $data): Model;
 
-    public function delete(int $id): bool;
+    public function delete(Model $model): bool;
 }

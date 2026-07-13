@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Resume\StoreResumeRequest;
 use App\Http\Requests\Resume\UpdateResumeRequest;
 use App\Http\Resources\ResumeResource;
+use App\Models\Resume;
 use App\Services\ResumeService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
@@ -30,19 +31,19 @@ class ResumeController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(int $id): ResumeResource
+    public function show(Resume $resume): ResumeResource
     {
-        return new ResumeResource($this->resumeService->find($id));
+        return new ResumeResource($this->resumeService->show($resume));
     }
 
-    public function update(UpdateResumeRequest $request, int $id): ResumeResource
+    public function update(UpdateResumeRequest $request, Resume $resume): ResumeResource
     {
-        return new ResumeResource($this->resumeService->update($id, $request->validated()));
+        return new ResumeResource($this->resumeService->update($resume, $request->validated()));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Resume $resume): JsonResponse
     {
-        $this->resumeService->delete($id);
+        $this->resumeService->delete($resume);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
@@ -30,19 +31,19 @@ class UserController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(int $id): UserResource
+    public function show(User $user): UserResource
     {
-        return new UserResource($this->userService->find($id));
+        return new UserResource($this->userService->show($user));
     }
 
-    public function update(UpdateUserRequest $request, int $id): UserResource
+    public function update(UpdateUserRequest $request, User $user): UserResource
     {
-        return new UserResource($this->userService->update($id, $request->validated()));
+        return new UserResource($this->userService->update($user, $request->validated()));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(User $user): JsonResponse
     {
-        $this->userService->delete($id);
+        $this->userService->delete($user);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }

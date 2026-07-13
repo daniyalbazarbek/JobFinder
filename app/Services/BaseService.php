@@ -17,9 +17,9 @@ abstract class BaseService
         return $this->repository->all();
     }
 
-    public function find(int $id): Model
+    public function show(Model $model): Model
     {
-        return $this->repository->find($id);
+        return $this->repository->show($model);
     }
 
     public function create(array $data): Model
@@ -27,13 +27,13 @@ abstract class BaseService
         return $this->repository->create($data);
     }
 
-    public function update(int $id, array $data): Model
+    public function update(Model $model, array $data): Model
     {
-        return $this->repository->update($id, $data);
+        return $this->repository->update($model, $data);
     }
 
-    public function delete(int $id): bool
+    public function delete(Model $model): bool
     {
-        return $this->repository->delete($id);
+        return $this->repository->delete($model);
     }
 }

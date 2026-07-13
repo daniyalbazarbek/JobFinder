@@ -17,9 +17,9 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $this->model->query()->get();
     }
 
-    public function find(int $id): Model
+    public function show(Model $model): Model
     {
-        return $this->model->query()->findOrFail($id);
+        return $model;
     }
 
     public function create(array $data): Model
@@ -27,16 +27,15 @@ abstract class BaseRepository implements BaseRepositoryInterface
         return $this->model->query()->create($data);
     }
 
-    public function update(int $id, array $data): Model
+    public function update(Model $model, array $data): Model
     {
-        $model = $this->find($id);
         $model->update($data);
 
         return $model;
     }
 
-    public function delete(int $id): bool
+    public function delete(Model $model): bool
     {
-        return $this->find($id)->delete();
+        return $model->delete();
     }
 }

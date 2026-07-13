@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Company\StoreCompanyRequest;
 use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Http\Resources\CompanyResource;
+use App\Models\Company;
 use App\Services\CompanyService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
@@ -30,19 +31,19 @@ class CompanyController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(int $id): CompanyResource
+    public function show(Company $company): CompanyResource
     {
-        return new CompanyResource($this->companyService->find($id));
+        return new CompanyResource($this->companyService->show($company));
     }
 
-    public function update(UpdateCompanyRequest $request, int $id): CompanyResource
+    public function update(UpdateCompanyRequest $request, Company $company): CompanyResource
     {
-        return new CompanyResource($this->companyService->update($id, $request->validated()));
+        return new CompanyResource($this->companyService->update($company, $request->validated()));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Company $company): JsonResponse
     {
-        $this->companyService->delete($id);
+        $this->companyService->delete($company);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }

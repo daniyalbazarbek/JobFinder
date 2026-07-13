@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Http\Requests\Application\UpdateApplicationRequest;
 use App\Http\Resources\ApplicationResource;
+use App\Models\Application;
 use App\Services\ApplicationService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
@@ -30,19 +31,19 @@ class ApplicationController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function show(int $id): ApplicationResource
+    public function show(Application $application): ApplicationResource
     {
-        return new ApplicationResource($this->applicationService->find($id));
+        return new ApplicationResource($this->applicationService->show($application));
     }
 
-    public function update(UpdateApplicationRequest $request, int $id): ApplicationResource
+    public function update(UpdateApplicationRequest $request, Application $application): ApplicationResource
     {
-        return new ApplicationResource($this->applicationService->update($id, $request->validated()));
+        return new ApplicationResource($this->applicationService->update($application, $request->validated()));
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Application $application): JsonResponse
     {
-        $this->applicationService->delete($id);
+        $this->applicationService->delete($application);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }
