@@ -8,9 +8,9 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VacancyController;
 use Illuminate\Support\Facades\Route;
 
-//Route::get('/user', function (Request $request) {
+// Route::get('/user', function (Request $request) {
 //    return $request->user();
-//})->middleware('auth:sanctum');
+// })->middleware('auth:sanctum');
 
 Route::apiResource('users', UserController::class);
 Route::apiResource('companies', CompanyController::class);
@@ -18,8 +18,8 @@ Route::apiResource('resumes', ResumeController::class);
 Route::apiResource('vacancies', VacancyController::class);
 Route::apiResource('applications', ApplicationController::class);
 
-
 Route::prefix('auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register']);
     Route::post('login', [AuthController::class, 'login']);
 
     Route::middleware('auth:api')->group(function () {

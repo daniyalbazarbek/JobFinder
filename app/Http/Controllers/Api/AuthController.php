@@ -3,73 +3,49 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
+use App\Http\Requests\Auth\LoginRequest;
+use App\Http\Requests\User\StoreUserRequest;
+use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
-    /**
-     * Get a JWT via given credentials.
-     *
-     * @return JsonResponse
-     */
-    public function login()
-    {
-        $credentials = request(['email', 'password']);
+    public function __construct(protected AuthService $authService) {}
 
-        if (!$token = auth()->attempt($credentials)) {
+    public function register(StoreUserRequest $request): JsonResponse
+    {
+        return response()->json(
+            $this->authService->register($request->validated()),
+            Response::HTTP_CREATED,
+        );
+    }
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $tokenData = $this->authService->login($request->validated());
+
+        if ($tokenData === null) {
             return response()->json(['error' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
         }
 
-        return $this->respondWithToken($token);
+        return response()->json($tokenData);
     }
 
-    /**
-     * Get the authenticated User.
-     *
-     * @return JsonResponse
-     */
-    public function me()
+    public function me(): JsonResponse
     {
-        return response()->json(auth()->user());
+        return response()->json($this->authService->user());
     }
 
-    /**
-     * Log the user out (Invalidate the token).
-     *
-     * @return JsonResponse
-     */
-    public function logout()
+    public function logout(): JsonResponse
     {
-        auth()->logout();
+        $this->authService->logout();
 
         return response()->json(['message' => 'Successfully logged out']);
     }
 
-    /**
-     * Refresh a token.
-     *
-     * @return JsonResponse
-     */
-    public function refresh()
+    public function refresh(): JsonResponse
     {
-        return $this->respondWithToken(auth()->refresh());
-    }
-
-    /**
-     * Get the token array structure.
-     *
-     * @param string $token
-     *
-     * @return JsonResponse
-     */
-    protected function respondWithToken($token)
-    {
-        return response()->json([
-            'access_token' => $token,
-            'token_type' => 'bearer',
-            'expires_in' => auth()->factory()->getTTL() * 60
-        ]);
+        return response()->json($this->authService->refresh());
     }
 }

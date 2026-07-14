@@ -11,4 +11,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     {
         parent::__construct($user);
     }
+
+    public function create(array $data): User
+    {
+        return User::query()->create($data);
+    }
 }
