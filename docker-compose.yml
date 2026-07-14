@@ -10,6 +10,16 @@ services:
     depends_on:
       - mysql
 
+  node:
+    image: node:22-alpine
+    working_dir: /var/www
+    profiles:
+      - tools
+    environment:
+      NPM_CONFIG_CACHE: /tmp/npm-cache
+    volumes:
+      - .:/var/www
+
   nginx:
     image: nginx:alpine
     container_name: laravel_nginx

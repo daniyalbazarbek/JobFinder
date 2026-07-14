@@ -3,6 +3,9 @@
 
 DOCKER = docker compose
 EXEC   = docker compose exec app
+EXEC_T = docker compose exec -T app
+COMPOSER = docker compose exec -T --user "$$(id -u):$$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer
+NODE   = docker compose run --rm --user "$$(id -u):$$(id -g)" node
 
 # ============================================
 #  Полная установка
@@ -20,24 +23,21 @@ setup:
 		sleep 1; \
 	done
 	@echo "[INFO] MySQL is ready"
-	@if [ ! -d vendor ]; then \
-		echo "[INFO] Installing Composer dependencies..."; \
-		composer install --no-interaction --prefer-dist; \
-		echo "[INFO] Composer dependencies installed"; \
-	else \
-		echo "[INFO] vendor/ already exists, skipping composer install"; \
-	fi
-	@$(EXEC) php artisan migrate --force
+	@echo "[INFO] Installing Composer dependencies..."
+	@$(COMPOSER) install --no-interaction --prefer-dist
+	@echo "[INFO] Composer dependencies installed"
+	@$(DOCKER) exec -T app chmod -R a+rwX storage bootstrap/cache
 	@APP_KEY=$$(grep ^APP_KEY= .env | cut -d= -f2); \
 	if [ -z "$$APP_KEY" ]; then \
-		$(EXEC) php artisan key:generate --force; \
+		$(EXEC_T) php artisan key:generate --force; \
 		echo "[INFO] APP_KEY generated"; \
 	else \
 		echo "[INFO] APP_KEY already set"; \
 	fi
+	@$(EXEC_T) php artisan migrate --force
 	@if [ ! -f config/jwt.php ]; then \
 		echo "[INFO] Publishing JWT config..."; \
-		$(EXEC) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
+		$(EXEC_T) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
 		echo "[INFO] JWT config published"; \
 	else \
 		echo "[INFO] JWT config already published"; \
@@ -45,19 +45,25 @@ setup:
 	@JWT_SECRET=$$(grep ^JWT_SECRET= .env | cut -d= -f2 || true); \
 	if [ -z "$$JWT_SECRET" ]; then \
 		echo "[INFO] Generating JWT secret..."; \
-		$(EXEC) php artisan jwt:secret --force; \
+		$(EXEC_T) php artisan jwt:secret --force; \
 		echo "[INFO] JWT secret generated"; \
 	else \
 		echo "[INFO] JWT secret already set"; \
 	fi
+	@echo "[INFO] Installing and building frontend dependencies..."
+	@$(NODE) npm ci
+	@$(NODE) npm run build
+	@echo "[INFO] Frontend assets built"
 	@echo "[INFO] Clearing config cache..."; \
-	$(EXEC) php artisan config:clear; \
+	$(EXEC_T) php artisan config:clear; \
 	echo "[INFO] Config cache cleared"
 	@echo "[INFO] Restarting application container..."
 	@$(DOCKER) restart app
 	@echo "[INFO] Verifying JWT secret..."
 	@$(DOCKER) exec -T --workdir /var/www app php -r 'require "vendor/autoload.php"; $$app = require "bootstrap/app.php"; $$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(blank(config("jwt.secret")) ? 1 : 0);'
 	@echo "[INFO] JWT secret is available to Laravel"
+	@$(DOCKER) exec -T app curl --fail --silent --show-error http://nginx/ > /dev/null
+	@echo "[INFO] Application HTTP check passed"
 	@$(DOCKER) ps
 	@echo ""
 	@echo "[OK] Setup complete! App URL: http://localhost:8000"
@@ -96,28 +102,28 @@ artisan:
 	$(EXEC) php artisan
 
 migrate:
-	$(EXEC) php artisan migrate --force
+	$(EXEC_T) php artisan migrate --force
 
 migrate-fresh:
-	$(EXEC) php artisan migrate:fresh --seed
+	$(EXEC_T) php artisan migrate:fresh --seed
 
 tinker:
 	$(EXEC) php artisan tinker
 
 test:
-	$(EXEC) php artisan test
+	$(EXEC_T) php artisan test
 
 composer:
-	$(EXEC) composer
+	$(COMPOSER)
 
 npm-install:
-	$(EXEC) npm install
+	$(NODE) npm install
 
 npm-build:
-	$(EXEC) npm run build
+	$(NODE) npm run build
 
 key:
-	$(EXEC) php artisan key:generate --force
+	$(EXEC_T) php artisan key:generate --force
 
 # ============================================
 #  MySQL
