@@ -41,7 +41,7 @@
                 <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">Вакансии</p>
                 <h2 class="mt-2 text-3xl font-bold text-slate-900">Популярные вакансии</h2>
             </div>
-            <a href="#" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Смотреть все</a>
+            <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Смотреть все</a>
         </div>
 
         <div class="mt-8 grid gap-6 md:grid-cols-3">

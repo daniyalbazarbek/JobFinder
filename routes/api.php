@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::apiResource('users', UserController::class);
 Route::apiResource('companies', CompanyController::class);
 Route::apiResource('resumes', ResumeController::class);
-Route::apiResource('vacancies', VacancyController::class);
+Route::apiResource('vacancies', VacancyController::class)->names('api.vacancies');
 Route::apiResource('applications', ApplicationController::class);
 
 Route::prefix('auth')->group(function () {
