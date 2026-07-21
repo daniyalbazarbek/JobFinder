@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\RedirectToRoleDashboard;
 use App\Http\Middleware\UseJwtCookie;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(AuthenticatesRequests::class, UseJwtCookie::class);
 
         $middleware->alias([
-            'role' => EnsureUserHasRole::class,
+            'dashboard.redirect' => RedirectToRoleDashboard::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

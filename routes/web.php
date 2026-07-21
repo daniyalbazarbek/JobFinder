@@ -26,12 +26,14 @@ Route::middleware('guest:api')->group(function () {
 Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    Route::get('/dashboard', fn () => redirect()->route('home'))
+        ->middleware('dashboard.redirect')
+        ->name('dashboard');
+
     Route::view('/employer/dashboard', 'employer.dashboard')
-        ->middleware('role:employer')
         ->name('employer.dashboard');
 
     Route::view('/applicant/dashboard', 'applicant.dashboard')
-        ->middleware('role:applicant')
         ->name('applicant.dashboard');
 });
 

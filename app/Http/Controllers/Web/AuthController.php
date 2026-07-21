@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Web;
 
-use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Web\RegisterRequest;
-use App\Models\User;
 use App\Services\AuthService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,9 +15,7 @@ class AuthController extends Controller
 {
     public const TOKEN_COOKIE = 'jwt_token';
 
-    public function __construct(protected AuthService $authService)
-    {
-    }
+    public function __construct(protected AuthService $authService) {}
 
     public function showLogin(): View
     {
@@ -36,10 +32,7 @@ class AuthController extends Controller
                 ->onlyInput('email');
         }
 
-        /** @var User $user */
-        $user = $this->authService->user();
-
-        return $this->authenticatedResponse($request, $user, $tokenData);
+        return $this->authenticatedResponse($request, $tokenData);
     }
 
     public function showRegister(): View
@@ -53,10 +46,7 @@ class AuthController extends Controller
             $request->safe()->only(['name', 'email', 'password', 'role']),
         );
 
-        /** @var User $user */
-        $user = $authData['user'];
-
-        return $this->authenticatedResponse($request, $user, $authData);
+        return $this->authenticatedResponse($request, $authData);
     }
 
     public function logout(): RedirectResponse
@@ -68,16 +58,12 @@ class AuthController extends Controller
             ->withCookie(Cookie::forget(self::TOKEN_COOKIE));
     }
 
-    private function authenticatedResponse(Request $request, User $user, array $tokenData): RedirectResponse
+    private function authenticatedResponse(Request $request, array $tokenData): RedirectResponse
     {
-        $route = $user->role === UserRole::Employer
-            ? 'employer.dashboard'
-            : 'applicant.dashboard';
-
         $cookie = cookie(
             self::TOKEN_COOKIE,
             $tokenData['access_token'],
-            $request->boolean('remember') ? (int)ceil($tokenData['expires_in'] / 60) : 0,
+            $request->boolean('remember') ? (int) ceil($tokenData['expires_in'] / 60) : 0,
             '/',
             null,
             $request->isSecure(),
@@ -86,6 +72,6 @@ class AuthController extends Controller
             'lax',
         );
 
-        return redirect()->route($route)->withCookie($cookie);
+        return redirect()->route('dashboard')->withCookie($cookie);
     }
 }
