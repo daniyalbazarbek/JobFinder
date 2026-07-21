@@ -55,12 +55,24 @@
                     <p class="mt-2 text-sm text-slate-500">Выберите роль и заполните данные для регистрации.</p>
                 </div>
 
-                <form action="#" class="mt-8 space-y-5">
+                <form action="{{ route('register.store') }}" method="POST" class="mt-8 space-y-5">
+                    @csrf
+
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            <ul class="space-y-1">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <fieldset>
                         <legend class="mb-3 text-sm font-semibold text-slate-700">Я хочу</legend>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="group cursor-pointer">
-                                <input class="peer sr-only" type="radio" name="role" value="jobseeker" required checked>
+                                <input class="peer sr-only" type="radio" name="role" value="applicant" required @checked(old('role', 'applicant') === 'applicant')>
                                 <span class="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-200 p-4 transition group-hover:border-blue-300 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100">
                                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -75,7 +87,7 @@
                             </label>
 
                             <label class="group cursor-pointer">
-                                <input class="peer sr-only" type="radio" name="role" value="employer" required>
+                                <input class="peer sr-only" type="radio" name="role" value="employer" required @checked(old('role') === 'employer')>
                                 <span class="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-200 p-4 transition group-hover:border-blue-300 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100">
                                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
                                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -99,6 +111,7 @@
                             type="text"
                             autocomplete="name"
                             required
+                            value="{{ old('name') }}"
                             placeholder="Как вас зовут?"
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
@@ -112,6 +125,7 @@
                             type="email"
                             autocomplete="email"
                             required
+                            value="{{ old('email') }}"
                             placeholder="name@example.com"
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
@@ -159,7 +173,7 @@
 
                 <p class="mt-7 text-center text-sm text-slate-500">
                     Уже есть аккаунт?
-                    <a href="#" class="font-semibold text-blue-600 hover:text-blue-700">Войти</a>
+                    <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:text-blue-700">Войти</a>
                 </p>
             </div>
         </div>

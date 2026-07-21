@@ -25,14 +25,28 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <a href="{{route('login')}}"
-               class="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">
-                Войти
-            </a>
-            <a href="#employers"
-               class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-                Разместить вакансию
-            </a>
+            @auth('api')
+                <a href="{{ auth('api')->user()->isEmployer() ? route('employer.dashboard') : route('applicant.dashboard') }}"
+                   class="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">
+                    {{ auth('api')->user()->name }}
+                </a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                            class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                        Выйти
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('login') }}"
+                   class="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">
+                    Войти
+                </a>
+                <a href="{{ route('register') }}"
+                   class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+                    Регистрация
+                </a>
+            @endauth
         </div>
     </nav>
 </header>

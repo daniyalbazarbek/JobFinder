@@ -40,7 +40,15 @@
                     <p class="mt-2 text-sm text-slate-500">Введите данные, указанные при регистрации.</p>
                 </div>
 
-                <form action="#" class="mt-8 space-y-5">
+                <form action="{{ route('login.store') }}" method="POST" class="mt-8 space-y-5">
+                    @csrf
+
+                    @if ($errors->any())
+                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
                     <div>
                         <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email</label>
                         <div class="relative">
@@ -57,6 +65,7 @@
                                 type="email"
                                 autocomplete="email"
                                 required
+                                value="{{ old('email') }}"
                                 placeholder="name@example.com"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                             >
