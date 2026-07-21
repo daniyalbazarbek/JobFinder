@@ -11,6 +11,10 @@ Route::get('/', function () {
 Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
 Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 
+Route::view('/companies', 'companies.index')->name('companies.index');
+Route::view('/resume/create', 'resumes.create')->name('resumes.create');
+Route::view('/employers', 'employers.index')->name('employers.index');
+
 Route::middleware('guest:api')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');

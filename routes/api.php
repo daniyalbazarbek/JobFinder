@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 // })->middleware('auth:sanctum');
 
 Route::apiResource('users', UserController::class);
-Route::apiResource('companies', CompanyController::class);
+Route::apiResource('companies', CompanyController::class)->names('api.companies');
 Route::apiResource('resumes', ResumeController::class);
 Route::apiResource('vacancies', VacancyController::class)->names('api.vacancies');
 Route::apiResource('applications', ApplicationController::class);

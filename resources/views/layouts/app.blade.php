@@ -19,9 +19,9 @@
 
         <div class="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
             <a href="{{ route('vacancies.index') }}" class="hover:text-blue-600">Вакансии</a>
-            <a href="#companies" class="hover:text-blue-600">Компании</a>
-            <a href="#resume" class="hover:text-blue-600">Создать резюме</a>
-            <a href="#employers" class="hover:text-blue-600">Работодателям</a>
+            <a href="{{ route('companies.index') }}" class="hover:text-blue-600">Компании</a>
+            <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">Создать резюме</a>
+            <a href="{{ route('employers.index') }}" class="hover:text-blue-600">Работодателям</a>
         </div>
 
         <div class="flex items-center gap-3">
