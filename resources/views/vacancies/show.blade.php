@@ -3,75 +3,111 @@
 @section('title', $vacancy->title . ' — JobFinder')
 
 @section('content')
-    <section class="border-b border-slate-200 bg-white">
-        <div class="mx-auto max-w-7xl px-6 py-6">
-            <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">
-                ← Все вакансии
-            </a>
-        </div>
-    </section>
+    <div class="min-h-[calc(100vh-153px)] bg-slate-50">
+        <div class="mx-auto max-w-6xl px-6 py-6 sm:py-8">
+            <nav class="flex items-center gap-2 text-sm text-slate-500" aria-label="Хлебные крошки">
+                <a href="{{ route('vacancies.index') }}" class="font-medium transition hover:text-blue-600">Вакансии</a>
+                <svg class="h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
+                </svg>
+                <span class="truncate text-slate-400">{{ $vacancy->title }}</span>
+            </nav>
 
-    <section class="mx-auto grid max-w-7xl gap-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:py-14">
-        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
-            <div class="flex items-start gap-5">
-                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-xl font-bold text-blue-700">
-                    {{ mb_strtoupper(mb_substr($vacancy->company->name, 0, 1)) }}
-                </div>
-                <div>
-                    <p class="font-semibold text-blue-600">{{ $vacancy->company->name }}</p>
-                    <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                        {{ $vacancy->title }}
-                    </h1>
-                </div>
-            </div>
+            <section class="relative mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400"></div>
+                <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
+                    <x-company-avatar :company="$vacancy->company" size="lg" />
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold text-blue-600">{{ $vacancy->company->name }}</p>
+                        <h1 class="mt-2 max-w-4xl text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
+                            {{ $vacancy->title }}
+                        </h1>
 
-            <div class="mt-8 flex flex-wrap gap-2 text-sm">
-                <span class="rounded-full bg-slate-100 px-3 py-1.5 font-medium text-slate-700">
-                    {{ $vacancy->employment_type->label() }}
-                </span>
-                @if ($vacancy->location)
-                    <span class="rounded-full bg-blue-50 px-3 py-1.5 font-medium text-blue-700">
-                        {{ $vacancy->location }}
-                    </span>
-                @endif
-            </div>
+                        <p class="mt-6 text-2xl font-bold text-slate-950 sm:text-3xl">
+                            @if ($vacancy->salary_from && $vacancy->salary_to)
+                                {{ number_format($vacancy->salary_from, 0, '.', ' ') }}–{{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
+                            @elseif ($vacancy->salary_from)
+                                от {{ number_format($vacancy->salary_from, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
+                            @elseif ($vacancy->salary_to)
+                                до {{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
+                            @else
+                                <span class="text-xl font-semibold text-slate-500">Зарплата не указана</span>
+                            @endif
+                        </p>
 
-            <div class="mt-10 border-t border-slate-200 pt-8">
-                <h2 class="text-xl font-bold text-slate-900">Описание вакансии</h2>
-                <div class="mt-4 whitespace-pre-line leading-7 text-slate-600">{{ $vacancy->description ?: 'Описание пока не добавлено.' }}</div>
-            </div>
-        </article>
-
-        <aside class="h-fit rounded-3xl bg-slate-900 p-6 text-white shadow-xl lg:sticky lg:top-6">
-            <p class="text-sm font-semibold uppercase tracking-wider text-slate-400">Зарплата</p>
-            <p class="mt-3 text-2xl font-bold">
-                @if ($vacancy->salary_from && $vacancy->salary_to)
-                    {{ number_format($vacancy->salary_from, 0, '.', ' ') }}–{{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency }}
-                @elseif ($vacancy->salary_from)
-                    от {{ number_format($vacancy->salary_from, 0, '.', ' ') }} {{ $vacancy->currency }}
-                @elseif ($vacancy->salary_to)
-                    до {{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency }}
-                @else
-                    Не указана
-                @endif
-            </p>
-
-            <dl class="mt-8 space-y-5 border-t border-slate-700 pt-6 text-sm">
-                <div>
-                    <dt class="text-slate-400">Компания</dt>
-                    <dd class="mt-1 font-semibold">{{ $vacancy->company->name }}</dd>
-                </div>
-                @if ($vacancy->location)
-                    <div>
-                        <dt class="text-slate-400">Локация</dt>
-                        <dd class="mt-1 font-semibold">{{ $vacancy->location }}</dd>
+                        <div class="mt-5 flex flex-wrap gap-2 text-sm">
+                            <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-2 font-medium text-slate-700">
+                                <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9ZM9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>
+                                </svg>
+                                {{ $vacancy->employment_type->label() }}
+                            </span>
+                            @if ($vacancy->location)
+                                <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3.5 py-2 font-medium text-blue-700">
+                                    <svg class="h-4 w-4 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                                        <circle cx="12" cy="10" r="2.5"/>
+                                    </svg>
+                                    {{ $vacancy->location }}
+                                </span>
+                            @endif
+                        </div>
                     </div>
-                @endif
-                <div>
-                    <dt class="text-slate-400">Опубликовано</dt>
-                    <dd class="mt-1 font-semibold">{{ $vacancy->created_at->format('d.m.Y') }}</dd>
                 </div>
-            </dl>
-        </aside>
-    </section>
+            </section>
+
+            <div class="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+                    <div class="flex items-center gap-3">
+                        <span class="h-7 w-1 rounded-full bg-blue-600"></span>
+                        <h2 class="text-2xl font-bold text-slate-950">О вакансии</h2>
+                    </div>
+                    <div class="mt-6 whitespace-pre-line text-base leading-8 text-slate-600">{{ $vacancy->description ?: 'Работодатель пока не добавил подробное описание вакансии.' }}</div>
+                </article>
+
+                <aside class="space-y-4 lg:sticky lg:top-6">
+                    <div class="rounded-3xl border border-blue-100 bg-white p-6 shadow-lg shadow-slate-200/60">
+                        <button type="button" disabled aria-disabled="true"
+                                class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white opacity-70">
+                            Откликнуться — скоро
+                        </button>
+                        <p class="mt-3 text-center text-xs leading-5 text-slate-500">
+                            Функция отклика находится в разработке
+                        </p>
+                    </div>
+
+                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">О компании</p>
+                        <div class="mt-4 flex items-center gap-3">
+                            <x-company-avatar :company="$vacancy->company" size="sm" />
+                            <div class="min-w-0">
+                                <h2 class="truncate font-bold text-slate-950">{{ $vacancy->company->name }}</h2>
+                                @if ($vacancy->company->location)
+                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->location }}</p>
+                                @endif
+                            </div>
+                        </div>
+                        @if ($vacancy->company->description)
+                            <p class="mt-4 text-sm leading-6 text-slate-600">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($vacancy->company->description), 140) }}
+                            </p>
+                        @endif
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200 bg-slate-100/70 px-5 py-4 text-sm text-slate-500">
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Опубликовано</span>
+                            <time class="font-semibold text-slate-700" datetime="{{ $vacancy->created_at->toDateString() }}">
+                                {{ $vacancy->created_at->format('d.m.Y') }}
+                            </time>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between gap-4 border-t border-slate-200 pt-3">
+                            <span>Номер вакансии</span>
+                            <span class="font-semibold text-slate-700">#{{ $vacancy->id }}</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
 @endsection
