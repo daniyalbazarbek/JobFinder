@@ -15,28 +15,32 @@ Route::view('/companies', 'companies.index')->name('companies.index');
 Route::view('/resume/create', 'resumes.create')->name('resumes.create');
 Route::view('/employers', 'employers.index')->name('employers.index');
 
+
 Route::middleware('guest:api')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+
+    Route::get('/forgot-password', function () {
+        return view('auth.forgot-password');
+    })->name('forgot-password');
+
 });
 
 Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', fn () => redirect()->route('home'))
+    Route::get('/dashboard', fn() => redirect()->route('home'))
         ->middleware('dashboard.redirect')
         ->name('dashboard');
 
     Route::view('/employer/dashboard', 'employer.dashboard')
+        ->middleware('role:employer')
         ->name('employer.dashboard');
 
     Route::view('/applicant/dashboard', 'applicant.dashboard')
+        ->middleware('role:applicant')
         ->name('applicant.dashboard');
 });
-
-Route::get('/forgot-password', function () {
-    return view('auth.forgot-password');
-})->name('forgot-password');
