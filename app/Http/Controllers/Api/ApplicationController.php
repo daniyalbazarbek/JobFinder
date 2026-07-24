@@ -14,22 +14,18 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApplicationController extends Controller
 {
-    public function __construct(protected ApplicationService $applicationService)
-    {
-    }
+    public function __construct(protected ApplicationService $applicationService) {}
 
     public function index(): ApplicationCollection
     {
         return new ApplicationCollection($this->applicationService->all());
     }
 
-    public function store(StoreApplicationRequest $request): JsonResponse
+    public function store(StoreApplicationRequest $request): ApplicationResource
     {
         $application = $this->applicationService->create($request->validated());
 
-        return (new ApplicationResource($application))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return new ApplicationResource($application);
     }
 
     public function show(Application $application): ApplicationResource

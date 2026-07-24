@@ -3,34 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\User\StoreUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
+use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\UserService;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class UserController extends Controller
 {
-    public function __construct(protected UserService $userService)
+    public function __construct(protected UserService $userService) {}
+
+    public function index(): UserCollection
     {
+        return new UserCollection($this->userService->all());
     }
 
-    public function index(): AnonymousResourceCollection
-    {
-        return UserResource::collection($this->userService->all());
-    }
-
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request): UserResource
     {
         $user = $this->userService->create($request->validated());
 
-        return (new UserResource($user))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return new UserResource($user);
     }
 
     public function show(User $user): UserResource

@@ -3,34 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\Vacancy\StoreVacancyRequest;
 use App\Http\Requests\Vacancy\UpdateVacancyRequest;
+use App\Http\Resources\VacancyCollection;
 use App\Http\Resources\VacancyResource;
 use App\Models\Vacancy;
 use App\Services\VacancyService;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class VacancyController extends Controller
 {
-    public function __construct(protected VacancyService $vacancyService)
+    public function __construct(protected VacancyService $vacancyService) {}
+
+    public function index(): VacancyCollection
     {
+        return new VacancyCollection($this->vacancyService->all());
     }
 
-    public function index(): AnonymousResourceCollection
-    {
-        return VacancyResource::collection($this->vacancyService->all());
-    }
-
-    public function store(StoreVacancyRequest $request): JsonResponse
+    public function store(StoreVacancyRequest $request): VacancyResource
     {
         $vacancy = $this->vacancyService->create($request->validated());
 
-        return (new VacancyResource($vacancy))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return new VacancyResource($vacancy);
     }
 
     public function show(Vacancy $vacancy): VacancyResource

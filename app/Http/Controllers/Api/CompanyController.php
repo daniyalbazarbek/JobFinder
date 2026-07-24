@@ -3,34 +3,29 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\Company\StoreCompanyRequest;
 use App\Http\Requests\Company\UpdateCompanyRequest;
+use App\Http\Resources\CompanyCollection;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use App\Services\CompanyService;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class CompanyController extends Controller
 {
-    public function __construct(protected CompanyService $companyService)
+    public function __construct(protected CompanyService $companyService) {}
+
+    public function index(): CompanyCollection
     {
+        return new CompanyCollection($this->companyService->all());
     }
 
-    public function index(): AnonymousResourceCollection
-    {
-        return CompanyResource::collection($this->companyService->all());
-    }
-
-    public function store(StoreCompanyRequest $request): JsonResponse
+    public function store(StoreCompanyRequest $request): CompanyResource
     {
         $company = $this->companyService->create($request->validated());
 
-        return (new CompanyResource($company))
-            ->response()
-            ->setStatusCode(Response::HTTP_CREATED);
+        return new CompanyResource($company);
     }
 
     public function show(Company $company): CompanyResource
