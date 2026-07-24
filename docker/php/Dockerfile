@@ -37,5 +37,6 @@ COPY docker/php/welcome.zsh /root/.welcome.zsh
 ENV SHELL=/bin/zsh
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=ghcr.io/charmbracelet/gum:v0.17.0 /usr/local/bin/gum /usr/local/bin/gum
 
 WORKDIR /var/www
