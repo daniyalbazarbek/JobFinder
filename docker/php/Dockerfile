@@ -28,8 +28,11 @@ RUN install_repo() { \
     install_repo https://github.com/zsh-users/zsh-completions.git "$ZSH_COMPLETIONS_COMMIT" /root/.oh-my-zsh/custom/plugins/zsh-completions; \
     mkdir -p /root/.zsh_history
 
+RUN /root/.oh-my-zsh/custom/themes/powerlevel10k/gitstatus/install -f 2>/dev/null || true
+
 COPY docker/php/zshrc /root/.zshrc
 COPY docker/php/p10k.zsh /root/.p10k.zsh
+COPY docker/php/welcome.zsh /root/.welcome.zsh
 
 ENV SHELL=/bin/zsh
 

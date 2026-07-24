@@ -33,3 +33,5 @@ setopt hist_ignore_space
 setopt share_history
 
 [[ -f "$HOME/.p10k.zsh" ]] && source "$HOME/.p10k.zsh"
+
+[[ -f "$HOME/.welcome.zsh" ]] && source "$HOME/.welcome.zsh"
