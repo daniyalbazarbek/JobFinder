@@ -7,6 +7,7 @@ services:
     working_dir: /var/www
     volumes:
       - .:/var/www
+      - zsh_history:/root/.zsh_history
     depends_on:
       - mysql
 
@@ -46,3 +47,4 @@ services:
 
 volumes:
   mysql_data:
+  zsh_history:

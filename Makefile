@@ -96,7 +96,7 @@ logs:
 #  Внутри контейнера app
 # ============================================
 shell:
-	$(EXEC) bash
+	$(EXEC) zsh
 
 artisan:
 	$(EXEC) php artisan
