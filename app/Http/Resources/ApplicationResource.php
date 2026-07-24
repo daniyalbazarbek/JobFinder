@@ -9,14 +9,14 @@ class ApplicationResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id' => $this->id,
-            'vacancy_id' => $this->vacancy_id,
-            'user_id' => $this->user_id,
-            'resume_id' => $this->resume_id,
-            'cover_letter' => $this->cover_letter,
-            'status' => $this->status->value,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'updated_at' => $this->updated_at?->toIso8601String(),
+            'id' => $this->resource->id,
+            'vacancy_id' => $this->resource->vacancy_id,
+            'user_id' => $this->resource->user_id,
+            'resume_id' => $this->resource->resume_id,
+            'cover_letter' => $this->resource->cover_letter,
+            'status' => $this->resource->status->value,
+            'created_at' => $this->resource->created_at?->toIso8601String(),
+            'updated_at' => $this->resource->updated_at?->toIso8601String(),
         ];
     }
 }

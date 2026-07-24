@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Http\Requests\Application\UpdateApplicationRequest;
+use App\Http\Resources\ApplicationCollection;
 use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
 use App\Services\ApplicationService;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,9 +18,12 @@ class ApplicationController extends Controller
     {
     }
 
-    public function index(): AnonymousResourceCollection
+    /**
+     * @return ApplicationCollection
+     */
+    public function index(): ApplicationCollection
     {
-        return ApplicationResource::collection($this->applicationService->all());
+        return new ApplicationCollection($this->applicationService->all());
     }
 
     public function store(StoreApplicationRequest $request): JsonResponse
@@ -32,6 +34,16 @@ class ApplicationController extends Controller
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
+
+    /**
+     * @param StoreApplicationRequest $request
+     * @return ApplicationResource
+     */
+    public function storeNew(StoreApplicationRequest $request): ApplicationResource
+    {
+        return new ApplicationResource($this->applicationService->create($request->validated()));
+    }
+
 
     public function show(Application $application): ApplicationResource
     {
