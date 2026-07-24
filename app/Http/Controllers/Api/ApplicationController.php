@@ -18,9 +18,6 @@ class ApplicationController extends Controller
     {
     }
 
-    /**
-     * @return ApplicationCollection
-     */
     public function index(): ApplicationCollection
     {
         return new ApplicationCollection($this->applicationService->all());
@@ -34,16 +31,6 @@ class ApplicationController extends Controller
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
-
-    /**
-     * @param StoreApplicationRequest $request
-     * @return ApplicationResource
-     */
-    public function storeNew(StoreApplicationRequest $request): ApplicationResource
-    {
-        return new ApplicationResource($this->applicationService->create($request->validated()));
-    }
-
 
     public function show(Application $application): ApplicationResource
     {
