@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(UsersSeeder::class);
+
         $employers = User::factory(5)->employer()->create();
         $applicants = User::factory(15)->applicant()->create();
 

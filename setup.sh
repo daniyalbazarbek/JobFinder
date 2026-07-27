@@ -71,6 +71,7 @@ fi
 # ─── php artisan migrate (inside container) ────────────────
 info "Running database migrations..."
 docker compose exec -T --workdir /var/www app php artisan migrate --force
+docker compose exec -T --workdir /var/www app php artisan db:seed --class=UsersSeeder --force
 ok "Migrations applied"
 
 # ─── JWT setup (inside container) ───────────────────────────

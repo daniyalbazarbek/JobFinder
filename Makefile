@@ -1,5 +1,5 @@
 .PHONY: setup up down build rebuild restart ps logs shell artisan migrate \
-        migrate-fresh tinker test composer npm-install npm-build key db clean
+        migrate-fresh seed tinker test composer npm-install npm-build key db clean
 
 DOCKER = docker compose
 EXEC   = docker compose exec app
@@ -35,6 +35,7 @@ setup:
 		echo "[INFO] APP_KEY already set"; \
 	fi
 	@$(EXEC_T) php artisan migrate --force
+	@$(EXEC_T) php artisan db:seed --class=UsersSeeder --force
 	@if [ ! -f config/jwt.php ]; then \
 		echo "[INFO] Publishing JWT config..."; \
 		$(EXEC_T) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
@@ -106,6 +107,9 @@ migrate:
 
 migrate-fresh:
 	$(EXEC_T) php artisan migrate:fresh --seed
+
+seed:
+	$(EXEC_T) php artisan db:seed --class=UsersSeeder --force
 
 tinker:
 	$(EXEC) php artisan tinker
