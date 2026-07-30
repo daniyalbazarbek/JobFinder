@@ -11,11 +11,16 @@ class UsersSeeder extends Seeder
 {
     public function run(): void
     {
-        User::query()->updateOrCreate(['email' => 'admin@hh.kz'], [
+        $employer = User::query()->updateOrCreate(['email' => 'admin@hh.kz'], [
             'name' => 'Admin',
             'password' => Hash::make('password'),
             'role' => UserRole::Employer,
             'email_verified_at' => now(),
+        ]);
+
+        $employer->company()->updateOrCreate([], [
+            'name' => 'JobFinder Team',
+            'location' => 'Алматы',
         ]);
 
         User::query()->updateOrCreate(['email' => 'user@hh.kz'], [
