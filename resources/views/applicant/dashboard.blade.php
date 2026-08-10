@@ -48,8 +48,8 @@
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">Активные отклики</p>
-                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">8</p>
+                            <p class="text-sm font-medium text-slate-500">Мои отклики</p>
+                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $applications->count() }}</p>
                         </div>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -57,39 +57,37 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-emerald-600">+3 за эту неделю</p>
+                    <p class="mt-4 text-xs font-medium text-slate-400">Всего отправлено</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">Просмотры резюме</p>
-                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">124</p>
+                            <p class="text-sm font-medium text-slate-500">На рассмотрении</p>
+                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $pendingCount }}</p>
                         </div>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/>
-                                <circle cx="12" cy="12" r="2.5"/>
+                                <circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-emerald-600">На 18% больше за месяц</p>
+                    <p class="mt-4 text-xs font-medium text-slate-400">Ждут ответа работодателя</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">Приглашения</p>
-                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">3</p>
+                            <p class="text-sm font-medium text-slate-500">Принято</p>
+                            <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $acceptedCount }}</p>
                         </div>
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11Z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 7 7 5 7-5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-slate-400">1 новое приглашение</p>
+                    <p class="mt-4 text-xs font-medium text-emerald-600">{{ $acceptedCount }} приглашений</p>
                 </article>
             </div>
 
@@ -144,41 +142,35 @@
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Текущий поиск</p>
                                 <h2 class="mt-2 text-xl font-bold text-slate-950">Последние отклики</h2>
                             </div>
-                            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">Демо</span>
+                            <a href="{{ route('vacancies.index') }}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-200">Найти вакансии</a>
                         </div>
 
-                        <div class="mt-6 divide-y divide-slate-100">
-                            <div class="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">T</span>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-semibold text-slate-900">Frontend Developer</p>
-                                        <p class="mt-0.5 text-sm text-slate-500">TechFlow · Алматы</p>
-                                    </div>
-                                </div>
-                                <span class="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">На рассмотрении</span>
+                        @if ($applications->isEmpty())
+                            <div class="mt-6 rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
+                                <p class="font-semibold text-slate-900">Пока нет откликов</p>
+                                <p class="mt-1 text-sm text-slate-500">Откликнитесь на вакансию, и она появится здесь.</p>
                             </div>
-                            <div class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-sm font-bold text-white">N</span>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-semibold text-slate-900">React Developer</p>
-                                        <p class="mt-0.5 text-sm text-slate-500">Nomad Systems · Удалённо</p>
+                        @else
+                            <div class="mt-6 divide-y divide-slate-100">
+                                @foreach ($applications as $application)
+                                    <div class="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between">
+                                        <div class="flex min-w-0 items-center gap-3">
+                                            <x-company-avatar :company="$application->vacancy->company" size="sm" />
+                                            <div class="min-w-0">
+                                                <a href="{{ route('vacancies.show', $application->vacancy) }}"
+                                                   class="truncate font-semibold text-slate-900 transition hover:text-blue-700">
+                                                    {{ $application->vacancy->title }}
+                                                </a>
+                                                <p class="mt-0.5 text-sm text-slate-500">
+                                                    {{ $application->vacancy->company->name }} · {{ $application->created_at->format('d.m.Y') }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <x-application-status :status="$application->status" />
                                     </div>
-                                </div>
-                                <span class="w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Интервью</span>
+                                @endforeach
                             </div>
-                            <div class="flex flex-col gap-3 py-4 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-800 text-sm font-bold text-white">Q</span>
-                                    <div class="min-w-0">
-                                        <p class="truncate font-semibold text-slate-900">Junior Fullstack Developer</p>
-                                        <p class="mt-0.5 text-sm text-slate-500">Qadam Digital · Астана</p>
-                                    </div>
-                                </div>
-                                <span class="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">Отправлен</span>
-                            </div>
-                        </div>
+                        @endif
                     </article>
 
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

@@ -5,6 +5,18 @@
 @section('content')
     <div class="min-h-[calc(100vh-153px)] bg-slate-50">
         <div class="mx-auto max-w-6xl px-6 py-6 sm:py-8">
+            @if (session('status'))
+                <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            @if (session('error'))
+                <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-800">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <nav class="flex items-center gap-2 text-sm text-slate-500" aria-label="Хлебные крошки">
                 <a href="{{ route('vacancies.index') }}" class="font-medium transition hover:text-blue-600">Вакансии</a>
                 <svg class="h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -67,13 +79,39 @@
 
                 <aside class="space-y-4 lg:sticky lg:top-6">
                     <div class="rounded-3xl border border-blue-100 bg-white p-6 shadow-lg shadow-slate-200/60">
-                        <button type="button" disabled aria-disabled="true"
-                                class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white opacity-70">
-                            Откликнуться — скоро
-                        </button>
-                        <p class="mt-3 text-center text-xs leading-5 text-slate-500">
-                            Функция отклика находится в разработке
-                        </p>
+                        @guest('api')
+                            <a href="{{ route('login') }}"
+                               class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                Войти, чтобы откликнуться
+                            </a>
+                        @else
+                            @php
+                                $user = auth('api')->user();
+                            @endphp
+                            @if ($user->isEmployer())
+                                <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
+                                    Вы работодатель — отклики недоступны
+                                </div>
+                            @elseif ($hasApplied)
+                                <button type="button" disabled aria-disabled="true"
+                                        class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-emerald-600 px-5 py-3.5 font-semibold text-white">
+                                    Вы откликнулись
+                                </button>
+                            @elseif ($userResume === null)
+                                <a href="{{ route('resumes.create') }}"
+                                   class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                    Создать резюме, чтобы откликнуться
+                                </a>
+                            @else
+                                <button type="button" data-open-apply-modal
+                                        class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                    Откликнуться
+                                </button>
+                                <p class="mt-3 text-center text-xs leading-5 text-slate-500">
+                                    Отклик отправится с резюме «{{ $userResume->title }}»
+                                </p>
+                            @endif
+                        @endguest
                     </div>
 
                     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -110,4 +148,78 @@
             </div>
         </div>
     </div>
+
+    @auth('api')
+        @if (auth('api')->user()->isApplicant() && ! $hasApplied && $userResume)
+            <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title">
+                <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Отклик на вакансию</p>
+                            <h2 id="apply-modal-title" class="mt-2 text-2xl font-bold text-slate-950">{{ $vacancy->title }}</h2>
+                            <p class="mt-1 text-sm text-slate-500">{{ $vacancy->company->name }}</p>
+                        </div>
+                        <button type="button" data-close-apply-modal aria-label="Закрыть"
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:text-slate-600">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                        <p class="font-semibold text-slate-900">Резюме: {{ $userResume->title }}</p>
+                        <p class="mt-1 text-slate-500">
+                            {{ collect([$userResume->city, $userResume->experience_years ? 'Опыт ' . $userResume->experience_years . ' г.' : null, $userResume->expected_salary ? number_format($userResume->expected_salary, 0, '.', ' ') . ' ' . $userResume->currency : null])->filter()->join(' · ') }}
+                        </p>
+                    </div>
+
+                    <form method="POST" action="{{ route('applications.store', $vacancy) }}" class="mt-6">
+                        @csrf
+
+                        <label for="cover_letter" class="mb-2 block text-sm font-semibold text-slate-700">Сопроводительное письмо</label>
+                        <textarea id="cover_letter" name="cover_letter" rows="5" placeholder="Коротко расскажите, почему вы подходите"
+                                  class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ old('cover_letter') }}</textarea>
+                        @error('cover_letter')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+
+                        <button type="submit"
+                                class="mt-5 w-full rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                            Отправить отклик
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <script>
+                (function () {
+                    const modal = document.getElementById('apply-modal');
+                    const openBtn = document.querySelector('[data-open-apply-modal]');
+                    const closeBtn = document.querySelector('[data-close-apply-modal]');
+
+                    if (!modal || !openBtn) {
+                        return;
+                    }
+
+                    openBtn.addEventListener('click', () => {
+                        modal.classList.remove('hidden');
+                        modal.classList.add('flex');
+                    });
+
+                    closeBtn.addEventListener('click', () => {
+                        modal.classList.add('hidden');
+                        modal.classList.remove('flex');
+                    });
+
+                    modal.addEventListener('click', (event) => {
+                        if (event.target === modal) {
+                            modal.classList.add('hidden');
+                            modal.classList.remove('flex');
+                        }
+                    });
+                })();
+            </script>
+        @endif
+    @endauth
 @endsection

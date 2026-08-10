@@ -13,7 +13,7 @@
                     <div class="max-w-2xl">
                         <div class="flex items-center gap-3">
                             <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-sm font-bold">A</span>
-                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">Alem Digital · Работодатель</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{{ $company?->name ?? 'Работодатель' }} · Работодатель</p>
                         </div>
                         <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">Команда растёт вместе с вами</h1>
                         <p class="mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
@@ -21,10 +21,13 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
-                        <button type="button" disabled
-                                class="cursor-not-allowed rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-400">
-                            Найти кандидатов · Скоро
-                        </button>
+                        <a href="{{ route('employer.applications.index') }}"
+                           class="rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15">
+                            Отклики
+                            @if ($applicationsCount > 0)
+                                · {{ $applicationsCount }}
+                            @endif
+                        </a>
                         <a href="{{ route('employer.vacancies.create') }}"
                            class="rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-400">
                             Разместить вакансию
@@ -41,16 +44,16 @@
                         <p class="text-sm font-medium text-slate-500">Активные вакансии</p>
                         <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
                     </div>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">6</p>
-                    <p class="mt-3 text-xs font-medium text-slate-400">из 10 доступных публикаций</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $vacancies->count() }}</p>
+                    <p class="mt-3 text-xs font-medium text-slate-400">опубликовано компанией</p>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-slate-500">Новые отклики</p>
-                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">+12</span>
+                        <p class="text-sm font-medium text-slate-500">Все отклики</p>
+                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">{{ $pendingCount }} новых</span>
                     </div>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">34</p>
-                    <p class="mt-3 text-xs font-medium text-emerald-600">На 24% больше за неделю</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $applicationsCount }}</p>
+                    <p class="mt-3 text-xs font-medium text-slate-400">по всем вакансиям</p>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
@@ -59,18 +62,18 @@
                             <circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
                         </svg>
                     </div>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">18</p>
-                    <p class="mt-3 text-xs font-medium text-slate-400">5 ожидают ответа сегодня</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $pendingCount }}</p>
+                    <p class="mt-3 text-xs font-medium text-slate-400">ожидают решения</p>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-slate-500">Просмотры</p>
-                        <svg class="h-5 w-5 text-violet-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>
+                        <p class="text-sm font-medium text-slate-500">Принято</p>
+                        <svg class="h-5 w-5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
                         </svg>
                     </div>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">2 480</p>
-                    <p class="mt-3 text-xs font-medium text-emerald-600">+16% за последние 30 дней</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $acceptedCount }}</p>
+                    <p class="mt-3 text-xs font-medium text-slate-400">кандидатов принято</p>
                 </article>
             </div>
 
@@ -85,59 +88,36 @@
                             <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Открыть каталог</a>
                         </div>
 
-                        <div class="divide-y divide-slate-100">
-                            <div class="grid gap-4 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="font-bold text-slate-950">Senior Backend Developer</h3>
-                                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Активна</span>
-                                    </div>
-                                    <p class="mt-1 text-sm text-slate-500">Алматы · Полная занятость · обновлена сегодня</p>
-                                </div>
-                                <div class="flex gap-6 text-sm sm:text-right">
-                                    <div><span class="block font-bold text-slate-900">482</span><span class="text-xs text-slate-400">просмотра</span></div>
-                                    <div><span class="block font-bold text-slate-900">16</span><span class="text-xs text-slate-400">откликов</span></div>
-                                </div>
-                                <button type="button" disabled aria-label="Действия скоро будут доступны"
-                                        class="hidden h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 text-slate-400 sm:flex">
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-                                </button>
+                        @if ($vacancies->isEmpty())
+                            <div class="px-6 py-12 text-center">
+                                <p class="font-semibold text-slate-900">Вакансий пока нет</p>
+                                <p class="mt-1 text-sm text-slate-500">Разместите первую вакансию, чтобы получать отклики.</p>
                             </div>
-                            <div class="grid gap-4 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="font-bold text-slate-950">Product Designer</h3>
-                                        <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Активна</span>
+                        @else
+                            <div class="divide-y divide-slate-100">
+                                @foreach ($vacancies as $vacancy)
+                                    <div class="grid gap-4 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+                                        <div>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <h3 class="font-bold text-slate-950">{{ $vacancy->title }}</h3>
+                                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Активна</span>
+                                            </div>
+                                            <p class="mt-1 text-sm text-slate-500">
+                                                {{ collect([$vacancy->location, $vacancy->employment_type->label()])->filter()->join(' · ') }}
+                                            </p>
+                                        </div>
+                                        <a href="{{ route('employer.applications.index') }}"
+                                           class="flex gap-6 text-sm sm:text-right sm:hover:text-blue-700">
+                                            <div><span class="block font-bold text-slate-900">{{ $vacancy->applications_count }}</span><span class="text-xs text-slate-400">откликов</span></div>
+                                        </a>
+                                        <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="Смотреть вакансию"
+                                           class="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700 sm:flex">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                                        </a>
                                     </div>
-                                    <p class="mt-1 text-sm text-slate-500">Астана · Гибрид · обновлена 2 дня назад</p>
-                                </div>
-                                <div class="flex gap-6 text-sm sm:text-right">
-                                    <div><span class="block font-bold text-slate-900">319</span><span class="text-xs text-slate-400">просмотров</span></div>
-                                    <div><span class="block font-bold text-slate-900">11</span><span class="text-xs text-slate-400">откликов</span></div>
-                                </div>
-                                <button type="button" disabled aria-label="Действия скоро будут доступны"
-                                        class="hidden h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 text-slate-400 sm:flex">
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-                                </button>
+                                @endforeach
                             </div>
-                            <div class="grid gap-4 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-                                <div>
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="font-bold text-slate-950">QA Automation Engineer</h3>
-                                        <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Истекает скоро</span>
-                                    </div>
-                                    <p class="mt-1 text-sm text-slate-500">Удалённо · Полная занятость · 5 дней осталось</p>
-                                </div>
-                                <div class="flex gap-6 text-sm sm:text-right">
-                                    <div><span class="block font-bold text-slate-900">275</span><span class="text-xs text-slate-400">просмотров</span></div>
-                                    <div><span class="block font-bold text-slate-900">7</span><span class="text-xs text-slate-400">откликов</span></div>
-                                </div>
-                                <button type="button" disabled aria-label="Действия скоро будут доступны"
-                                        class="hidden h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg border border-slate-200 text-slate-400 sm:flex">
-                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
-                                </button>
-                            </div>
-                        </div>
+                        @endif
                     </article>
 
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -146,44 +126,48 @@
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Свежие отклики</p>
                                 <h2 class="mt-2 text-xl font-bold text-slate-950">Новые кандидаты</h2>
                             </div>
-                            <span class="w-fit rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500">Демо-профили</span>
+                            <a href="{{ route('employer.applications.index') }}"
+                               class="w-fit rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-200">Все отклики</a>
                         </div>
-                        <div class="mt-6 grid gap-4 md:grid-cols-3">
-                            <div class="rounded-2xl border border-slate-200 p-5">
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">АК</span>
-                                    <div><h3 class="font-bold text-slate-950">Алия К.</h3><p class="text-xs text-slate-500">Frontend Developer</p></div>
-                                </div>
-                                <p class="mt-4 text-sm leading-6 text-slate-600">3 года опыта · React, TypeScript, Tailwind</p>
-                                <span class="mt-4 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">Совпадение 92%</span>
+
+                        @if ($recentApplications->isEmpty())
+                            <div class="mt-6 rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
+                                <p class="font-semibold text-slate-900">Кандидатов пока нет</p>
+                                <p class="mt-1 text-sm text-slate-500">Новые отклики появятся здесь.</p>
                             </div>
-                            <div class="rounded-2xl border border-slate-200 p-5">
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-700">ДС</span>
-                                    <div><h3 class="font-bold text-slate-950">Диас С.</h3><p class="text-xs text-slate-500">Backend Developer</p></div>
-                                </div>
-                                <p class="mt-4 text-sm leading-6 text-slate-600">5 лет опыта · PHP, Laravel, PostgreSQL</p>
-                                <span class="mt-4 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">Совпадение 88%</span>
+                        @else
+                            <div class="mt-6 grid gap-4 md:grid-cols-3">
+                                @foreach ($recentApplications as $application)
+                                    <div class="rounded-2xl border border-slate-200 p-5">
+                                        <div class="flex items-center gap-3">
+                                            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
+                                                {{ mb_strtoupper(mb_substr($application->user->name, 0, 1)) }}
+                                            </span>
+                                            <div>
+                                                <h3 class="font-bold text-slate-950">{{ $application->user->name }}</h3>
+                                                <p class="text-xs text-slate-500">{{ $application->vacancy->title }}</p>
+                                            </div>
+                                        </div>
+                                        <p class="mt-4 text-sm leading-6 text-slate-600">
+                                            {{ $application->resume?->skills ? implode(', ', array_slice($application->resume->skills, 0, 3)) : 'Резюме без навыков' }}
+                                        </p>
+                                        <x-application-status :status="$application->status" class="mt-4" />
+                                    </div>
+                                @endforeach
                             </div>
-                            <div class="rounded-2xl border border-slate-200 p-5">
-                                <div class="flex items-center gap-3">
-                                    <span class="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-700">МТ</span>
-                                    <div><h3 class="font-bold text-slate-950">Мадина Т.</h3><p class="text-xs text-slate-500">Product Designer</p></div>
-                                </div>
-                                <p class="mt-4 text-sm leading-6 text-slate-600">4 года опыта · Figma, Research, Design System</p>
-                                <span class="mt-4 inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">Совпадение 85%</span>
-                            </div>
-                        </div>
+                        @endif
                     </article>
                 </div>
 
                 <aside class="space-y-6">
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="flex items-center gap-4">
-                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-bold text-white">A</span>
+                            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-bold text-white">
+                                {{ $company ? mb_strtoupper(mb_substr($company->name, 0, 1)) : 'A' }}
+                            </span>
                             <div>
-                                <h2 class="font-bold text-slate-950">Alem Digital</h2>
-                                <p class="mt-0.5 text-sm text-slate-500">IT и разработка</p>
+                                <h2 class="font-bold text-slate-950">{{ $company?->name ?? 'Ваша компания' }}</h2>
+                                <p class="mt-0.5 text-sm text-slate-500">{{ $company?->location ?? 'Профиль не заполнен' }}</p>
                             </div>
                         </div>
                         <div class="mt-6">

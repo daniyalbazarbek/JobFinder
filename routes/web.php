@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Web\ApplicationController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
@@ -37,7 +38,7 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('dashboard.redirect')
         ->name('dashboard');
 
-    Route::view('/employer/dashboard', 'employer.dashboard')
+    Route::get('/employer/dashboard', [DashboardController::class, 'employer'])
         ->middleware('role:employer')
         ->name('employer.dashboard');
 
@@ -46,11 +47,20 @@ Route::middleware('auth:api')->group(function () {
             ->name('employer.vacancies.create');
         Route::post('/employer/vacancies', [VacancyController::class, 'store'])
             ->name('employer.vacancies.store');
+
+        Route::get('/employer/applications', [ApplicationController::class, 'index'])
+            ->name('employer.applications.index');
+        Route::patch('/employer/applications/{application}/status', [ApplicationController::class, 'updateStatus'])
+            ->name('employer.applications.status');
     });
 
     Route::get('/applicant/dashboard', [DashboardController::class, 'applicant'])
         ->middleware('role:applicant')
         ->name('applicant.dashboard');
+
+    Route::post('/vacancies/{vacancy}/apply', [ApplicationController::class, 'store'])
+        ->middleware('role:applicant')
+        ->name('applications.store');
 
     Route::get('/resume/create', [ResumeController::class, 'create'])
         ->middleware('role:applicant')

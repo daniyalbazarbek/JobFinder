@@ -8,6 +8,7 @@ use App\Http\Requests\Web\StoreVacancyRequest;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\Vacancy;
+use App\Services\ApplicationService;
 use App\Services\VacancyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +16,10 @@ use Illuminate\View\View;
 
 class VacancyController extends Controller
 {
-    public function __construct(protected VacancyService $vacancyService) {}
+    public function __construct(
+        protected VacancyService $vacancyService,
+        protected ApplicationService $applicationService,
+    ) {}
 
     public function index(): View
     {
@@ -24,10 +28,15 @@ class VacancyController extends Controller
         ]);
     }
 
-    public function show(Vacancy $vacancy): View
+    public function show(Request $request, Vacancy $vacancy): View
     {
+        /** @var User|null $user */
+        $user = $request->user('api');
+
         return view('vacancies.show', [
             'vacancy' => $this->vacancyService->showPublic($vacancy),
+            'hasApplied' => $user !== null && $this->applicationService->hasApplied($user, $vacancy),
+            'userResume' => $user?->resumes()->first(),
         ]);
     }
 
