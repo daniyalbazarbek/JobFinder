@@ -2,9 +2,11 @@
 
 namespace App\Repositories\Eloquent;
 
+use App\Models\Company;
 use App\Models\Vacancy;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class VacancyRepository extends BaseRepository implements VacancyRepositoryInterface
 {
@@ -21,5 +23,15 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->where('is_active', true)
             ->latest()
             ->paginate($perPage);
+    }
+
+    public function forCompany(Company $company): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->withCount('applications')
+            ->where('company_id', $company->getKey())
+            ->latest()
+            ->get();
     }
 }

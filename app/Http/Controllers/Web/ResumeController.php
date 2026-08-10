@@ -17,7 +17,7 @@ class ResumeController extends Controller
 
     public function create(Request $request): View|RedirectResponse
     {
-        $resume = $request->user()->resumes()->first();
+        $resume = $this->resumeService->firstForUser($request->user());
 
         if ($resume) {
             return redirect()->route('resumes.edit', $resume);
@@ -28,21 +28,13 @@ class ResumeController extends Controller
 
     public function store(StoreResumeRequest $request): RedirectResponse
     {
-        $resume = $request->user()->resumes()->first();
+        $resume = $this->resumeService->firstForUser($request->user());
 
         if ($resume) {
             return redirect()->route('resumes.edit', $resume);
         }
 
-        $data = $request->validated();
-
-        $data['user_id'] = $request->user()->getAuthIdentifier();
-        $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
-        $data['experience_years'] = $data['experience_years'] ?? 0;
-        $data['currency'] = $data['currency'] ?? 'KZT';
-        $data['is_active'] = true;
-
-        $resume = $this->resumeService->create($data);
+        $resume = $this->resumeService->createForUser($request->user(), $request->validated());
 
         return redirect()
             ->route('resumes.edit', $resume)
@@ -60,28 +52,10 @@ class ResumeController extends Controller
     {
         $this->authorize('update', $resume);
 
-        $data = $request->validated();
-
-        $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
-        $data['experience_years'] = $data['experience_years'] ?? 0;
-        $data['currency'] = $data['currency'] ?? 'KZT';
-
-        $this->resumeService->update($resume, $data);
+        $this->resumeService->updateForUser($resume, $request->validated());
 
         return redirect()
             ->route('applicant.dashboard')
             ->with('status', 'Резюме обновлено.');
-    }
-
-    private function normalizeSkills(?string $skills): array
-    {
-        if ($skills === null || trim($skills) === '') {
-            return [];
-        }
-
-        return array_values(array_unique(array_filter(array_map(
-            fn (string $skill) => trim($skill),
-            explode(',', $skills),
-        ))));
     }
 }

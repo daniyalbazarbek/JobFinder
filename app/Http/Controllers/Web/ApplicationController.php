@@ -10,13 +10,17 @@ use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
+use App\Services\ResumeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ApplicationController extends Controller
 {
-    public function __construct(protected ApplicationService $applicationService) {}
+    public function __construct(
+        protected ApplicationService $applicationService,
+        protected ResumeService $resumeService,
+    ) {}
 
     public function store(StoreApplicationRequest $request, Vacancy $vacancy): RedirectResponse
     {
@@ -25,7 +29,7 @@ class ApplicationController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if ($user->resumes()->doesntExist()) {
+        if (! $this->resumeService->hasForUser($user)) {
             return back()->with('error', 'Сначала создайте резюме.');
         }
 

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Vacancy;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class VacancyService extends BaseService
 {
@@ -23,5 +25,19 @@ class VacancyService extends BaseService
         abort_unless($vacancy->is_active, 404);
 
         return $vacancy->load('company');
+    }
+
+    public function createForCompany(Company $company, array $data): Vacancy
+    {
+        $data['company_id'] = $company->getKey();
+        $data['currency'] = 'KZT';
+        $data['is_active'] = true;
+
+        return $this->repository->create($data);
+    }
+
+    public function forCompany(Company $company): Collection
+    {
+        return $this->repository->forCompany($company);
     }
 }
