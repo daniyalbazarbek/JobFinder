@@ -41,6 +41,13 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('role:employer')
         ->name('employer.dashboard');
 
+    Route::middleware('role:employer')->group(function () {
+        Route::get('/employer/vacancies/create', [VacancyController::class, 'create'])
+            ->name('employer.vacancies.create');
+        Route::post('/employer/vacancies', [VacancyController::class, 'store'])
+            ->name('employer.vacancies.store');
+    });
+
     Route::get('/applicant/dashboard', [DashboardController::class, 'applicant'])
         ->middleware('role:applicant')
         ->name('applicant.dashboard');

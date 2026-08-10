@@ -44,6 +44,7 @@ class AuthController extends Controller
     {
         $authData = $this->authService->register(
             $request->safe()->only(['name', 'email', 'password', 'role']),
+            $request->validated('company_name'),
         );
 
         return $this->authenticatedResponse($request, $authData);

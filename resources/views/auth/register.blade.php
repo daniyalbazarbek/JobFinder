@@ -103,6 +103,20 @@
                         </div>
                     </fieldset>
 
+                    <div id="company-name-field" class="hidden">
+                        <label for="company_name" class="mb-2 block text-sm font-semibold text-slate-700">Название компании</label>
+                        <input
+                            id="company_name"
+                            name="company_name"
+                            type="text"
+                            autocomplete="organization"
+                            value="{{ old('company_name') }}"
+                            placeholder="Например, Alem Digital"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                        >
+                        <p class="mt-2 text-xs text-slate-500">Компания будет привязана к вашему аккаунту работодателя.</p>
+                    </div>
+
                     <div>
                         <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">Имя</label>
                         <input
@@ -178,4 +192,19 @@
             </div>
         </div>
     </section>
+
+    <script>
+        const roleInputs = document.querySelectorAll('input[name="role"]');
+        const companyField = document.getElementById('company-name-field');
+        const companyInput = document.getElementById('company_name');
+
+        const syncCompanyField = () => {
+            const isEmployer = document.querySelector('input[name="role"]:checked')?.value === 'employer';
+            companyField.classList.toggle('hidden', !isEmployer);
+            companyInput.required = isEmployer;
+        };
+
+        roleInputs.forEach((input) => input.addEventListener('change', syncCompanyField));
+        syncCompanyField();
+    </script>
 @endsection

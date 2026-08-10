@@ -52,6 +52,13 @@
 </header>
 
 <main>
+    @if (session('success') || session('error'))
+        <div class="mx-auto max-w-7xl px-6 pt-5">
+            <div class="rounded-xl border px-4 py-3 text-sm font-semibold {{ session('success') ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700' }}">
+                {{ session('success') ?? session('error') }}
+            </div>
+        </div>
+    @endif
     @yield('content')
 </main>
 

@@ -25,10 +25,10 @@
                                 class="cursor-not-allowed rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-400">
                             Найти кандидатов · Скоро
                         </button>
-                        <button type="button" disabled
-                                class="cursor-not-allowed rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white opacity-80 shadow-lg shadow-blue-950/40">
-                            Разместить вакансию · Скоро
-                        </button>
+                        <a href="{{ route('employer.vacancies.create') }}"
+                           class="rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition hover:bg-blue-400">
+                            Разместить вакансию
+                        </a>
                     </div>
                 </div>
             </div>
@@ -223,7 +223,7 @@
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Быстрый старт</p>
                         <h2 class="mt-3 text-xl font-bold">Найдите нового сотрудника</h2>
                         <p class="mt-2 text-sm leading-6 text-slate-300">Опубликуйте вакансию и получите первые отклики от специалистов.</p>
-                        <button type="button" disabled class="mt-5 w-full cursor-not-allowed rounded-xl bg-white/10 py-3 text-sm font-semibold text-slate-300">Публикация скоро</button>
+                        <a href="{{ route('employer.vacancies.create') }}" class="mt-5 block w-full rounded-xl bg-white py-3 text-center text-sm font-semibold text-slate-950 transition hover:bg-blue-50">Разместить вакансию</a>
                     </article>
                 </aside>
             </div>

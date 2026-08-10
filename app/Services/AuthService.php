@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\Interfaces\AuthRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\DB;
 
 class AuthService
 {
@@ -13,9 +14,17 @@ class AuthService
         protected UserRepositoryInterface $users,
     ) {}
 
-    public function register(array $data): array
+    public function register(array $data, ?string $companyName = null): array
     {
-        $user = $this->users->create($data);
+        $user = DB::transaction(function () use ($data, $companyName) {
+            $user = $this->users->create($data);
+
+            if ($companyName !== null) {
+                $user->company()->create(['name' => $companyName]);
+            }
+
+            return $user;
+        });
 
         return [
             'user' => $user,
