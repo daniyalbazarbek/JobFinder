@@ -58,7 +58,7 @@ class ApplicationController extends Controller
 
     public function updateStatus(UpdateApplicationStatusRequest $request, Application $application): RedirectResponse
     {
-        $this->authorizeApplication($request, $application);
+        $this->authorize('updateStatus', $application);
 
         $this->applicationService->updateStatus(
             $application,
@@ -66,13 +66,5 @@ class ApplicationController extends Controller
         );
 
         return back()->with('status', 'Статус отклика обновлён.');
-    }
-
-    private function authorizeApplication(Request $request, Application $application): void
-    {
-        abort_unless(
-            $application->vacancy->company->user_id === $request->user()->getAuthIdentifier(),
-            403,
-        );
     }
 }

@@ -49,16 +49,16 @@ class ResumeController extends Controller
             ->with('status', 'Резюме создано.');
     }
 
-    public function edit(Request $request, Resume $resume): View
+    public function edit(Resume $resume): View
     {
-        abort_unless($resume->user_id === $request->user()->getAuthIdentifier(), 403);
+        $this->authorize('update', $resume);
 
         return view('resumes.edit', ['resume' => $resume]);
     }
 
     public function update(UpdateResumeRequest $request, Resume $resume): RedirectResponse
     {
-        abort_unless($resume->user_id === $request->user()->getAuthIdentifier(), 403);
+        $this->authorize('update', $resume);
 
         $data = $request->validated();
 
