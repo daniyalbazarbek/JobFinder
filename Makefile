@@ -35,7 +35,7 @@ setup:
 		echo "[INFO] APP_KEY already set"; \
 	fi
 	@$(EXEC_T) php artisan migrate --force
-	@$(EXEC_T) php artisan db:seed --class=UsersSeeder --force
+	@$(EXEC_T) php artisan db:seed --force
 	@if [ ! -f config/jwt.php ]; then \
 		echo "[INFO] Publishing JWT config..."; \
 		$(EXEC_T) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
