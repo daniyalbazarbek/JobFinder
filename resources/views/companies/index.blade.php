@@ -13,30 +13,46 @@
         </div>
     </section>
 
-    @php
-        $companies = [
-            ['name' => 'Astana Digital', 'city' => 'Астана', 'description' => 'Разрабатывает цифровые сервисы для бизнеса и городских проектов.', 'color' => 'bg-blue-600'],
-            ['name' => 'Almaty Cloud', 'city' => 'Алматы', 'description' => 'Облачная инфраструктура, DevOps и корпоративные платформы.', 'color' => 'bg-indigo-600'],
-            ['name' => 'FinTech Labs', 'city' => 'Алматы', 'description' => 'Финансовые продукты для ежедневных платежей и управления деньгами.', 'color' => 'bg-emerald-600'],
-            ['name' => 'Silk Way IT', 'city' => 'Шымкент', 'description' => 'Веб-разработка и автоматизация процессов для крупных компаний.', 'color' => 'bg-amber-500'],
-            ['name' => 'DataBridge', 'city' => 'Астана', 'description' => 'Аналитика данных, машинное обучение и бизнес-интеллект.', 'color' => 'bg-violet-600'],
-            ['name' => 'SmartLab', 'city' => 'Караганда', 'description' => 'Продуктовая команда, создающая мобильные и веб-приложения.', 'color' => 'bg-rose-600'],
-        ];
-    @endphp
-
     <section class="mx-auto max-w-7xl px-6 py-10 sm:py-14">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($companies as $company)
-                <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                    <div class="{{ $company['color'] }} flex h-12 w-12 items-center justify-center rounded-xl text-lg font-bold text-white">
-                        {{ mb_strtoupper(mb_substr($company['name'], 0, 1)) }}
-                    </div>
-                    <h2 class="mt-5 text-xl font-bold text-slate-900">{{ $company['name'] }}</h2>
-                    <p class="mt-1 text-sm font-medium text-blue-600">{{ $company['city'] }}</p>
-                    <p class="mt-4 text-sm leading-6 text-slate-600">{{ $company['description'] }}</p>
-                    <span class="mt-6 inline-flex text-sm font-semibold text-slate-400">Профиль скоро появится</span>
-                </article>
-            @endforeach
-        </div>
+        @if ($companies->isEmpty())
+            <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm sm:py-20">
+                <h2 class="mt-6 text-2xl font-bold text-slate-950">Компаний пока нет</h2>
+                <p class="mx-auto mt-3 max-w-md leading-7 text-slate-500">
+                    Следите за обновлениями — компании появятся на этой странице.
+                </p>
+            </div>
+        @else
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($companies as $company)
+                    <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <x-company-avatar :company="$company" size="lg" />
+
+                        <h2 class="mt-5 text-xl font-bold text-slate-900">{{ $company->name }}</h2>
+
+                        @if ($company->location)
+                            <p class="mt-1 text-sm font-medium text-blue-600">{{ $company->location }}</p>
+                        @endif
+
+                        @if ($company->description)
+                            <p class="mt-4 text-sm leading-6 text-slate-600">
+                                {{ \Illuminate\Support\Str::limit(strip_tags($company->description), 140) }}
+                            </p>
+                        @endif
+
+                        <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+                            @if ($company->website)
+                                <a href="{{ $company->website }}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+                                    Сайт компании
+                                </a>
+                            @endif
+                            <span class="inline-flex font-medium text-slate-400">
+                                {{ trans_choice('{0} нет вакансий|{1} :count вакансия|[2,4] :count вакансии|[5,*] :count вакансий', $company->vacancies_count, ['count' => $company->vacancies_count]) }}
+                            </span>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
     </section>
 @endsection

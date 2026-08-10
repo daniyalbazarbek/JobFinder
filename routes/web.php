@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,7 +12,7 @@ Route::get('/', function () {
 Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
 Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 
-Route::view('/companies', 'companies.index')->name('companies.index');
+Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::view('/resume/create', 'resumes.create')->name('resumes.create');
 Route::view('/employers', 'employers.index')->name('employers.index');
 
