@@ -13,8 +13,11 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('title');
             $table->text('summary')->nullable();
+            $table->string('phone')->nullable();
+            $table->string('city')->nullable();
             $table->integer('experience_years')->default(0);
             $table->string('education')->nullable();
+            $table->json('skills')->nullable();
             $table->integer('expected_salary')->nullable();
             $table->string('currency')->default('KZT');
             $table->boolean('is_active')->default(true);

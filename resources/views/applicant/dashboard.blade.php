@@ -4,6 +4,13 @@
 
 @section('content')
     <div class="min-h-[calc(100vh-153px)] bg-slate-50">
+        @if (session('status'))
+            <div class="mx-auto max-w-7xl px-6 pt-6">
+                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
+                    {{ session('status') }}
+                </div>
+            </div>
+        @endif
         <section class="relative overflow-hidden bg-slate-950 text-white">
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"></div>
             <div class="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>

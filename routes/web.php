@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
+use App\Http\Controllers\Web\ResumeController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,6 @@ Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.i
 Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-Route::view('/resume/create', 'resumes.create')->name('resumes.create');
 Route::view('/employers', 'employers.index')->name('employers.index');
 
 
@@ -44,4 +44,12 @@ Route::middleware('auth:api')->group(function () {
     Route::view('/applicant/dashboard', 'applicant.dashboard')
         ->middleware('role:applicant')
         ->name('applicant.dashboard');
+
+    Route::get('/resume/create', [ResumeController::class, 'create'])
+        ->middleware('role:applicant')
+        ->name('resumes.create');
+
+    Route::post('/resume/create', [ResumeController::class, 'store'])
+        ->middleware('role:applicant')
+        ->name('resumes.store');
 });
