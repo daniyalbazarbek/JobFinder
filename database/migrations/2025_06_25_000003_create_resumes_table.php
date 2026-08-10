@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('currency')->default('KZT');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->unique('user_id');
         });
     }
 

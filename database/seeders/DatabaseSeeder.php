@@ -28,8 +28,7 @@ class DatabaseSeeder extends Seeder
         });
 
         $applicants->each(function (User $applicant) {
-            Resume::factory(fake()->numberBetween(1, 2))
-                ->create(['user_id' => $applicant->id]);
+            Resume::factory()->create(['user_id' => $applicant->id]);
         });
 
         $vacancies = Vacancy::all();

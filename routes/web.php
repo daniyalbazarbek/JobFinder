@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
+use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\ResumeController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
@@ -15,7 +16,6 @@ Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('va
 
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::view('/employers', 'employers.index')->name('employers.index');
-
 
 Route::middleware('guest:api')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -33,7 +33,7 @@ Route::middleware('guest:api')->group(function () {
 Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', fn() => redirect()->route('home'))
+    Route::get('/dashboard', fn () => redirect()->route('home'))
         ->middleware('dashboard.redirect')
         ->name('dashboard');
 
@@ -41,7 +41,7 @@ Route::middleware('auth:api')->group(function () {
         ->middleware('role:employer')
         ->name('employer.dashboard');
 
-    Route::view('/applicant/dashboard', 'applicant.dashboard')
+    Route::get('/applicant/dashboard', [DashboardController::class, 'applicant'])
         ->middleware('role:applicant')
         ->name('applicant.dashboard');
 
@@ -52,4 +52,12 @@ Route::middleware('auth:api')->group(function () {
     Route::post('/resume/create', [ResumeController::class, 'store'])
         ->middleware('role:applicant')
         ->name('resumes.store');
+
+    Route::get('/resume/{resume}/edit', [ResumeController::class, 'edit'])
+        ->middleware('role:applicant')
+        ->name('resumes.edit');
+
+    Route::put('/resume/{resume}', [ResumeController::class, 'update'])
+        ->middleware('role:applicant')
+        ->name('resumes.update');
 });
