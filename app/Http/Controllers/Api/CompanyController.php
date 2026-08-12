@@ -16,11 +16,17 @@ class CompanyController extends Controller
 {
     public function __construct(protected CompanyService $companyService) {}
 
+    /**
+     * List companies (public catalog).
+     */
     public function index(): CompanyCollection
     {
         return new CompanyCollection($this->companyService->all());
     }
 
+    /**
+     * Create a company.
+     */
     public function store(StoreCompanyRequest $request): CompanyResource
     {
         $company = $this->companyService->create($request->validated());
@@ -28,11 +34,17 @@ class CompanyController extends Controller
         return new CompanyResource($company);
     }
 
+    /**
+     * Show a company (public).
+     */
     public function show(Company $company): CompanyResource
     {
         return new CompanyResource($this->companyService->show($company));
     }
 
+    /**
+     * Update a company (owner only).
+     */
     public function update(UpdateCompanyRequest $request, Company $company): CompanyResource
     {
         $this->authorize('update', $company);
@@ -40,6 +52,9 @@ class CompanyController extends Controller
         return new CompanyResource($this->companyService->update($company, $request->validated()));
     }
 
+    /**
+     * Delete a company (owner only).
+     */
     public function destroy(Company $company): JsonResponse
     {
         $this->authorize('delete', $company);

@@ -16,11 +16,17 @@ class VacancyController extends Controller
 {
     public function __construct(protected VacancyService $vacancyService) {}
 
+    /**
+     * List active vacancies (public catalog).
+     */
     public function index(): VacancyCollection
     {
         return new VacancyCollection($this->vacancyService->all());
     }
 
+    /**
+     * Create a vacancy.
+     */
     public function store(StoreVacancyRequest $request): VacancyResource
     {
         $vacancy = $this->vacancyService->create($request->validated());
@@ -28,11 +34,17 @@ class VacancyController extends Controller
         return new VacancyResource($vacancy);
     }
 
+    /**
+     * Show a vacancy (public).
+     */
     public function show(Vacancy $vacancy): VacancyResource
     {
         return new VacancyResource($this->vacancyService->show($vacancy));
     }
 
+    /**
+     * Update a vacancy (owner only).
+     */
     public function update(UpdateVacancyRequest $request, Vacancy $vacancy): VacancyResource
     {
         $this->authorize('update', $vacancy);
@@ -40,6 +52,9 @@ class VacancyController extends Controller
         return new VacancyResource($this->vacancyService->update($vacancy, $request->validated()));
     }
 
+    /**
+     * Delete a vacancy (owner only).
+     */
     public function destroy(Vacancy $vacancy): JsonResponse
     {
         $this->authorize('delete', $vacancy);

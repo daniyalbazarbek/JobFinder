@@ -16,11 +16,17 @@ class ApplicationController extends Controller
 {
     public function __construct(protected ApplicationService $applicationService) {}
 
+    /**
+     * List applications for the employer's vacancies.
+     */
     public function index(): ApplicationCollection
     {
         return new ApplicationCollection($this->applicationService->all());
     }
 
+    /**
+     * Apply to a vacancy with an optional cover letter.
+     */
     public function store(StoreApplicationRequest $request): ApplicationResource
     {
         $application = $this->applicationService->create($request->validated());
@@ -28,11 +34,17 @@ class ApplicationController extends Controller
         return new ApplicationResource($application);
     }
 
+    /**
+     * Show an application.
+     */
     public function show(Application $application): ApplicationResource
     {
         return new ApplicationResource($this->applicationService->show($application));
     }
 
+    /**
+     * Update an application (change status).
+     */
     public function update(UpdateApplicationRequest $request, Application $application): ApplicationResource
     {
         $this->authorize('updateStatus', $application);
@@ -40,6 +52,9 @@ class ApplicationController extends Controller
         return new ApplicationResource($this->applicationService->update($application, $request->validated()));
     }
 
+    /**
+     * Delete an application.
+     */
     public function destroy(Application $application): JsonResponse
     {
         $this->authorize('delete', $application);
