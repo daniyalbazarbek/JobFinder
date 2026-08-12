@@ -35,11 +35,15 @@ class ResumeController extends Controller
 
     public function update(UpdateResumeRequest $request, Resume $resume): ResumeResource
     {
+        $this->authorize('update', $resume);
+
         return new ResumeResource($this->resumeService->update($resume, $request->validated()));
     }
 
     public function destroy(Resume $resume): JsonResponse
     {
+        $this->authorize('delete', $resume);
+
         $this->resumeService->delete($resume);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

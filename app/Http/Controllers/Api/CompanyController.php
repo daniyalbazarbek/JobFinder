@@ -35,11 +35,15 @@ class CompanyController extends Controller
 
     public function update(UpdateCompanyRequest $request, Company $company): CompanyResource
     {
+        $this->authorize('update', $company);
+
         return new CompanyResource($this->companyService->update($company, $request->validated()));
     }
 
     public function destroy(Company $company): JsonResponse
     {
+        $this->authorize('delete', $company);
+
         $this->companyService->delete($company);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

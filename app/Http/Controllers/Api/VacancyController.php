@@ -35,11 +35,15 @@ class VacancyController extends Controller
 
     public function update(UpdateVacancyRequest $request, Vacancy $vacancy): VacancyResource
     {
+        $this->authorize('update', $vacancy);
+
         return new VacancyResource($this->vacancyService->update($vacancy, $request->validated()));
     }
 
     public function destroy(Vacancy $vacancy): JsonResponse
     {
+        $this->authorize('delete', $vacancy);
+
         $this->vacancyService->delete($vacancy);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);

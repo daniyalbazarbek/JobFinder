@@ -35,11 +35,15 @@ class ApplicationController extends Controller
 
     public function update(UpdateApplicationRequest $request, Application $application): ApplicationResource
     {
+        $this->authorize('updateStatus', $application);
+
         return new ApplicationResource($this->applicationService->update($application, $request->validated()));
     }
 
     public function destroy(Application $application): JsonResponse
     {
+        $this->authorize('delete', $application);
+
         $this->applicationService->delete($application);
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
