@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\EmploymentType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\SearchVacanciesRequest;
 use App\Http\Requests\Web\StoreVacancyRequest;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -24,10 +25,20 @@ class VacancyController extends Controller
         protected CompanyService $companyService,
     ) {}
 
-    public function index(): View
+    public function index(SearchVacanciesRequest $request): View
     {
+        $filters = $request->validated();
+        $search = $filters['q'] ?? '';
+        $location = $filters['location'] ?? '';
+
         return view('vacancies.index', [
-            'vacancies' => $this->vacancyService->catalog(),
+            'vacancies' => $this->vacancyService
+                ->catalog($search ?: null, $location ?: null)
+                ->withQueryString(),
+            'filters' => [
+                'q' => $search,
+                'location' => $location,
+            ],
         ]);
     }
 

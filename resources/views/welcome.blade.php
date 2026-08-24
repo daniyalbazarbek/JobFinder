@@ -17,15 +17,19 @@
                 </p>
             </div>
 
-            <form class="mt-10 grid gap-4 rounded-2xl bg-white p-4 shadow-xl md:grid-cols-[1fr_220px_auto]">
+            <form method="GET" action="{{ route('vacancies.index') }}" class="mt-10 grid gap-4 rounded-2xl bg-white p-4 shadow-xl md:grid-cols-[1fr_220px_auto]">
                 <input
                     type="text"
+                    name="q"
                     placeholder="Должность, компания или навык"
+                    aria-label="Должность, компания или навык"
                     class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                 <input
                     type="text"
+                    name="location"
                     placeholder="Город"
+                    aria-label="Город"
                     class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                 <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700">

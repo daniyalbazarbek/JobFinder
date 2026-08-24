@@ -24,6 +24,28 @@
         </section>
 
         <section class="mx-auto max-w-6xl px-6 py-8 sm:py-12">
+            <form method="GET" action="{{ route('vacancies.index') }}" class="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_220px_auto]">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ $filters['q'] }}"
+                    placeholder="Должность, компания или навык"
+                    aria-label="Должность, компания или навык"
+                    class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                <input
+                    type="search"
+                    name="location"
+                    value="{{ $filters['location'] }}"
+                    placeholder="Город"
+                    aria-label="Город"
+                    class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                <button type="submit" class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700">
+                    Найти
+                </button>
+            </form>
+
             @if ($vacancies->isEmpty())
                 <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm sm:py-20">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
@@ -32,9 +54,15 @@
                             <path stroke-linecap="round" d="M4 12h16"/>
                         </svg>
                     </div>
-                    <h2 class="mt-6 text-2xl font-bold text-slate-950">Новых вакансий пока нет</h2>
+                    <h2 class="mt-6 text-2xl font-bold text-slate-950">
+                        {{ $filters['q'] || $filters['location'] ? 'Подходящие вакансии не найдены' : 'Новых вакансий пока нет' }}
+                    </h2>
                     <p class="mx-auto mt-3 max-w-md leading-7 text-slate-500">
-                        Загляните немного позже — свежие предложения появятся на этой странице.
+                        @if ($filters['q'] || $filters['location'])
+                            Попробуйте изменить поисковый запрос или указать другой город.
+                        @else
+                            Загляните немного позже — свежие предложения появятся на этой странице.
+                        @endif
                     </p>
                 </div>
             @else

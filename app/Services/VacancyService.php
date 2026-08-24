@@ -15,9 +15,9 @@ class VacancyService extends BaseService
         parent::__construct($repository);
     }
 
-    public function catalog(): LengthAwarePaginator
+    public function catalog(?string $search = null, ?string $location = null): LengthAwarePaginator
     {
-        return $this->repository->paginateActive();
+        return $this->repository->paginateActive($search, $location);
     }
 
     public function showPublic(Vacancy $vacancy): Vacancy

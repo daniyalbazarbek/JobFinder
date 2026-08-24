@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Vacancy;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class VacancyRepository extends BaseRepository implements VacancyRepositoryInterface
@@ -15,12 +16,23 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
         parent::__construct($vacancy);
     }
 
-    public function paginateActive(int $perPage = 12): LengthAwarePaginator
+    public function paginateActive(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator
     {
         return $this->model
             ->newQuery()
             ->with('company')
             ->where('is_active', true)
+            ->when($search, function (Builder $query, string $search) {
+                $term = "%{$search}%";
+
+                $query->where(function (Builder $query) use ($term) {
+                    $query
+                        ->whereLike('title', $term)
+                        ->orWhereLike('description', $term)
+                        ->orWhereHas('company', fn (Builder $query) => $query->whereLike('name', $term));
+                });
+            })
+            ->when($location, fn (Builder $query, string $location) => $query->whereLike('location', "%{$location}%"))
             ->latest()
             ->paginate($perPage);
     }
