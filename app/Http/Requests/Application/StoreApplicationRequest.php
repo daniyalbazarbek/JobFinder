@@ -3,8 +3,6 @@
 namespace App\Http\Requests\Application;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
-use App\Enums\ApplicationStatus;
 
 class StoreApplicationRequest extends FormRequest
 {
@@ -17,10 +15,7 @@ class StoreApplicationRequest extends FormRequest
     {
         return [
             'vacancy_id' => ['required', 'exists:vacancies,id'],
-            'user_id' => ['required', 'exists:users,id'],
-            'resume_id' => ['required', 'exists:resumes,id'],
-            'cover_letter' => ['nullable', 'string'],
-            'status' => ['sometimes', Rule::enum(ApplicationStatus::class)],
+            'cover_letter' => ['nullable', 'string', 'max:2000'],
         ];
     }
 }

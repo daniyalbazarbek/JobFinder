@@ -8,6 +8,8 @@ use App\Http\Requests\Application\UpdateApplicationRequest;
 use App\Http\Resources\ApplicationCollection;
 use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
+use App\Models\User;
+use App\Models\Vacancy;
 use App\Services\ApplicationService;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,9 +29,26 @@ class ApplicationController extends Controller
     /**
      * Apply to a vacancy with an optional cover letter.
      */
-    public function store(StoreApplicationRequest $request): ApplicationResource
+    public function store(StoreApplicationRequest $request): ApplicationResource|JsonResponse
     {
-        $application = $this->applicationService->create($request->validated());
+        /** @var User $user */
+        $user = $request->user();
+        $vacancy = Vacancy::query()->findOrFail($request->integer('vacancy_id'));
+
+        abort_unless($vacancy->is_active, Response::HTTP_NOT_FOUND);
+
+        $application = $this->applicationService->apply(
+            $user,
+            $vacancy,
+            $request->validated('cover_letter'),
+        );
+
+        if ($application === null) {
+            return response()->json(
+                ['message' => 'A resume is required and duplicate applications are not allowed.'],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
 
         return new ApplicationResource($application);
     }
