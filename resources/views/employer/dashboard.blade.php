@@ -184,21 +184,24 @@
                             <span class="text-xs font-medium text-slate-400">30 дней</span>
                         </div>
                         <div class="mt-6 space-y-5">
+                            @php
+                                $funnelMax = max($pendingCount, $reviewedCount, $acceptedCount, $rejectedCount, 1);
+                            @endphp
                             <div>
-                                <div class="flex justify-between text-sm"><span class="text-slate-600">Новые отклики</span><strong class="text-slate-900">34</strong></div>
-                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 w-full rounded-full bg-blue-500"></div></div>
+                                <div class="flex justify-between text-sm"><span class="text-slate-600">Новые отклики</span><strong class="text-slate-900">{{ $pendingCount }}</strong></div>
+                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-blue-500" style="width: {{ round($pendingCount / $funnelMax * 100) }}%"></div></div>
                             </div>
                             <div>
-                                <div class="flex justify-between text-sm"><span class="text-slate-600">Рассмотрение</span><strong class="text-slate-900">18</strong></div>
-                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 w-[53%] rounded-full bg-cyan-500"></div></div>
+                                <div class="flex justify-between text-sm"><span class="text-slate-600">Рассмотрение</span><strong class="text-slate-900">{{ $reviewedCount }}</strong></div>
+                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-cyan-500" style="width: {{ round($reviewedCount / $funnelMax * 100) }}%"></div></div>
                             </div>
                             <div>
-                                <div class="flex justify-between text-sm"><span class="text-slate-600">Интервью</span><strong class="text-slate-900">7</strong></div>
-                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 w-[21%] rounded-full bg-violet-500"></div></div>
+                                <div class="flex justify-between text-sm"><span class="text-slate-600">Принят</span><strong class="text-slate-900">{{ $acceptedCount }}</strong></div>
+                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-emerald-500" style="width: {{ round($acceptedCount / $funnelMax * 100) }}%"></div></div>
                             </div>
                             <div>
-                                <div class="flex justify-between text-sm"><span class="text-slate-600">Предложение</span><strong class="text-slate-900">2</strong></div>
-                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 w-[6%] rounded-full bg-emerald-500"></div></div>
+                                <div class="flex justify-between text-sm"><span class="text-slate-600">Отклонён</span><strong class="text-slate-900">{{ $rejectedCount }}</strong></div>
+                                <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-red-400" style="width: {{ round($rejectedCount / $funnelMax * 100) }}%"></div></div>
                             </div>
                         </div>
                     </article>

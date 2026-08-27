@@ -55,7 +55,9 @@ class DashboardController extends Controller
             'applications' => $applications,
             'applicationsCount' => $applications->count(),
             'pendingCount' => $applications->where('status', ApplicationStatus::Pending)->count(),
+            'reviewedCount' => $applications->where('status', ApplicationStatus::Reviewed)->count(),
             'acceptedCount' => $applications->where('status', ApplicationStatus::Accepted)->count(),
+            'rejectedCount' => $applications->where('status', ApplicationStatus::Rejected)->count(),
             'recentApplications' => $applications->take(3),
         ]);
     }
