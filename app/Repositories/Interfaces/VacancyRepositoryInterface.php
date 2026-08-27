@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface VacancyRepositoryInterface extends BaseRepositoryInterface
 {
-    public function paginateActive(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator;
+    public function paginateActiveVacancies(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator;
 
-    public function forCompany(Company $company): Collection;
+    public function getVacanciesForCompany(Company $company): Collection;
 }

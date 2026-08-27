@@ -37,7 +37,7 @@ class VacancyController extends Controller
      */
     public function show(Vacancy $vacancy): VacancyResource
     {
-        return new VacancyResource($this->vacancyService->show($vacancy));
+        return new VacancyResource($this->vacancyService->getPublicVacancy($vacancy));
     }
 
     /**

@@ -14,13 +14,18 @@ class CompanyService extends BaseService
         parent::__construct($repository);
     }
 
-    public function allWithVacanciesCount(): Collection
+    public function getCompanyDetails(Company $company): Company
     {
-        return $this->repository->allWithVacanciesCount();
+        return $company;
     }
 
-    public function forUser(User $user): ?Company
+    public function getCompaniesWithVacancyCounts(): Collection
     {
-        return $this->repository->forUser($user);
+        return $this->repository->getCompaniesWithVacancyCounts();
+    }
+
+    public function findCompanyForUser(User $user): ?Company
+    {
+        return $this->repository->findCompanyForUser($user);
     }
 }

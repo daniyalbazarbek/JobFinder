@@ -33,7 +33,7 @@ class VacancyController extends Controller
 
         return view('vacancies.index', [
             'vacancies' => $this->vacancyService
-                ->catalog($search ?: null, $location ?: null)
+                ->paginatePublicVacancies($search ?: null, $location ?: null)
                 ->withQueryString(),
             'filters' => [
                 'q' => $search,
@@ -48,15 +48,15 @@ class VacancyController extends Controller
         $user = $request->user('api');
 
         return view('vacancies.show', [
-            'vacancy' => $this->vacancyService->showPublic($vacancy),
-            'hasApplied' => $user !== null && $this->applicationService->hasApplied($user, $vacancy),
-            'userResume' => $user !== null ? $this->resumeService->firstForUser($user) : null,
+            'vacancy' => $this->vacancyService->getPublicVacancy($vacancy),
+            'hasApplied' => $user !== null && $this->applicationService->hasUserAppliedToVacancy($user, $vacancy),
+            'userResume' => $user !== null ? $this->resumeService->findResumeForUser($user) : null,
         ]);
     }
 
     public function create(Request $request): View|RedirectResponse
     {
-        $company = $this->companyService->forUser($request->user());
+        $company = $this->companyService->findCompanyForUser($request->user());
 
         if ($company === null) {
             return redirect()->route('employer.dashboard')
@@ -71,14 +71,14 @@ class VacancyController extends Controller
 
     public function store(StoreVacancyRequest $request): RedirectResponse
     {
-        $company = $this->companyService->forUser($request->user());
+        $company = $this->companyService->findCompanyForUser($request->user());
 
         if ($company === null) {
             return redirect()->route('employer.dashboard')
                 ->with('error', 'Сначала создайте профиль компании.');
         }
 
-        $vacancy = $this->vacancyService->createForCompany($company, $request->validated());
+        $vacancy = $this->vacancyService->createVacancyForCompany($company, $request->validated());
 
         return redirect()->route('vacancies.show', $vacancy)
             ->with('success', 'Вакансия опубликована.');

@@ -14,7 +14,7 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
         parent::__construct($company);
     }
 
-    public function allWithVacanciesCount(): Collection
+    public function getCompaniesWithVacancyCounts(): Collection
     {
         return $this->model->newQuery()
             ->withCount('vacancies')
@@ -22,7 +22,7 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
             ->get();
     }
 
-    public function forUser(User $user): ?Company
+    public function findCompanyForUser(User $user): ?Company
     {
         return $this->model
             ->newQuery()

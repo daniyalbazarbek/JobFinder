@@ -8,18 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 
 abstract class BaseService
 {
-    public function __construct(protected BaseRepositoryInterface $repository)
-    {
-    }
+    public function __construct(protected BaseRepositoryInterface $repository) {}
 
     public function all(): Collection
     {
         return $this->repository->all();
-    }
-
-    public function show(Model $model): Model
-    {
-        return $this->repository->show($model);
     }
 
     public function create(array $data): Model

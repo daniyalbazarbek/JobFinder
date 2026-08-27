@@ -25,12 +25,12 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $resume = $this->resumeService->firstForUser($user);
-        $applications = $this->applicationService->forApplicant($user);
+        $resume = $this->resumeService->findResumeForUser($user);
+        $applications = $this->applicationService->getApplicationsForApplicant($user);
 
         return view('applicant.dashboard', [
             'resume' => $resume,
-            'completion' => $resume ? $this->resumeService->completionRate($resume) : 0,
+            'completion' => $resume ? $this->resumeService->calculateResumeCompletion($resume) : 0,
             'applications' => $applications,
             'pendingCount' => $applications->where('status->value', 'pending')->count(),
             'acceptedCount' => $applications->where('status->value', 'accepted')->count(),
@@ -43,12 +43,12 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $company = $this->companyService->forUser($user);
-        $applications = $this->applicationService->forEmployer($user);
+        $company = $this->companyService->findCompanyForUser($user);
+        $applications = $this->applicationService->getApplicationsForEmployer($user);
 
         return view('employer.dashboard', [
             'company' => $company,
-            'vacancies' => $company ? $this->vacancyService->forCompany($company) : collect(),
+            'vacancies' => $company ? $this->vacancyService->getVacanciesForCompany($company) : collect(),
             'applications' => $applications,
             'applicationsCount' => $applications->count(),
             'pendingCount' => $applications->where('status->value', 'pending')->count(),

@@ -9,9 +9,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface ApplicationRepositoryInterface extends BaseRepositoryInterface
 {
-    public function forApplicant(User $user): Collection;
+    public function getApplicationsForApplicant(User $user): Collection;
 
-    public function forEmployer(Company $company): Collection;
+    public function getApplicationsForCompany(Company $company): Collection;
 
-    public function hasForVacancy(User $user, Vacancy $vacancy): bool;
+    public function applicationExistsForUserAndVacancy(User $user, Vacancy $vacancy): bool;
 }

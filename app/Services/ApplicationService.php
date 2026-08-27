@@ -16,7 +16,12 @@ class ApplicationService extends BaseService
         parent::__construct($repository);
     }
 
-    public function apply(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
+    public function getApplicationDetails(Application $application): Application
+    {
+        return $application;
+    }
+
+    public function submitApplication(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
     {
         $resume = $user->resumes()->first();
 
@@ -24,7 +29,7 @@ class ApplicationService extends BaseService
             return null;
         }
 
-        if ($this->repository->hasForVacancy($user, $vacancy)) {
+        if ($this->repository->applicationExistsForUserAndVacancy($user, $vacancy)) {
             return null;
         }
 
@@ -37,24 +42,24 @@ class ApplicationService extends BaseService
         ]);
     }
 
-    public function forApplicant(User $user): Collection
+    public function getApplicationsForApplicant(User $user): Collection
     {
-        return $this->repository->forApplicant($user);
+        return $this->repository->getApplicationsForApplicant($user);
     }
 
-    public function hasApplied(User $user, Vacancy $vacancy): bool
+    public function hasUserAppliedToVacancy(User $user, Vacancy $vacancy): bool
     {
-        return $this->repository->hasForVacancy($user, $vacancy);
+        return $this->repository->applicationExistsForUserAndVacancy($user, $vacancy);
     }
 
-    public function forEmployer(User $user): Collection
+    public function getApplicationsForEmployer(User $user): Collection
     {
         return $user->company
-            ? $this->repository->forEmployer($user->company)
+            ? $this->repository->getApplicationsForCompany($user->company)
             : new Collection;
     }
 
-    public function updateStatus(Application $application, ApplicationStatus $status): Application
+    public function updateApplicationStatus(Application $application, ApplicationStatus $status): Application
     {
         return $this->repository->update($application, ['status' => $status]);
     }

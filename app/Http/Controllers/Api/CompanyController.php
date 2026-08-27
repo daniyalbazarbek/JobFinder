@@ -37,7 +37,7 @@ class CompanyController extends Controller
      */
     public function show(Company $company): CompanyResource
     {
-        return new CompanyResource($this->companyService->show($company));
+        return new CompanyResource($this->companyService->getCompanyDetails($company));
     }
 
     /**

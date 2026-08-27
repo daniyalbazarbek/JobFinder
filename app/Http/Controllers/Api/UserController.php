@@ -37,7 +37,7 @@ class UserController extends Controller
      */
     public function show(User $user): UserResource
     {
-        return new UserResource($this->userService->show($user));
+        return new UserResource($this->userService->getUserDetails($user));
     }
 
     /**

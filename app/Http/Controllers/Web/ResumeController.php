@@ -17,7 +17,7 @@ class ResumeController extends Controller
 
     public function create(Request $request): View|RedirectResponse
     {
-        $resume = $this->resumeService->firstForUser($request->user());
+        $resume = $this->resumeService->findResumeForUser($request->user());
 
         if ($resume) {
             return redirect()->route('resumes.edit', $resume);
@@ -28,13 +28,13 @@ class ResumeController extends Controller
 
     public function store(StoreResumeRequest $request): RedirectResponse
     {
-        $resume = $this->resumeService->firstForUser($request->user());
+        $resume = $this->resumeService->findResumeForUser($request->user());
 
         if ($resume) {
             return redirect()->route('resumes.edit', $resume);
         }
 
-        $resume = $this->resumeService->createForUser($request->user(), $request->validated());
+        $resume = $this->resumeService->createResumeForUser($request->user(), $request->validated());
 
         return redirect()
             ->route('resumes.edit', $resume)
@@ -52,7 +52,7 @@ class ResumeController extends Controller
     {
         $this->authorize('update', $resume);
 
-        $this->resumeService->updateForUser($resume, $request->validated());
+        $this->resumeService->updateResume($resume, $request->validated());
 
         return redirect()
             ->route('applicant.dashboard')

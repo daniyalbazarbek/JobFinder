@@ -29,15 +29,15 @@ class ApplicationController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        if (! $this->resumeService->hasForUser($user)) {
+        if (! $this->resumeService->userHasResume($user)) {
             return back()->with('error', 'Сначала создайте резюме.');
         }
 
-        if ($this->applicationService->hasApplied($user, $vacancy)) {
+        if ($this->applicationService->hasUserAppliedToVacancy($user, $vacancy)) {
             return back()->with('status', 'Вы уже откликнулись на эту вакансию.');
         }
 
-        $application = $this->applicationService->apply(
+        $application = $this->applicationService->submitApplication(
             $user,
             $vacancy,
             $request->validated()['cover_letter'] ?? null,
@@ -53,7 +53,7 @@ class ApplicationController extends Controller
     public function index(Request $request): View
     {
         return view('employer.applications.index', [
-            'applications' => $this->applicationService->forEmployer($request->user()),
+            'applications' => $this->applicationService->getApplicationsForEmployer($request->user()),
         ]);
     }
 
@@ -61,7 +61,7 @@ class ApplicationController extends Controller
     {
         $this->authorize('updateStatus', $application);
 
-        $this->applicationService->updateStatus(
+        $this->applicationService->updateApplicationStatus(
             $application,
             $request->enum('status', ApplicationStatus::class),
         );

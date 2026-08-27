@@ -34,7 +34,7 @@ class ApplicationController extends Controller
 
         abort_unless($vacancy->is_active, Response::HTTP_NOT_FOUND);
 
-        $application = $this->applicationService->apply(
+        $application = $this->applicationService->submitApplication(
             $request->user(),
             $vacancy,
             $request->validated('cover_letter'),
@@ -47,7 +47,7 @@ class ApplicationController extends Controller
             );
         }
 
-        return new ApplicationResource($application);
+        return new ApplicationResource($this->applicationService->getApplicationDetails($application));
     }
 
     /**
@@ -55,7 +55,7 @@ class ApplicationController extends Controller
      */
     public function show(Application $application): ApplicationResource
     {
-        return new ApplicationResource($this->applicationService->show($application));
+        return new ApplicationResource($application);
     }
 
     /**

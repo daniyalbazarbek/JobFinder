@@ -13,7 +13,7 @@ class CompanyController extends Controller
     public function index(): View
     {
         return view('companies.index', [
-            'companies' => $this->companyService->allWithVacanciesCount(),
+            'companies' => $this->companyService->getCompaniesWithVacancyCounts(),
         ]);
     }
 }

@@ -13,17 +13,22 @@ class ResumeService extends BaseService
         parent::__construct($repository);
     }
 
-    public function firstForUser(User $user): ?Resume
+    public function getResumeDetails(Resume $resume): Resume
     {
-        return $this->repository->firstForUser($user);
+        return $resume;
     }
 
-    public function hasForUser(User $user): bool
+    public function findResumeForUser(User $user): ?Resume
     {
-        return $this->repository->existsForUser($user);
+        return $this->repository->findResumeForUser($user);
     }
 
-    public function createForUser(User $user, array $data): Resume
+    public function userHasResume(User $user): bool
+    {
+        return $this->repository->resumeExistsForUser($user);
+    }
+
+    public function createResumeForUser(User $user, array $data): Resume
     {
         $data['user_id'] = $user->id;
         $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
@@ -34,7 +39,7 @@ class ResumeService extends BaseService
         return $this->repository->create($data);
     }
 
-    public function updateForUser(Resume $resume, array $data): Resume
+    public function updateResume(Resume $resume, array $data): Resume
     {
         $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
         $data['experience_years'] = $data['experience_years'] ?? 0;
@@ -43,7 +48,7 @@ class ResumeService extends BaseService
         return $this->repository->update($resume, $data);
     }
 
-    public function completionRate(Resume $resume): int
+    public function calculateResumeCompletion(Resume $resume): int
     {
         $checks = [
             $resume->summary,

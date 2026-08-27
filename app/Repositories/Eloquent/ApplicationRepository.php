@@ -16,7 +16,7 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
         parent::__construct($application);
     }
 
-    public function forApplicant(User $user): Collection
+    public function getApplicationsForApplicant(User $user): Collection
     {
         return $this->model
             ->newQuery()
@@ -26,7 +26,7 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
             ->get();
     }
 
-    public function forEmployer(Company $company): Collection
+    public function getApplicationsForCompany(Company $company): Collection
     {
         return $this->model
             ->newQuery()
@@ -36,7 +36,7 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
             ->get();
     }
 
-    public function hasForVacancy(User $user, Vacancy $vacancy): bool
+    public function applicationExistsForUserAndVacancy(User $user, Vacancy $vacancy): bool
     {
         return $this->model
             ->newQuery()

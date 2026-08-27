@@ -37,7 +37,7 @@ class ResumeController extends Controller
      */
     public function show(Resume $resume): ResumeResource
     {
-        return new ResumeResource($this->resumeService->show($resume));
+        return new ResumeResource($this->resumeService->getResumeDetails($resume));
     }
 
     /**

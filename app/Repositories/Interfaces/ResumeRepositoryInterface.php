@@ -7,7 +7,7 @@ use App\Models\User;
 
 interface ResumeRepositoryInterface extends BaseRepositoryInterface
 {
-    public function firstForUser(User $user): ?Resume;
+    public function findResumeForUser(User $user): ?Resume;
 
-    public function existsForUser(User $user): bool;
+    public function resumeExistsForUser(User $user): bool;
 }

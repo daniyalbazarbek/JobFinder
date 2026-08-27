@@ -15,19 +15,19 @@ class VacancyService extends BaseService
         parent::__construct($repository);
     }
 
-    public function catalog(?string $search = null, ?string $location = null): LengthAwarePaginator
+    public function paginatePublicVacancies(?string $search = null, ?string $location = null): LengthAwarePaginator
     {
-        return $this->repository->paginateActive($search, $location);
+        return $this->repository->paginateActiveVacancies($search, $location);
     }
 
-    public function showPublic(Vacancy $vacancy): Vacancy
+    public function getPublicVacancy(Vacancy $vacancy): Vacancy
     {
         abort_unless($vacancy->is_active, 404);
 
         return $vacancy->load('company');
     }
 
-    public function createForCompany(Company $company, array $data): Vacancy
+    public function createVacancyForCompany(Company $company, array $data): Vacancy
     {
         $data['company_id'] = $company->id;
         $data['currency'] = 'KZT';
@@ -36,8 +36,8 @@ class VacancyService extends BaseService
         return $this->repository->create($data);
     }
 
-    public function forCompany(Company $company): Collection
+    public function getVacanciesForCompany(Company $company): Collection
     {
-        return $this->repository->forCompany($company);
+        return $this->repository->getVacanciesForCompany($company);
     }
 }

@@ -13,7 +13,7 @@ class ResumeRepository extends BaseRepository implements ResumeRepositoryInterfa
         parent::__construct($resume);
     }
 
-    public function firstForUser(User $user): ?Resume
+    public function findResumeForUser(User $user): ?Resume
     {
         return $this->model
             ->newQuery()
@@ -21,7 +21,7 @@ class ResumeRepository extends BaseRepository implements ResumeRepositoryInterfa
             ->first();
     }
 
-    public function existsForUser(User $user): bool
+    public function resumeExistsForUser(User $user): bool
     {
         return $this->model
             ->newQuery()

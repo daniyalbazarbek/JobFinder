@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface CompanyRepositoryInterface extends BaseRepositoryInterface
 {
-    public function allWithVacanciesCount(): Collection;
+    public function getCompaniesWithVacancyCounts(): Collection;
 
-    public function forUser(User $user): ?Company;
+    public function findCompanyForUser(User $user): ?Company;
 }

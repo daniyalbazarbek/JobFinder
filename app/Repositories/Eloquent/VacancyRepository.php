@@ -16,7 +16,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
         parent::__construct($vacancy);
     }
 
-    public function paginateActive(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator
+    public function paginateActiveVacancies(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator
     {
         return $this->model
             ->newQuery()
@@ -37,7 +37,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->paginate($perPage);
     }
 
-    public function forCompany(Company $company): Collection
+    public function getVacanciesForCompany(Company $company): Collection
     {
         return $this->model
             ->newQuery()
