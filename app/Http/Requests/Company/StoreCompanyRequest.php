@@ -14,7 +14,6 @@ class StoreCompanyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'exists:users,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'website' => ['nullable', 'string', 'max:255'],

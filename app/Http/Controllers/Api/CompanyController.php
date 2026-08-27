@@ -29,7 +29,9 @@ class CompanyController extends Controller
      */
     public function store(StoreCompanyRequest $request): CompanyResource
     {
-        return new CompanyResource($this->companyService->create($request->validated()));
+        return new CompanyResource(
+            $this->companyService->createForUser($request->user(), $request->validated())
+        );
     }
 
     /**

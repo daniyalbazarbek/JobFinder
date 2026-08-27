@@ -22,8 +22,6 @@ class VacancyService extends BaseService
 
     public function getPublicVacancy(Vacancy $vacancy): Vacancy
     {
-        abort_unless($vacancy->is_active, 404);
-
         return $vacancy->load('company');
     }
 

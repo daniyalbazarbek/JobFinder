@@ -29,7 +29,13 @@ class ResumeController extends Controller
      */
     public function store(StoreResumeRequest $request): ResumeResource
     {
-        return new ResumeResource($this->resumeService->create($request->validated()));
+        $resume = $this->resumeService->findResumeForUser($request->user());
+
+        abort_if($resume, Response::HTTP_UNPROCESSABLE_CONTENT, 'Резюме уже существует.');
+
+        return new ResumeResource(
+            $this->resumeService->createResumeForUser($request->user(), $request->validated())
+        );
     }
 
     /**

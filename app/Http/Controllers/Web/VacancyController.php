@@ -47,6 +47,8 @@ class VacancyController extends Controller
         /** @var User|null $user */
         $user = $request->user('api');
 
+        abort_unless($vacancy->is_active, 404);
+
         return view('vacancies.show', [
             'vacancy' => $this->vacancyService->getPublicVacancy($vacancy),
             'hasApplied' => $user !== null && $this->applicationService->hasUserAppliedToVacancy($user, $vacancy),

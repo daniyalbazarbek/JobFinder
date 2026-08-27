@@ -16,8 +16,6 @@ Route::get('vacancies/{vacancy}', [VacancyController::class, 'show'])->name('api
 
 Route::middleware('auth:api')->group(function () {
     Route::middleware('role:employer')->group(function () {
-        Route::apiResource('users', UserController::class);
-
         Route::get('resumes', [ResumeController::class, 'index'])->name('resumes.index');
         Route::get('resumes/{resume}', [ResumeController::class, 'show'])->name('resumes.show');
 
@@ -47,6 +45,7 @@ Route::middleware('auth:api')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::post('refresh', [AuthController::class, 'refresh']);
         Route::get('me', [AuthController::class, 'me']);
+        Route::patch('profile', [UserController::class, 'updateProfile']);
     });
 });
 

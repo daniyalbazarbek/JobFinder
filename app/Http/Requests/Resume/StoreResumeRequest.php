@@ -14,7 +14,6 @@ class StoreResumeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'exists:users,id'],
             'title' => ['required', 'string', 'max:255'],
             'summary' => ['nullable', 'string'],
             'experience_years' => ['nullable', 'integer', 'min:0'],

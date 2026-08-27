@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\User;
 
-use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,9 +16,8 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', Rule::unique('users,email')->ignore($this->route('user'))],
+            'email' => ['sometimes', 'email', Rule::unique('users,email')->ignore($this->user())],
             'password' => ['sometimes', 'string', 'min:8'],
-            'role' => ['sometimes', Rule::enum(UserRole::class)],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20'],
             'avatar_url' => ['sometimes', 'nullable', 'string', 'max:255'],
         ];

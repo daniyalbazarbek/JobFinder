@@ -16,7 +16,6 @@ class StoreVacancyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'company_id' => ['required', 'exists:companies,id'],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'salary_from' => ['nullable', 'numeric', 'min:0'],

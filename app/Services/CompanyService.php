@@ -28,4 +28,11 @@ class CompanyService extends BaseService
     {
         return $this->repository->findCompanyForUser($user);
     }
+
+    public function createForUser(User $user, array $data): Company
+    {
+        $data['user_id'] = $user->id;
+
+        return $this->repository->create($data);
+    }
 }

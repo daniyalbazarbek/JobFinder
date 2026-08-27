@@ -8,13 +8,17 @@ use App\Http\Requests\Vacancy\UpdateVacancyRequest;
 use App\Http\Resources\VacancyCollection;
 use App\Http\Resources\VacancyResource;
 use App\Models\Vacancy;
+use App\Services\CompanyService;
 use App\Services\VacancyService;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class VacancyController extends Controller
 {
-    public function __construct(protected VacancyService $vacancyService) {}
+    public function __construct(
+        protected VacancyService $vacancyService,
+        protected CompanyService $companyService,
+    ) {}
 
     /**
      * List active vacancies (public catalog).
@@ -29,7 +33,13 @@ class VacancyController extends Controller
      */
     public function store(StoreVacancyRequest $request): VacancyResource
     {
-        return new VacancyResource($this->vacancyService->create($request->validated()));
+        $company = $this->companyService->findCompanyForUser($request->user());
+
+        abort_unless($company, Response::HTTP_FORBIDDEN, 'Сначала создайте профиль компании.');
+
+        return new VacancyResource(
+            $this->vacancyService->createVacancyForCompany($company, $request->validated())
+        );
     }
 
     /**
@@ -37,7 +47,9 @@ class VacancyController extends Controller
      */
     public function show(Vacancy $vacancy): VacancyResource
     {
-        return new VacancyResource($this->vacancyService->getPublicVacancy($vacancy));
+        abort_unless($vacancy->is_active, Response::HTTP_NOT_FOUND);
+
+        return new VacancyResource($vacancy->load('company'));
     }
 
     /**
