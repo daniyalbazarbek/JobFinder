@@ -15,6 +15,11 @@ class VacancyService extends BaseService
         parent::__construct($repository);
     }
 
+    public function all(): Collection
+    {
+        return $this->repository->getActiveVacancies();
+    }
+
     public function paginatePublicVacancies(?string $search = null, ?string $location = null): LengthAwarePaginator
     {
         return $this->repository->paginateActiveVacancies($search, $location);

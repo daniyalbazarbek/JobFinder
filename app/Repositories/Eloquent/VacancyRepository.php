@@ -37,6 +37,16 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->paginate($perPage);
     }
 
+    public function getActiveVacancies(): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->with('company')
+            ->where('is_active', true)
+            ->latest()
+            ->get();
+    }
+
     public function getVacanciesForCompany(Company $company): Collection
     {
         return $this->model

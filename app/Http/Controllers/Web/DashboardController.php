@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ApplicationService;
@@ -32,9 +33,9 @@ class DashboardController extends Controller
             'resume' => $resume,
             'completion' => $resume ? $this->resumeService->calculateResumeCompletion($resume) : 0,
             'applications' => $applications,
-            'pendingCount' => $applications->where('status->value', 'pending')->count(),
-            'acceptedCount' => $applications->where('status->value', 'accepted')->count(),
-            'rejectedCount' => $applications->where('status->value', 'rejected')->count(),
+            'pendingCount' => $applications->where('status', ApplicationStatus::Pending)->count(),
+            'acceptedCount' => $applications->where('status', ApplicationStatus::Accepted)->count(),
+            'rejectedCount' => $applications->where('status', ApplicationStatus::Rejected)->count(),
         ]);
     }
 
@@ -51,8 +52,8 @@ class DashboardController extends Controller
             'vacancies' => $company ? $this->vacancyService->getVacanciesForCompany($company) : collect(),
             'applications' => $applications,
             'applicationsCount' => $applications->count(),
-            'pendingCount' => $applications->where('status->value', 'pending')->count(),
-            'acceptedCount' => $applications->where('status->value', 'accepted')->count(),
+            'pendingCount' => $applications->where('status', ApplicationStatus::Pending)->count(),
+            'acceptedCount' => $applications->where('status', ApplicationStatus::Accepted)->count(),
             'recentApplications' => $applications->take(3),
         ]);
     }

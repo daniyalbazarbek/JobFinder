@@ -10,5 +10,7 @@ interface VacancyRepositoryInterface extends BaseRepositoryInterface
 {
     public function paginateActiveVacancies(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator;
 
+    public function getActiveVacancies(): Collection;
+
     public function getVacanciesForCompany(Company $company): Collection;
 }
