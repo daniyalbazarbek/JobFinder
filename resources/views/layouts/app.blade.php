@@ -20,7 +20,9 @@
         <div class="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
             <a href="{{ route('vacancies.index') }}" class="hover:text-blue-600">Вакансии</a>
             <a href="{{ route('companies.index') }}" class="hover:text-blue-600">Компании</a>
-            <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">Создать резюме</a>
+            @if (!auth('api')->check() || auth('api')->user()->isApplicant())
+                <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">Создать резюме</a>
+            @endif
             <a href="{{ route('employers.index') }}" class="hover:text-blue-600">Работодателям</a>
         </div>
 
