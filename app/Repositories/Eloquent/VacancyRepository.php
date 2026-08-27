@@ -47,6 +47,17 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->get();
     }
 
+    public function getLatestVacancies(int $limit): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->with('company')
+            ->where('is_active', true)
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
     public function getVacanciesForCompany(Company $company): Collection
     {
         return $this->model

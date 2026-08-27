@@ -12,5 +12,7 @@ interface VacancyRepositoryInterface extends BaseRepositoryInterface
 
     public function getActiveVacancies(): Collection;
 
+    public function getLatestVacancies(int $limit): Collection;
+
     public function getVacanciesForCompany(Company $company): Collection;
 }

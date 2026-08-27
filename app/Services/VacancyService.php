@@ -20,6 +20,11 @@ class VacancyService extends BaseService
         return $this->repository->getActiveVacancies();
     }
 
+    public function getLatestVacancies(int $limit = 2): Collection
+    {
+        return $this->repository->getLatestVacancies($limit);
+    }
+
     public function paginatePublicVacancies(?string $search = null, ?string $location = null): LengthAwarePaginator
     {
         return $this->repository->paginateActiveVacancies($search, $location);

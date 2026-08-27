@@ -28,6 +28,7 @@ class DashboardController extends Controller
 
         $resume = $this->resumeService->findResumeForUser($user);
         $applications = $this->applicationService->getApplicationsForApplicant($user);
+        $latestVacancies = $this->vacancyService->getLatestVacancies(2);
 
         return view('applicant.dashboard', [
             'resume' => $resume,
@@ -36,6 +37,7 @@ class DashboardController extends Controller
             'pendingCount' => $applications->where('status', ApplicationStatus::Pending)->count(),
             'acceptedCount' => $applications->where('status', ApplicationStatus::Accepted)->count(),
             'rejectedCount' => $applications->where('status', ApplicationStatus::Rejected)->count(),
+            'latestVacancies' => $latestVacancies,
         ]);
     }
 
