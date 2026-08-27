@@ -25,7 +25,7 @@ class ResumeService extends BaseService
 
     public function createForUser(User $user, array $data): Resume
     {
-        $data['user_id'] = $user->getAuthIdentifier();
+        $data['user_id'] = $user->id;
         $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
         $data['experience_years'] = $data['experience_years'] ?? 0;
         $data['currency'] = $data['currency'] ?? 'KZT';

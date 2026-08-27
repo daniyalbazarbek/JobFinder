@@ -17,7 +17,7 @@ class ResumeRepository extends BaseRepository implements ResumeRepositoryInterfa
     {
         return $this->model
             ->newQuery()
-            ->where('user_id', $user->getKey())
+            ->where('user_id', $user->id)
             ->first();
     }
 
@@ -25,7 +25,7 @@ class ResumeRepository extends BaseRepository implements ResumeRepositoryInterfa
     {
         return $this->model
             ->newQuery()
-            ->where('user_id', $user->getKey())
+            ->where('user_id', $user->id)
             ->exists();
     }
 }

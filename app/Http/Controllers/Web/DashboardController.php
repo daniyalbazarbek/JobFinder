@@ -45,11 +45,10 @@ class DashboardController extends Controller
 
         $company = $this->companyService->forUser($user);
         $applications = $this->applicationService->forEmployer($user);
-        $vacancies = $company ? $this->vacancyService->forCompany($company) : collect();
 
         return view('employer.dashboard', [
             'company' => $company,
-            'vacancies' => $vacancies,
+            'vacancies' => $company ? $this->vacancyService->forCompany($company) : collect(),
             'applications' => $applications,
             'applicationsCount' => $applications->count(),
             'pendingCount' => $applications->where('status->value', 'pending')->count(),

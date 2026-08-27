@@ -29,9 +29,7 @@ class VacancyController extends Controller
      */
     public function store(StoreVacancyRequest $request): VacancyResource
     {
-        $vacancy = $this->vacancyService->create($request->validated());
-
-        return new VacancyResource($vacancy);
+        return new VacancyResource($this->vacancyService->create($request->validated()));
     }
 
     /**

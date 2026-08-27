@@ -29,7 +29,7 @@ class VacancyService extends BaseService
 
     public function createForCompany(Company $company, array $data): Vacancy
     {
-        $data['company_id'] = $company->getKey();
+        $data['company_id'] = $company->id;
         $data['currency'] = 'KZT';
         $data['is_active'] = true;
 

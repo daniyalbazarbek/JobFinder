@@ -52,11 +52,8 @@ class ApplicationController extends Controller
 
     public function index(Request $request): View
     {
-        /** @var User $user */
-        $user = $request->user();
-
         return view('employer.applications.index', [
-            'applications' => $this->applicationService->forEmployer($user),
+            'applications' => $this->applicationService->forEmployer($request->user()),
         ]);
     }
 

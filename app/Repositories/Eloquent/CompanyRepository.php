@@ -26,7 +26,7 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
     {
         return $this->model
             ->newQuery()
-            ->where('user_id', $user->getKey())
+            ->where('user_id', $user->id)
             ->first();
     }
 }

@@ -21,7 +21,7 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
         return $this->model
             ->newQuery()
             ->with(['vacancy.company', 'resume'])
-            ->where('user_id', $user->getKey())
+            ->where('user_id', $user->id)
             ->latest()
             ->get();
     }
@@ -31,7 +31,7 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
         return $this->model
             ->newQuery()
             ->with(['user', 'resume', 'vacancy.company'])
-            ->whereHas('vacancy', fn ($query) => $query->where('company_id', $company->getKey()))
+            ->whereHas('vacancy', fn ($query) => $query->where('company_id', $company->id))
             ->latest()
             ->get();
     }
@@ -40,8 +40,8 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
     {
         return $this->model
             ->newQuery()
-            ->where('user_id', $user->getKey())
-            ->where('vacancy_id', $vacancy->getKey())
+            ->where('user_id', $user->id)
+            ->where('vacancy_id', $vacancy->id)
             ->exists();
     }
 }

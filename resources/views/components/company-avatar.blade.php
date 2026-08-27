@@ -18,7 +18,7 @@
         'lg' => 'h-16 w-16 rounded-2xl text-2xl',
         default => 'h-12 w-12 rounded-xl text-lg sm:h-14 sm:w-14 sm:rounded-2xl',
     };
-    $colorSeed = $company->getKey() ?? abs(crc32($company->name));
+    $colorSeed = $company->id ?? abs(crc32($company->name));
     $colorClasses = $palette[$colorSeed % count($palette)];
 @endphp
 

@@ -21,7 +21,7 @@ class ApplicationFactory extends Factory
             'user_id' => User::factory()->applicant(),
             'resume_id' => fn (array $attributes) => Resume::factory()->create([
                 'user_id' => $attributes['user_id'],
-            ])->getKey(),
+            ])->id,
             'cover_letter' => fake()->optional(0.7)->paragraphs(2, true),
             'status' => fake()->randomElement(ApplicationStatus::cases()),
         ];

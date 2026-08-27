@@ -29,9 +29,7 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $request): UserResource
     {
-        $user = $this->userService->create($request->validated());
-
-        return new UserResource($user);
+        return new UserResource($this->userService->create($request->validated()));
     }
 
     /**

@@ -42,7 +42,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
         return $this->model
             ->newQuery()
             ->withCount('applications')
-            ->where('company_id', $company->getKey())
+            ->where('company_id', $company->id)
             ->latest()
             ->get();
     }

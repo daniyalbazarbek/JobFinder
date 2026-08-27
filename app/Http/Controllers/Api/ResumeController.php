@@ -29,9 +29,7 @@ class ResumeController extends Controller
      */
     public function store(StoreResumeRequest $request): ResumeResource
     {
-        $resume = $this->resumeService->create($request->validated());
-
-        return new ResumeResource($resume);
+        return new ResumeResource($this->resumeService->create($request->validated()));
     }
 
     /**

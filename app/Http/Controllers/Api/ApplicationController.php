@@ -8,7 +8,6 @@ use App\Http\Requests\Application\UpdateApplicationRequest;
 use App\Http\Resources\ApplicationCollection;
 use App\Http\Resources\ApplicationResource;
 use App\Models\Application;
-use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
 use Illuminate\Http\JsonResponse;
@@ -31,14 +30,12 @@ class ApplicationController extends Controller
      */
     public function store(StoreApplicationRequest $request): ApplicationResource|JsonResponse
     {
-        /** @var User $user */
-        $user = $request->user();
         $vacancy = Vacancy::query()->findOrFail($request->integer('vacancy_id'));
 
         abort_unless($vacancy->is_active, Response::HTTP_NOT_FOUND);
 
         $application = $this->applicationService->apply(
-            $user,
+            $request->user(),
             $vacancy,
             $request->validated('cover_letter'),
         );
