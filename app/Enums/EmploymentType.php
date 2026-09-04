@@ -11,11 +11,6 @@ enum EmploymentType: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::FullTime => 'Полная занятость',
-            self::PartTime => 'Частичная занятость',
-            self::Contract => 'Контракт',
-            self::Internship => 'Стажировка',
-        };
+        return trans("enums.employment_types.{$this->value}");
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Отклики на вакансии — JobFinder')
+@section('title', __('applications.page_title'))
 
 @section('content')
     <div class="min-h-[calc(100vh-153px)] bg-slate-50">
@@ -9,16 +9,16 @@
             <div class="relative mx-auto max-w-7xl px-6 py-10 sm:py-14">
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">Работодатель</p>
-                        <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Отклики на вакансии</h1>
+                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{{ __('employers.label_singular') }}</p>
+                        <h1 class="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">{{ __('applications.heading') }}</h1>
                         <p class="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-                            Смотрите кандидатов по всем вашим вакансиям и обновляйте статусы.
+                            {{ __('applications.intro') }}
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
                         <a href="{{ route('employer.vacancies.create') }}"
                            class="rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-400">
-                            Разместить вакансию
+                            {{ __('vacancies.publish_action') }}
                         </a>
                     </div>
                 </div>
@@ -40,9 +40,9 @@
 
             @if ($applications->isEmpty())
                 <div class="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-                    <h2 class="text-2xl font-bold text-slate-950">Откликов пока нет</h2>
+                    <h2 class="text-2xl font-bold text-slate-950">{{ __('applications.none') }}</h2>
                     <p class="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
-                        Как только соискатели откликнутся на ваши вакансии, они появятся здесь.
+                        {{ __('applications.none_employer_hint') }}
                     </p>
                 </div>
             @else
@@ -60,14 +60,14 @@
                                             <x-application-status :status="$application->status" />
                                         </div>
                                         <p class="mt-1 text-sm text-slate-500">
-                                            Резюме: <span class="font-medium text-slate-700">{{ $application->resume?->title }}</span>
+                                            {{ __('resumes.label') }}: <span class="font-medium text-slate-700">{{ $application->resume?->title }}</span>
                                         </p>
                                         <p class="mt-0.5 text-sm text-slate-500">
-                                            Вакансия: <a href="{{ route('vacancies.show', $application->vacancy) }}" class="font-medium text-blue-600 hover:text-blue-700">
+                                            {{ __('vacancies.label') }}: <a href="{{ route('vacancies.show', $application->vacancy) }}" class="font-medium text-blue-600 hover:text-blue-700">
                                                 {{ $application->vacancy->title }}
                                             </a>
                                         </p>
-                                        <p class="mt-0.5 text-xs text-slate-400">Отклик от {{ $application->created_at->format('d.m.Y H:i') }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-400">{{ __('applications.submitted_at', ['date' => $application->created_at->format('d.m.Y H:i')]) }}</p>
 
                                         @if ($application->cover_letter)
                                             <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{{ $application->cover_letter }}</p>
@@ -75,7 +75,7 @@
 
                                         @if ($application->resume)
                                             <p class="mt-3 text-xs text-slate-400">
-                                                {{ collect([$application->resume->city, $application->resume->experience_years ? 'Опыт ' . $application->resume->experience_years . ' г.' : null, $application->resume->expected_salary ? number_format($application->resume->expected_salary, 0, '.', ' ') . ' ' . $application->resume->currency : null])->filter()->join(' · ') }}
+                                                {{ collect([$application->resume->city, $application->resume->experience_years ? trans_choice('resumes.experience_count', $application->resume->experience_years, ['count' => $application->resume->experience_years]) : null, $application->resume->expected_salary ? number_format($application->resume->expected_salary, 0, '.', ' ') . ' ' . $application->resume->currency : null])->filter()->join(' · ') }}
                                             </p>
                                         @endif
                                     </div>
@@ -89,12 +89,12 @@
                                             class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">
                                         @foreach (\App\Enums\ApplicationStatus::cases() as $status)
                                             <option value="{{ $status->value }}" @selected($application->status === $status)>
-                                                {{ $status->label() }}
+                                                {{ __('enums.application_statuses.' . $status->value) }}
                                             </option>
                                         @endforeach
                                     </select>
                                     <noscript>
-                                        <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">Сохранить</button>
+                                        <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">{{ __('messages.save') }}</button>
                                     </noscript>
                                 </form>
                             </div>

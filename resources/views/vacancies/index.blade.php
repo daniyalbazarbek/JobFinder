@@ -1,7 +1,7 @@
 @php use Illuminate\Support\Str; @endphp
 @extends('layouts.app')
 
-@section('title', 'Вакансии — JobFinder')
+@section('title', __('vacancies.page_title'))
 
 @section('content')
     <div class="min-h-[calc(100vh-153px)] bg-slate-50">
@@ -10,16 +10,15 @@
             <div class="mx-auto max-w-6xl px-6 py-10 sm:py-14">
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">Каталог вакансий</p>
-                        <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">Найдите свою
-                            команду</h1>
+                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('vacancies.catalog') }}</p>
+                        <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">{{ __('vacancies.heading') }}</h1>
                         <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-                            Актуальные предложения от компаний Казахстана — без лишнего шума и сложных форм.
+                            {{ __('vacancies.intro') }}
                         </p>
                     </div>
                     <div class="w-fit rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3">
                         <span class="block text-2xl font-bold text-slate-950">{{ $vacancies->total() }}</span>
-                        <span class="text-sm text-slate-500">активных вакансий</span>
+                        <span class="text-sm text-slate-500">{{ trans_choice('vacancies.active_count', $vacancies->total(), ['count' => $vacancies->total()]) }}</span>
                     </div>
                 </div>
             </div>
@@ -32,21 +31,21 @@
                     type="search"
                     name="q"
                     value="{{ $filters['q'] }}"
-                    placeholder="Должность, компания или навык"
-                    aria-label="Должность, компания или навык"
+                    placeholder="{{ __('vacancies.search_placeholder') }}"
+                    aria-label="{{ __('vacancies.search_placeholder') }}"
                     class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                 <input
                     type="search"
                     name="location"
                     value="{{ $filters['location'] }}"
-                    placeholder="Город"
-                    aria-label="Город"
+                    placeholder="{{ __('messages.city') }}"
+                    aria-label="{{ __('messages.city') }}"
                     class="rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                 <button type="submit"
                         class="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700">
-                    Найти
+                    {{ __('messages.search') }}
                 </button>
             </form>
 
@@ -63,13 +62,13 @@
                         </svg>
                     </div>
                     <h2 class="mt-6 text-2xl font-bold text-slate-950">
-                        {{ $filters['q'] || $filters['location'] ? 'Подходящие вакансии не найдены' : 'Новых вакансий пока нет' }}
+                        {{ $filters['q'] || $filters['location'] ? __('vacancies.not_found') : __('vacancies.none_new') }}
                     </h2>
                     <p class="mx-auto mt-3 max-w-md leading-7 text-slate-500">
                         @if ($filters['q'] || $filters['location'])
-                            Попробуйте изменить поисковый запрос или указать другой город.
+                            {{ __('vacancies.search_hint') }}
                         @else
-                            Загляните немного позже — свежие предложения появятся на этой странице.
+                            {{ __('vacancies.none_hint') }}
                         @endif
                     </p>
                 </div>
@@ -103,12 +102,12 @@
                                             {{ number_format($vacancy->salary_from, 0, '.', ' ') }}
                                             –{{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
                                         @elseif ($vacancy->salary_from)
-                                            от {{ number_format($vacancy->salary_from, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
+                                            {{ __('vacancies.salary_from', ['amount' => number_format($vacancy->salary_from, 0, '.', ' '), 'currency' => $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency]) }}
                                         @elseif ($vacancy->salary_to)
-                                            до {{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency }}
+                                            {{ __('vacancies.salary_to', ['amount' => number_format($vacancy->salary_to, 0, '.', ' '), 'currency' => $vacancy->currency === 'KZT' ? '₸' : $vacancy->currency]) }}
                                         @else
                                             <span
-                                                class="text-base font-semibold text-slate-500">Зарплата не указана</span>
+                                                class="text-base font-semibold text-slate-500">{{ __('vacancies.salary_not_specified') }}</span>
                                         @endif
                                     </p>
 
@@ -119,7 +118,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round"
                                                       d="M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9ZM9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/>
                                             </svg>
-                                            {{ $vacancy->employment_type->label() }}
+                                            {{ __('enums.employment_types.' . $vacancy->employment_type->value) }}
                                         </span>
                                         @if ($vacancy->location)
                                             <span class="inline-flex items-center gap-2">
@@ -143,7 +142,7 @@
                                     <div class="mt-6 flex flex-wrap items-center gap-3">
                                         <span
                                             class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-blue-700">
-                                            Посмотреть вакансию
+                                            {{ __('vacancies.view') }}
                                             <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none"
                                                  stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>

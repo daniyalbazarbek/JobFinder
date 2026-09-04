@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,15 +18,25 @@
         </a>
 
         <div class="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
-            <a href="{{ route('vacancies.index') }}" class="hover:text-blue-600">Вакансии</a>
-            <a href="{{ route('companies.index') }}" class="hover:text-blue-600">Компании</a>
+            <a href="{{ route('vacancies.index') }}" class="hover:text-blue-600">{{ __('vacancies.nav') }}</a>
+            <a href="{{ route('companies.index') }}" class="hover:text-blue-600">{{ __('companies.nav') }}</a>
             @if (!auth('api')->check() || auth('api')->user()->isApplicant())
-                <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">Создать резюме</a>
+                <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">{{ __('resumes.create_action') }}</a>
             @endif
-            <a href="{{ route('employers.index') }}" class="hover:text-blue-600">Работодателям</a>
+            <a href="{{ route('employers.index') }}" class="hover:text-blue-600">{{ __('employers.nav') }}</a>
         </div>
 
         <div class="flex items-center gap-3">
+            <div class="flex items-center rounded-lg border border-slate-200 p-0.5" aria-label="{{ __('messages.language') }}">
+                @foreach (['ru', 'kk', 'en'] as $locale)
+                    <form method="POST" action="{{ route('locale.switch', ['locale' => $locale]) }}">
+                        @csrf
+                        <button type="submit" title="{{ __('messages.languages.' . $locale) }}"
+                                class="rounded-md px-2 py-1 text-xs font-semibold uppercase {{ app()->getLocale() === $locale ? 'bg-blue-600 text-white' : 'text-slate-500 hover:bg-slate-100' }}"
+                                @if (app()->getLocale() === $locale) aria-current="true" @endif>{{ $locale }}</button>
+                    </form>
+                @endforeach
+            </div>
             @auth('api')
                 <a href="{{ auth('api')->user()->isEmployer() ? route('employer.dashboard') : route('applicant.dashboard') }}"
                    class="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">
@@ -36,17 +46,17 @@
                     @csrf
                     <button type="submit"
                             class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-                        Выйти
+                        {{ __('auth.logout') }}
                     </button>
                 </form>
             @else
                 <a href="{{ route('login') }}"
                    class="hidden rounded-lg px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:block">
-                    Войти
+                     {{ __('auth.login') }}
                 </a>
                 <a href="{{ route('register') }}"
                    class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-                    Регистрация
+                     {{ __('auth.register') }}
                 </a>
             @endauth
         </div>
@@ -67,10 +77,10 @@
 <footer class="border-t border-slate-200 bg-white">
     <div
         class="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-        <p>© {{ date('Y') }} JobFinder. Учебный проект сайта вакансий.</p>
+        <p>© {{ date('Y') }} JobFinder. {{ __('messages.footer_description') }}</p>
         <div class="flex gap-4">
-            <a href="#" class="hover:text-blue-600">Помощь</a>
-            <a href="#" class="hover:text-blue-600">Контакты</a>
+            <a href="#" class="hover:text-blue-600">{{ __('messages.help') }}</a>
+            <a href="#" class="hover:text-blue-600">{{ __('messages.contacts') }}</a>
         </div>
     </div>
 </footer>

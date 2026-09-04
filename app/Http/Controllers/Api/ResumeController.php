@@ -31,7 +31,7 @@ class ResumeController extends Controller
     {
         $resume = $this->resumeService->findResumeForUser($request->user());
 
-        abort_if($resume, Response::HTTP_UNPROCESSABLE_CONTENT, 'Резюме уже существует.');
+        abort_if($resume, Response::HTTP_UNPROCESSABLE_CONTENT, trans('resumes.already_exists'));
 
         return new ResumeResource(
             $this->resumeService->createResumeForUser($request->user(), $request->validated())

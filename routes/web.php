@@ -12,6 +12,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::post('/locale/{locale}', fn () => back())->name('locale.switch');
+
 Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
 Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 

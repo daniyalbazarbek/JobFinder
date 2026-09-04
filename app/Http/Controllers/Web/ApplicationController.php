@@ -30,11 +30,11 @@ class ApplicationController extends Controller
         $user = $request->user();
 
         if (! $this->resumeService->userHasResume($user)) {
-            return back()->with('error', 'Сначала создайте резюме.');
+            return back()->with('error', trans('applications.resume_required'));
         }
 
         if ($this->applicationService->hasUserAppliedToVacancy($user, $vacancy)) {
-            return back()->with('status', 'Вы уже откликнулись на эту вакансию.');
+            return back()->with('status', trans('applications.duplicate'));
         }
 
         $application = $this->applicationService->submitApplication(
@@ -44,10 +44,10 @@ class ApplicationController extends Controller
         );
 
         if ($application === null) {
-            return back()->with('error', 'Не удалось отправить отклик.');
+            return back()->with('error', trans('applications.submit_failed'));
         }
 
-        return back()->with('status', 'Отклик отправлен.');
+        return back()->with('status', trans('applications.submitted'));
     }
 
     public function index(Request $request): View
@@ -66,6 +66,6 @@ class ApplicationController extends Controller
             $request->enum('status', ApplicationStatus::class),
         );
 
-        return back()->with('status', 'Статус отклика обновлён.');
+        return back()->with('status', trans('applications.status_updated'));
     }
 }

@@ -62,7 +62,7 @@ class VacancyController extends Controller
 
         if ($company === null) {
             return redirect()->route('employer.dashboard')
-                ->with('error', 'Сначала создайте профиль компании.');
+                ->with('error', trans('vacancies.company_required'));
         }
 
         return view('employer.vacancies.create', [
@@ -77,12 +77,12 @@ class VacancyController extends Controller
 
         if ($company === null) {
             return redirect()->route('employer.dashboard')
-                ->with('error', 'Сначала создайте профиль компании.');
+                ->with('error', trans('vacancies.company_required'));
         }
 
         $vacancy = $this->vacancyService->createVacancyForCompany($company, $request->validated());
 
         return redirect()->route('vacancies.show', $vacancy)
-            ->with('success', 'Вакансия опубликована.');
+            ->with('success', trans('vacancies.published'));
     }
 }

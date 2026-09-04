@@ -18,10 +18,15 @@ class AuthController extends Controller
      */
     public function register(StoreUserRequest $request): JsonResponse
     {
-        return response()->json(
-            $this->authService->register($request->validated()),
-            Response::HTTP_CREATED,
-        );
+        $authData = $this->authService->register($request->validated());
+
+        return response()->json([
+            ...$authData,
+            'message' => trans('users.created', [
+                'name' => $authData['user']->name,
+                'date' => $authData['user']->created_at->format('d.m.Y'),
+            ]),
+        ], Response::HTTP_CREATED);
     }
 
     /**
@@ -32,7 +37,7 @@ class AuthController extends Controller
         $tokenData = $this->authService->login($request->validated());
 
         if ($tokenData === null) {
-            return response()->json(['error' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+            return response()->json(['message' => trans('auth.failed')], Response::HTTP_UNAUTHORIZED);
         }
 
         return response()->json($tokenData);
@@ -53,7 +58,7 @@ class AuthController extends Controller
     {
         $this->authService->logout();
 
-        return response()->json(['message' => 'Successfully logged out']);
+        return response()->json(['message' => trans('auth.logged_out')]);
     }
 
     /**

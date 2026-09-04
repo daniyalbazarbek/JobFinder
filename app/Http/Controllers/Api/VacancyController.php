@@ -35,7 +35,7 @@ class VacancyController extends Controller
     {
         $company = $this->companyService->findCompanyForUser($request->user());
 
-        abort_unless($company, Response::HTTP_FORBIDDEN, 'Сначала создайте профиль компании.');
+        abort_unless($company, Response::HTTP_FORBIDDEN, trans('vacancies.company_required'));
 
         return new VacancyResource(
             $this->vacancyService->createVacancyForCompany($company, $request->validated())

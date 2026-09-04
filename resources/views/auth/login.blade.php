@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Вход — JobFinder')
+@section('title', __('auth.login_title'))
 
 @section('content')
     <section class="relative isolate overflow-hidden bg-slate-50">
@@ -12,32 +12,32 @@
             class="mx-auto grid min-h-[calc(100vh-153px)] max-w-7xl items-center gap-12 px-6 py-12 lg:grid-cols-[1fr_520px] lg:py-16">
             <div class="hidden max-w-xl lg:block">
                 <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-                    Ваш следующий шаг в карьере
+                    {{ __('auth.login_page.badge') }}
                 </span>
                 <h1 class="mt-6 text-5xl font-bold tracking-tight text-slate-900">
-                    С возвращением в <span class="text-blue-600">JobFinder</span>
+                    {{ __('auth.login_page.welcome') }} <span class="text-blue-600">JobFinder</span>
                 </h1>
                 <p class="mt-5 text-lg leading-8 text-slate-600">
-                    Войдите, чтобы продолжить поиск работы, следить за откликами и получать новые предложения.
+                    {{ __('auth.login_page.description') }}
                 </p>
 
                 <div class="mt-10 grid grid-cols-2 gap-4">
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
                         <p class="text-3xl font-bold text-blue-600">1 200+</p>
-                        <p class="mt-1 text-sm text-slate-600">активных вакансий</p>
+                        <p class="mt-1 text-sm text-slate-600">{{ __('vacancies.active_count_label') }}</p>
                     </div>
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
                         <p class="text-3xl font-bold text-blue-600">350+</p>
-                        <p class="mt-1 text-sm text-slate-600">проверенных компаний</p>
+                        <p class="mt-1 text-sm text-slate-600">{{ __('companies.verified_count') }}</p>
                     </div>
                 </div>
             </div>
 
             <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-10">
                 <div>
-                    <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">Личный кабинет</p>
-                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Войти в аккаунт</h2>
-                    <p class="mt-2 text-sm text-slate-500">Введите данные, указанные при регистрации.</p>
+                    <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('auth.account') }}</p>
+                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ __('auth.login_account') }}</h2>
+                    <p class="mt-2 text-sm text-slate-500">{{ __('auth.login_page.instructions') }}</p>
                 </div>
 
                 <form action="{{ route('login.store') }}" method="POST" class="mt-8 space-y-5">
@@ -50,7 +50,7 @@
                     @endif
 
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email</label>
+                        <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.email') }}</label>
                         <div class="relative">
                             <svg
                                 class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
@@ -66,7 +66,7 @@
                                 autocomplete="email"
                                 required
                                 value="{{ old('email') }}"
-                                placeholder="name@example.com"
+                                placeholder="{{ __('auth.email_placeholder') }}"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                             >
                         </div>
@@ -74,10 +74,9 @@
 
                     <div>
                         <div class="mb-2 flex items-center justify-between gap-4">
-                            <label for="password" class="block text-sm font-semibold text-slate-700">Пароль</label>
+                            <label for="password" class="block text-sm font-semibold text-slate-700">{{ __('auth.password_label') }}</label>
                             <a href="{{route('forgot-password')}}"
-                               class="text-sm font-semibold text-blue-600 hover:text-blue-700">Забыли
-                                пароль?</a>
+                               class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.forgot_password') }}</a>
                         </div>
                         <div class="relative">
                             <svg
@@ -93,7 +92,7 @@
                                 type="password"
                                 autocomplete="current-password"
                                 required
-                                placeholder="Введите пароль"
+                                placeholder="{{ __('auth.password_placeholder') }}"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                             >
                         </div>
@@ -102,18 +101,18 @@
                     <label class="flex w-fit cursor-pointer items-center gap-3 text-sm text-slate-600">
                         <input name="remember" type="checkbox"
                                class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                        Запомнить меня
+                        {{ __('auth.remember') }}
                     </label>
 
                     <button type="submit"
                             class="w-full rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                        Войти
+                        {{ __('auth.login') }}
                     </button>
                 </form>
 
                 <p class="mt-7 text-center text-sm text-slate-500">
-                    Ещё нет аккаунта?
-                    <a href="{{route('register')}}" class="font-semibold text-blue-600 hover:text-blue-700">Зарегистрироваться</a>
+                    {{ __('auth.no_account') }}
+                    <a href="{{route('register')}}" class="font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.register_action') }}</a>
                 </p>
             </div>
         </div>

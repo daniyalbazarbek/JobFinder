@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Редактировать резюме — JobFinder')
+@section('title', __('resumes.edit_title'))
 
 @section('content')
     <section class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
         <div class="mx-auto max-w-7xl px-6 py-12 sm:py-16">
-            <p class="text-sm font-semibold uppercase tracking-wider text-blue-100">Ваш профиль</p>
-            <h1 class="mt-2 text-4xl font-bold tracking-tight">Редактировать резюме</h1>
+            <p class="text-sm font-semibold uppercase tracking-wider text-blue-100">{{ __('resumes.your_profile') }}</p>
+            <h1 class="mt-2 text-4xl font-bold tracking-tight">{{ __('resumes.edit_heading') }}</h1>
             <p class="mt-4 max-w-2xl text-blue-100">
-                Обновите информацию о себе, чтобы работодатели могли вас найти.
+                {{ __('resumes.edit_description') }}
             </p>
         </div>
     </section>
@@ -22,7 +22,7 @@
 
         @if ($errors->any())
             <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
-                <p class="font-semibold">Исправьте ошибки в форме:</p>
+                <p class="font-semibold">{{ __('messages.fix_errors') }}</p>
                 <ul class="mt-2 list-inside list-disc space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -35,7 +35,7 @@
             'resume' => $resume,
             'action' => route('resumes.update', $resume),
             'method' => 'PUT',
-            'button' => 'Обновить резюме',
+            'button' => __('resumes.update_action'),
         ])
     </section>
 @endsection

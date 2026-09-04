@@ -17,6 +17,7 @@ class EnsureUserHasRole
         abort_unless(
             $user && in_array($user->role->value, $roles, true),
             Response::HTTP_FORBIDDEN,
+            trans('auth.forbidden'),
         );
 
         return $next($request);

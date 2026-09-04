@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Регистрация — JobFinder')
+@section('title', __('auth.register_title'))
 
 @section('content')
     <section class="relative isolate overflow-hidden bg-slate-50">
@@ -11,13 +11,13 @@
         <div class="mx-auto grid max-w-7xl items-start gap-12 px-6 py-12 lg:grid-cols-[1fr_600px] lg:py-16">
             <div class="hidden max-w-xl pt-14 lg:block">
                 <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
-                    Присоединяйтесь бесплатно
+                    {{ __('auth.register_page.badge') }}
                 </span>
                 <h1 class="mt-6 text-5xl font-bold tracking-tight text-slate-900">
-                    Возможности начинаются с <span class="text-blue-600">одного профиля</span>
+                    {{ __('auth.register_page.heading_before') }} <span class="text-blue-600">{{ __('auth.register_page.heading_highlight') }}</span>
                 </h1>
                 <p class="mt-5 text-lg leading-8 text-slate-600">
-                    Находите подходящую работу или сильных специалистов быстрее вместе с JobFinder.
+                    {{ __('auth.register_page.description') }}
                 </p>
 
                 <ul class="mt-10 space-y-5">
@@ -27,7 +27,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
                             </svg>
                         </span>
-                        Доступ к актуальным вакансиям и кандидатам
+                        {{ __('auth.register_page.benefit_access') }}
                     </li>
                     <li class="flex items-center gap-4 text-slate-700">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
@@ -35,7 +35,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
                             </svg>
                         </span>
-                        Удобное управление откликами и предложениями
+                        {{ __('auth.register_page.benefit_management') }}
                     </li>
                     <li class="flex items-center gap-4 text-slate-700">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700">
@@ -43,16 +43,16 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
                             </svg>
                         </span>
-                        Единый профиль для развития карьеры или команды
+                        {{ __('auth.register_page.benefit_profile') }}
                     </li>
                 </ul>
             </div>
 
             <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-10">
                 <div>
-                    <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">Новый аккаунт</p>
-                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Создать профиль</h2>
-                    <p class="mt-2 text-sm text-slate-500">Выберите роль и заполните данные для регистрации.</p>
+                    <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('auth.new_account') }}</p>
+                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ __('auth.create_profile') }}</h2>
+                    <p class="mt-2 text-sm text-slate-500">{{ __('auth.register_page.instructions') }}</p>
                 </div>
 
                 <form action="{{ route('register.store') }}" method="POST" class="mt-8 space-y-5">
@@ -69,7 +69,7 @@
                     @endif
 
                     <fieldset>
-                        <legend class="mb-3 text-sm font-semibold text-slate-700">Я хочу</legend>
+                        <legend class="mb-3 text-sm font-semibold text-slate-700">{{ __('auth.i_want') }}</legend>
                         <div class="grid gap-3 sm:grid-cols-2">
                             <label class="group cursor-pointer">
                                 <input class="peer sr-only" type="radio" name="role" value="applicant" required @checked(old('role', 'applicant') === 'applicant')>
@@ -80,8 +80,8 @@
                                         </svg>
                                     </span>
                                     <span>
-                                        <span class="block font-bold text-slate-900">Найти работу</span>
-                                        <span class="mt-1 block text-xs text-slate-500">Я соискатель</span>
+                                         <span class="block font-bold text-slate-900">{{ __('auth.find_job') }}</span>
+                                         <span class="mt-1 block text-xs text-slate-500">{{ __('auth.applicant_role') }}</span>
                                     </span>
                                 </span>
                             </label>
@@ -95,8 +95,8 @@
                                         </svg>
                                     </span>
                                     <span>
-                                        <span class="block font-bold text-slate-900">Найти сотрудника</span>
-                                        <span class="mt-1 block text-xs text-slate-500">Я работодатель</span>
+                                         <span class="block font-bold text-slate-900">{{ __('auth.find_employee') }}</span>
+                                         <span class="mt-1 block text-xs text-slate-500">{{ __('auth.employer_role') }}</span>
                                     </span>
                                 </span>
                             </label>
@@ -104,21 +104,21 @@
                     </fieldset>
 
                     <div id="company-name-field" class="hidden">
-                        <label for="company_name" class="mb-2 block text-sm font-semibold text-slate-700">Название компании</label>
+                        <label for="company_name" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('companies.name') }}</label>
                         <input
                             id="company_name"
                             name="company_name"
                             type="text"
                             autocomplete="organization"
                             value="{{ old('company_name') }}"
-                            placeholder="Например, Alem Digital"
+                            placeholder="{{ __('companies.name_placeholder') }}"
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
-                        <p class="mt-2 text-xs text-slate-500">Компания будет привязана к вашему аккаунту работодателя.</p>
+                        <p class="mt-2 text-xs text-slate-500">{{ __('companies.account_note') }}</p>
                     </div>
 
                     <div>
-                        <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">Имя</label>
+                        <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('users.name') }}</label>
                         <input
                             id="name"
                             name="name"
@@ -126,13 +126,13 @@
                             autocomplete="name"
                             required
                             value="{{ old('name') }}"
-                            placeholder="Как вас зовут?"
+                            placeholder="{{ __('users.name_placeholder') }}"
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
                     </div>
 
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">Email</label>
+                        <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.email') }}</label>
                         <input
                             id="email"
                             name="email"
@@ -140,14 +140,14 @@
                             autocomplete="email"
                             required
                             value="{{ old('email') }}"
-                            placeholder="name@example.com"
+                            placeholder="{{ __('auth.email_placeholder') }}"
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
                     </div>
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
-                            <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">Пароль</label>
+                            <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.password_label') }}</label>
                             <input
                                 id="password"
                                 name="password"
@@ -155,13 +155,13 @@
                                 autocomplete="new-password"
                                 required
                                 minlength="8"
-                                placeholder="От 8 символов"
+                                placeholder="{{ __('auth.password_min') }}"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                             >
                         </div>
 
                         <div>
-                            <label for="password_confirmation" class="mb-2 block text-sm font-semibold text-slate-700">Подтвердите пароль</label>
+                            <label for="password_confirmation" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.confirm_password') }}</label>
                             <input
                                 id="password_confirmation"
                                 name="password_confirmation"
@@ -169,7 +169,7 @@
                                 autocomplete="new-password"
                                 required
                                 minlength="8"
-                                placeholder="Повторите пароль"
+                                placeholder="{{ __('auth.repeat_password') }}"
                                 class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                             >
                         </div>
@@ -177,17 +177,17 @@
 
                     <label class="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-600">
                         <input required name="terms" type="checkbox" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                        <span>Я принимаю <a href="#" class="font-semibold text-blue-600 hover:text-blue-700">условия использования</a> и политику конфиденциальности.</span>
+                        <span>{{ __('auth.accept_terms_before') }} <a href="#" class="font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.terms') }}</a> {{ __('auth.accept_terms_after') }}</span>
                     </label>
 
                     <button type="submit" class="w-full rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
-                        Создать аккаунт
+                        {{ __('auth.create_account') }}
                     </button>
                 </form>
 
                 <p class="mt-7 text-center text-sm text-slate-500">
-                    Уже есть аккаунт?
-                    <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:text-blue-700">Войти</a>
+                    {{ __('auth.has_account') }}
+                    <a href="{{ route('login') }}" class="font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.login') }}</a>
                 </p>
             </div>
         </div>

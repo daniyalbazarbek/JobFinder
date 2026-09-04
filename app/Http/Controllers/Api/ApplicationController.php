@@ -42,7 +42,7 @@ class ApplicationController extends Controller
 
         if ($application === null) {
             return response()->json(
-                ['message' => 'A resume is required and duplicate applications are not allowed.'],
+                ['message' => trans('applications.submit_failed')],
                 Response::HTTP_UNPROCESSABLE_ENTITY,
             );
         }

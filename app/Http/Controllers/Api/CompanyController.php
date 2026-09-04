@@ -10,7 +10,6 @@ use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use App\Services\CompanyService;
 use Illuminate\Http\JsonResponse;
-use Symfony\Component\HttpFoundation\Response;
 
 class CompanyController extends Controller
 {
@@ -59,8 +58,11 @@ class CompanyController extends Controller
     {
         $this->authorize('delete', $company);
 
+        $name = $company->name;
         $this->companyService->delete($company);
 
-        return response()->json(null, Response::HTTP_NO_CONTENT);
+        return response()->json([
+            'message' => trans('messages.deleted', ['name' => $name]),
+        ]);
     }
 }

@@ -38,7 +38,7 @@ class ResumeController extends Controller
 
         return redirect()
             ->route('resumes.edit', $resume)
-            ->with('status', 'Резюме создано.');
+            ->with('status', trans('resumes.created'));
     }
 
     public function edit(Resume $resume): View
@@ -56,6 +56,6 @@ class ResumeController extends Controller
 
         return redirect()
             ->route('applicant.dashboard')
-            ->with('status', 'Резюме обновлено.');
+            ->with('status', trans('resumes.updated'));
     }
 }

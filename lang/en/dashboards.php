@@ -1,0 +1,3 @@
+<?php
+
+return ['applicant' => ['title' => 'Job seeker dashboard - JobFinder', 'label' => 'Job seeker dashboard', 'heading' => 'Your next career step starts here', 'intro' => 'Track applications, update your resume, and find opportunities that suit you.', 'current_search' => 'Current search'], 'employer' => ['title' => 'Employer dashboard - JobFinder', 'heading' => 'Your team grows with you', 'intro' => 'Manage vacancies, track your hiring funnel, and never miss strong candidates.', 'funnel' => 'Hiring funnel', 'quick_start' => 'Quick start', 'find_employee' => 'Find a new employee', 'quick_start_hint' => 'Post a vacancy and receive your first applications from professionals.']];

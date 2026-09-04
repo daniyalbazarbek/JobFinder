@@ -15,6 +15,7 @@ class ApplicationResource extends JsonResource
             'resume_id' => $this->resource->resume_id,
             'cover_letter' => $this->resource->cover_letter,
             'status' => $this->resource->status->value,
+            'status_label' => $this->resource->status->label(),
             'created_at' => $this->resource->created_at?->toIso8601String(),
             'updated_at' => $this->resource->updated_at?->toIso8601String(),
         ];

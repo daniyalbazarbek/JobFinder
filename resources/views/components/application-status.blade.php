@@ -11,5 +11,5 @@
 @endphp
 
 <span {{ $attributes->class(['inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold', $classes]) }}>
-    {{ $status->label() }}
+    {{ __('enums.application_statuses.' . $status->value) }}
 </span>

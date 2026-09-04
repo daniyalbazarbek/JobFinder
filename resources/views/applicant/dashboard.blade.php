@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Кабинет соискателя - JobFinder')
+@section('title', __('dashboards.applicant.title'))
 
 @section('content')
     <div class="min-h-[calc(100vh-153px)] bg-slate-50">
@@ -19,21 +19,21 @@
                     <div class="max-w-2xl">
                         <div class="flex items-center gap-3">
                             <span class="h-px w-8 bg-blue-400"></span>
-                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">Кабинет соискателя</p>
+                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{{ __('dashboards.applicant.label') }}</p>
                         </div>
-                        <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">Следующий карьерный шаг начинается здесь</h1>
+                        <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">{{ __('dashboards.applicant.heading') }}</h1>
                         <p class="mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
-                            Следите за откликами, обновляйте резюме и находите предложения, которые подходят именно вам.
+                            {{ __('dashboards.applicant.intro') }}
                         </p>
                     </div>
                     <div class="flex flex-wrap gap-3">
                         <a href="{{ route('vacancies.index') }}"
                            class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15">
-                            Найти вакансии
+                            {{ __('vacancies.find') }}
                         </a>
                         <a href="{{ route('resumes.create') }}"
                            class="inline-flex items-center justify-center rounded-xl bg-blue-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-400">
-                            Создать резюме
+                            {{ __('resumes.create_action') }}
                             <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
                             </svg>
@@ -48,7 +48,7 @@
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">Мои отклики</p>
+                            <p class="text-sm font-medium text-slate-500">{{ __('applications.mine') }}</p>
                             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $applications->count() }}</p>
                         </div>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -57,13 +57,13 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-slate-400">Всего отправлено</p>
+                    <p class="mt-4 text-xs font-medium text-slate-400">{{ __('applications.total_sent') }}</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">На рассмотрении</p>
+                            <p class="text-sm font-medium text-slate-500">{{ __('enums.application_statuses.pending') }}</p>
                             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $pendingCount }}</p>
                         </div>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
@@ -72,13 +72,13 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-slate-400">Ждут ответа работодателя</p>
+                    <p class="mt-4 text-xs font-medium text-slate-400">{{ __('applications.awaiting_response') }}</p>
                 </article>
 
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
-                            <p class="text-sm font-medium text-slate-500">Принято</p>
+                            <p class="text-sm font-medium text-slate-500">{{ __('enums.application_statuses.accepted') }}</p>
                             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ $acceptedCount }}</p>
                         </div>
                         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -87,7 +87,7 @@
                             </svg>
                         </span>
                     </div>
-                    <p class="mt-4 text-xs font-medium text-emerald-600">{{ $acceptedCount }} приглашений</p>
+                    <p class="mt-4 text-xs font-medium text-emerald-600">{{ trans_choice('applications.invitation_count', $acceptedCount, ['count' => $acceptedCount]) }}</p>
                 </article>
             </div>
 
@@ -96,41 +96,41 @@
                     <article class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                         <div class="flex flex-col gap-5 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Основное резюме</p>
+                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('resumes.primary') }}</p>
                                 @if ($resume)
                                     <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">{{ $resume->title }}</h2>
                                     <p class="mt-1 text-sm text-slate-500">
-                                        {{ collect([$resume->city, $resume->experience_years ? 'Опыт ' . $resume->experience_years . ' г.' : null, $resume->expected_salary ? number_format($resume->expected_salary, 0, '.', ' ') . ' ' . $resume->currency : null])->filter()->join(' · ') }}
+                                        {{ collect([$resume->city, $resume->experience_years ? trans_choice('resumes.experience_count', $resume->experience_years, ['count' => $resume->experience_years]) : null, $resume->expected_salary ? number_format($resume->expected_salary, 0, '.', ' ') . ' ' . $resume->currency : null])->filter()->join(' · ') }}
                                     </p>
                                 @else
-                                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">Резюме ещё нет</h2>
-                                    <p class="mt-1 text-sm text-slate-500">Создайте резюме, чтобы работодатели могли вас найти.</p>
+                                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">{{ __('resumes.none') }}</h2>
+                                    <p class="mt-1 text-sm text-slate-500">{{ __('resumes.none_hint') }}</p>
                                 @endif
                             </div>
                             @if ($resume)
-                                <span class="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Опубликовано</span>
+                                <span class="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">{{ __('messages.published') }}</span>
                             @endif
                         </div>
                         <div class="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:items-end">
                             <div>
                                 <div class="flex items-center justify-between text-sm">
-                                    <span class="font-medium text-slate-700">Заполнение профиля</span>
+                                    <span class="font-medium text-slate-700">{{ __('resumes.profile_completion') }}</span>
                                     <span class="font-bold text-blue-600">{{ $completion }}%</span>
                                 </div>
                                 <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
                                     <div class="h-full w-[{{ $completion }}%] rounded-full bg-gradient-to-r from-blue-600 to-cyan-400"></div>
                                 </div>
-                                <p class="mt-3 text-sm leading-6 text-slate-500">Заполните резюме, чтобы чаще появляться в поиске работодателей.</p>
+                                <p class="mt-3 text-sm leading-6 text-slate-500">{{ __('resumes.completion_hint') }}</p>
                             </div>
                             @if ($resume)
                                 <a href="{{ route('resumes.edit', $resume) }}"
                                    class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
-                                    Редактировать
+                                    {{ __('messages.edit') }}
                                 </a>
                             @else
                                 <a href="{{ route('resumes.create') }}"
                                    class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
-                                    Создать резюме
+                                    {{ __('resumes.create_action') }}
                                 </a>
                             @endif
                         </div>
@@ -139,16 +139,16 @@
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="flex items-center justify-between gap-4">
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Текущий поиск</p>
-                                <h2 class="mt-2 text-xl font-bold text-slate-950">Последние отклики</h2>
+                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ __('dashboards.applicant.current_search') }}</p>
+                                <h2 class="mt-2 text-xl font-bold text-slate-950">{{ __('applications.recent') }}</h2>
                             </div>
-                            <a href="{{ route('vacancies.index') }}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-200">Найти вакансии</a>
+                            <a href="{{ route('vacancies.index') }}" class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 transition hover:bg-slate-200">{{ __('vacancies.find') }}</a>
                         </div>
 
                         @if ($applications->isEmpty())
                             <div class="mt-6 rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
-                                <p class="font-semibold text-slate-900">Пока нет откликов</p>
-                                <p class="mt-1 text-sm text-slate-500">Откликнитесь на вакансию, и она появится здесь.</p>
+                                <p class="font-semibold text-slate-900">{{ __('applications.none') }}</p>
+                                <p class="mt-1 text-sm text-slate-500">{{ __('applications.none_applicant_hint') }}</p>
                             </div>
                         @else
                             <div class="mt-6 divide-y divide-slate-100">
@@ -176,10 +176,10 @@
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Подходят вам</p>
-                                <h2 class="mt-2 text-xl font-bold text-slate-950">Рекомендованные вакансии</h2>
+                                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('vacancies.for_you') }}</p>
+                                <h2 class="mt-2 text-xl font-bold text-slate-950">{{ __('vacancies.recommended') }}</h2>
                             </div>
-                            <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Смотреть все</a>
+                            <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('messages.view_all') }}</a>
                         </div>
                         <div class="mt-6 grid gap-4 md:grid-cols-2">
                             @forelse ($latestVacancies as $vacancy)
@@ -204,17 +204,17 @@
                                             @if ($vacancy->salary_from && $vacancy->salary_to)
                                                 {{ number_format($vacancy->salary_from, 0, '.', ' ') }} – {{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency }}
                                             @elseif ($vacancy->salary_from)
-                                                от {{ number_format($vacancy->salary_from, 0, '.', ' ') }} {{ $vacancy->currency }}
+                                                {{ __('vacancies.salary_from', ['amount' => number_format($vacancy->salary_from, 0, '.', ' '), 'currency' => $vacancy->currency]) }}
                                             @else
-                                                до {{ number_format($vacancy->salary_to, 0, '.', ' ') }} {{ $vacancy->currency }}
+                                                {{ __('vacancies.salary_to', ['amount' => number_format($vacancy->salary_to, 0, '.', ' '), 'currency' => $vacancy->currency]) }}
                                             @endif
                                         </p>
                                     @endif
                                 </a>
                             @empty
                                 <div class="col-span-2 rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
-                                    <p class="font-semibold text-slate-900">Нет активных вакансий</p>
-                                    <p class="mt-1 text-sm text-slate-500">Загляните позже — новые появятся.</p>
+                                    <p class="font-semibold text-slate-900">{{ __('vacancies.none_active') }}</p>
+                                    <p class="mt-1 text-sm text-slate-500">{{ __('vacancies.check_later') }}</p>
                                 </div>
                             @endforelse
                         </div>
@@ -228,10 +228,10 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 12h18"/>
                             </svg>
                         </span>
-                        <h2 class="mt-5 text-xl font-bold">Увеличьте шансы</h2>
-                        <p class="mt-2 text-sm leading-6 text-blue-100">Актуальное резюме получает больше внимания и приглашений от компаний.</p>
+                        <h2 class="mt-5 text-xl font-bold">{{ __('resumes.improve_chances') }}</h2>
+                        <p class="mt-2 text-sm leading-6 text-blue-100">{{ __('resumes.improve_chances_hint') }}</p>
                         <a href="{{ route('resumes.create') }}" class="mt-5 inline-flex items-center text-sm font-semibold text-white">
-                            Добавить резюме
+                            {{ __('resumes.add_action') }}
                             <svg class="ml-2 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
                         </a>
                     </article>

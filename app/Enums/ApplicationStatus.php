@@ -11,11 +11,6 @@ enum ApplicationStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pending => 'На рассмотрении',
-            self::Reviewed => 'Рассмотрено',
-            self::Accepted => 'Принят',
-            self::Rejected => 'Отклонён',
-        };
+        return trans("enums.application_statuses.{$this->value}");
     }
 }

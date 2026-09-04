@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         if ($tokenData === null) {
             return back()
-                ->withErrors(['email' => 'Неверный email или пароль.'])
+                ->withErrors(['email' => trans('auth.failed')])
                 ->onlyInput('email');
         }
 
