@@ -3,9 +3,9 @@
 @section('title', __('dashboards.applicant.title'))
 
 @section('content')
-    <div class="min-h-[calc(100vh-153px)] bg-slate-50">
+    <div class="bg-slate-50">
         @if (session('status'))
-            <div class="mx-auto max-w-7xl px-6 pt-6">
+            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
                 <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
                     {{ session('status') }}
                 </div>
@@ -14,7 +14,7 @@
         <section class="relative overflow-hidden bg-slate-950 text-white">
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"></div>
             <div class="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
-            <div class="relative mx-auto max-w-7xl px-6 py-10 sm:py-14">
+            <div class="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
                 <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                     <div class="max-w-2xl">
                         <div class="flex items-center gap-3">
@@ -43,8 +43,8 @@
             </div>
         </section>
 
-        <section class="mx-auto max-w-7xl px-6 py-8 sm:py-10">
-            <div class="grid gap-4 sm:grid-cols-3">
+        <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">
                         <div>
@@ -98,8 +98,8 @@
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('resumes.primary') }}</p>
                                 @if ($resume)
-                                    <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-950">{{ $resume->title }}</h2>
-                                    <p class="mt-1 text-sm text-slate-500">
+                                    <h2 class="mt-2 break-words text-2xl font-bold tracking-tight text-slate-950">{{ $resume->title }}</h2>
+                                    <p class="mt-1 break-words text-sm text-slate-500">
                                         {{ collect([$resume->city, $resume->experience_years ? trans_choice('resumes.experience_count', $resume->experience_years, ['count' => $resume->experience_years]) : null, $resume->expected_salary ? number_format($resume->expected_salary, 0, '.', ' ') . ' ' . $resume->currency : null])->filter()->join(' · ') }}
                                     </p>
                                 @else
@@ -118,7 +118,7 @@
                                     <span class="font-bold text-blue-600">{{ $completion }}%</span>
                                 </div>
                                 <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
-                                    <div class="h-full w-[{{ $completion }}%] rounded-full bg-gradient-to-r from-blue-600 to-cyan-400"></div>
+                                    <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style="width: {{ min(100, max(0, (int) $completion)) }}%"></div>
                                 </div>
                                 <p class="mt-3 text-sm leading-6 text-slate-500">{{ __('resumes.completion_hint') }}</p>
                             </div>
@@ -136,8 +136,8 @@
                         </div>
                     </article>
 
-                    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between gap-4">
+                    <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ __('dashboards.applicant.current_search') }}</p>
                                 <h2 class="mt-2 text-xl font-bold text-slate-950">{{ __('applications.recent') }}</h2>
@@ -158,10 +158,10 @@
                                             <x-company-avatar :company="$application->vacancy->company" size="sm" />
                                             <div class="min-w-0">
                                                 <a href="{{ route('vacancies.show', $application->vacancy) }}"
-                                                   class="truncate font-semibold text-slate-900 transition hover:text-blue-700">
+                                                   class="block truncate font-semibold text-slate-900 transition hover:text-blue-700">
                                                     {{ $application->vacancy->title }}
                                                 </a>
-                                                <p class="mt-0.5 text-sm text-slate-500">
+                                                <p class="mt-0.5 break-words text-sm text-slate-500">
                                                     {{ $application->vacancy->company->name }} · {{ $application->created_at->format('d.m.Y') }}
                                                 </p>
                                             </div>
@@ -173,7 +173,7 @@
                         @endif
                     </article>
 
-                    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('vacancies.for_you') }}</p>
@@ -188,15 +188,15 @@
                                     <div class="flex items-start justify-between gap-3">
                                         <x-company-avatar :company="$vacancy->company" size="sm" />
                                         @if ($vacancy->location)
-                                            <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
+                                            <span class="max-w-[70%] break-words rounded-full bg-blue-50 px-2.5 py-1 text-right text-[11px] font-semibold text-blue-700">
                                                 {{ $vacancy->location }}
                                             </span>
                                         @endif
                                     </div>
-                                    <h3 class="mt-4 font-bold text-slate-950 group-hover:text-blue-700 transition">
+                                    <h3 class="mt-4 break-words font-bold text-slate-950 transition group-hover:text-blue-700">
                                         {{ $vacancy->title }}
                                     </h3>
-                                    <p class="mt-1 text-sm text-slate-500">
+                                    <p class="mt-1 break-words text-sm text-slate-500">
                                         {{ $vacancy->company->name }}{{ $vacancy->location ? ' · ' . $vacancy->location : '' }}
                                     </p>
                                     @if ($vacancy->salary_from || $vacancy->salary_to)

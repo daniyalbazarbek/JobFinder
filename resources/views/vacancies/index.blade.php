@@ -4,19 +4,19 @@
 @section('title', __('vacancies.page_title'))
 
 @section('content')
-    <div class="min-h-[calc(100vh-153px)] bg-slate-50">
+    <div class="bg-slate-50">
         <section class="relative overflow-hidden border-b border-slate-200 bg-white">
             <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400"></div>
-            <div class="mx-auto max-w-6xl px-6 py-10 sm:py-14">
+            <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('vacancies.catalog') }}</p>
-                        <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">{{ __('vacancies.heading') }}</h1>
+                        <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">{{ __('vacancies.heading') }}</h1>
                         <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600">
                             {{ __('vacancies.intro') }}
                         </p>
                     </div>
-                    <div class="w-fit rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3">
+                    <div class="max-w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3 sm:w-fit">
                         <span class="block text-2xl font-bold text-slate-950">{{ $vacancies->total() }}</span>
                         <span class="text-sm text-slate-500">{{ trans_choice('vacancies.active_count', $vacancies->total(), ['count' => $vacancies->total()]) }}</span>
                     </div>
@@ -24,7 +24,7 @@
             </div>
         </section>
 
-        <section class="mx-auto max-w-6xl px-6 py-8 sm:py-12">
+        <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
             <form method="GET" action="{{ route('vacancies.index') }}"
                   class="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_220px_auto]">
                 <input
@@ -76,20 +76,20 @@
                 <div class="space-y-4">
                     @foreach ($vacancies as $vacancy)
                         <article
-                            class="group relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/70 sm:p-7">
-                            <div class="flex items-start gap-4 sm:gap-5">
+                            class="group relative rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/70 sm:p-7">
+                            <div class="flex items-start gap-3 sm:gap-5">
                                 <x-company-avatar :company="$vacancy->company"/>
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                         <div class="min-w-0">
-                                            <h2 class="text-xl font-bold leading-snug text-slate-950 transition group-hover:text-blue-700 sm:text-2xl">
+                                             <h2 class="break-words text-xl font-bold leading-snug text-slate-950 transition group-hover:text-blue-700 sm:text-2xl">
                                                 <a href="{{ route('vacancies.show', $vacancy) }}"
                                                    class="after:absolute after:inset-0">
                                                     {{ $vacancy->title }}
                                                 </a>
                                             </h2>
-                                            <p class="mt-1.5 font-medium text-slate-500">{{ $vacancy->company->name }}</p>
+                                             <p class="mt-1.5 break-words font-medium text-slate-500">{{ $vacancy->company->name }}</p>
                                         </div>
                                         <time class="shrink-0 text-xs font-medium text-slate-400"
                                               datetime="{{ $vacancy->created_at->toDateString() }}">
@@ -121,7 +121,7 @@
                                             {{ __('enums.employment_types.' . $vacancy->employment_type->value) }}
                                         </span>
                                         @if ($vacancy->location)
-                                            <span class="inline-flex items-center gap-2">
+                                            <span class="inline-flex min-w-0 items-center gap-2 break-words">
                                                 <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none"
                                                      stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -134,7 +134,7 @@
                                     </div>
 
                                     @if ($vacancy->description)
-                                        <p class="mt-4 hidden max-w-3xl text-sm leading-6 text-slate-600 sm:block">
+                                        <p class="mt-4 hidden max-w-3xl break-words text-sm leading-6 text-slate-600 sm:block">
                                             {{ Str::limit(strip_tags($vacancy->description), 180) }}
                                         </p>
                                     @endif

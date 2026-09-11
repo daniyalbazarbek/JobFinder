@@ -10,6 +10,6 @@
     };
 @endphp
 
-<span {{ $attributes->class(['inline-flex w-fit rounded-full px-3 py-1 text-xs font-semibold', $classes]) }}>
+<span {{ $attributes->class(['inline-flex max-w-full w-fit whitespace-normal break-words rounded-full px-3 py-1 text-center text-xs font-semibold', $classes]) }}>
     {{ __('enums.application_statuses.' . $status->value) }}
 </span>

@@ -4,12 +4,12 @@
 
 @section('content')
     <section class="bg-gradient-to-br from-blue-600 to-blue-800 text-white">
-        <div class="mx-auto max-w-7xl px-6 py-16 lg:py-24">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
             <div class="max-w-3xl">
                 <p class="mb-4 text-sm font-semibold uppercase tracking-wide text-blue-100">
                     {{ __('messages.hero.eyebrow') }}
                 </p>
-                <h1 class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+                <h1 class="text-3xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
                     {{ __('messages.hero.title') }}
                 </h1>
                 <p class="mt-6 text-lg text-blue-100">
@@ -39,7 +39,7 @@
         </div>
     </section>
 
-    <section id="vacancies" class="mx-auto max-w-7xl px-6 py-14">
+    <section id="vacancies" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">{{ __('vacancies.nav') }}</p>
@@ -48,10 +48,10 @@
             <a href="{{ route('vacancies.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('messages.view_all') }}</a>
         </div>
 
-        <div class="mt-8 grid gap-6 md:grid-cols-3">
-            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-start justify-between gap-4">
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-xl font-bold text-slate-900">{{ __('vacancies.demo.frontend_title') }}</h3>
                         <p class="mt-1 text-sm text-slate-500">{{ __('vacancies.demo.frontend_company') }}</p>
                     </div>
@@ -62,9 +62,9 @@
                 <button class="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700">{{ __('applications.apply') }}</button>
             </article>
 
-            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-start justify-between gap-4">
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-xl font-bold text-slate-900">{{ __('vacancies.demo.backend_title') }}</h3>
                         <p class="mt-1 text-sm text-slate-500">{{ __('vacancies.demo.backend_company') }}</p>
                     </div>
@@ -75,9 +75,9 @@
                 <button class="mt-6 w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700">{{ __('applications.apply') }}</button>
             </article>
 
-            <article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <div class="flex items-start justify-between gap-4">
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-xl font-bold text-slate-900">{{ __('vacancies.demo.hr_title') }}</h3>
                         <p class="mt-1 text-sm text-slate-500">{{ __('vacancies.demo.hr_company') }}</p>
                     </div>
@@ -91,7 +91,7 @@
     </section>
 
     <section id="companies" class="bg-white">
-        <div class="mx-auto grid max-w-7xl gap-8 px-6 py-14 md:grid-cols-3">
+        <div class="mx-auto grid max-w-7xl gap-6 px-4 py-12 sm:px-6 sm:py-14 md:grid-cols-2 lg:grid-cols-3">
             <div class="rounded-2xl bg-slate-50 p-6">
                 <p class="text-3xl font-bold text-blue-600">1 200+</p>
                 <p class="mt-2 text-slate-600">{{ __('vacancies.active_count_label') }}</p>
@@ -107,7 +107,7 @@
         </div>
     </section>
 
-    <section id="resume" class="mx-auto max-w-7xl px-6 py-14">
+    <section id="resume" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
         <div class="rounded-3xl bg-slate-900 px-6 py-10 text-white md:px-10">
             <h2 class="text-3xl font-bold">{{ __('resumes.cta_title') }}</h2>
             <p class="mt-3 max-w-2xl text-slate-300">

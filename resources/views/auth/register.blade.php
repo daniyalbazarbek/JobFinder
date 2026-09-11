@@ -8,7 +8,7 @@
         <div class="absolute -left-32 bottom-20 -z-10 h-80 w-80 rounded-full bg-blue-200/40 blur-3xl"></div>
         <div class="absolute -right-32 top-32 -z-10 h-80 w-80 rounded-full bg-indigo-200/40 blur-3xl"></div>
 
-        <div class="mx-auto grid max-w-7xl items-start gap-12 px-6 py-12 lg:grid-cols-[1fr_600px] lg:py-16">
+        <div class="mx-auto grid max-w-7xl items-start gap-12 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1fr_600px] lg:py-16">
             <div class="hidden max-w-xl pt-14 lg:block">
                 <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
                     {{ __('auth.register_page.badge') }}
@@ -48,7 +48,7 @@
                 </ul>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-10">
+            <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60 sm:p-10">
                 <div>
                     <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('auth.new_account') }}</p>
                     <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ __('auth.create_profile') }}</h2>
@@ -70,7 +70,7 @@
 
                     <fieldset>
                         <legend class="mb-3 text-sm font-semibold text-slate-700">{{ __('auth.i_want') }}</legend>
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-3 md:grid-cols-2">
                             <label class="group cursor-pointer">
                                 <input class="peer sr-only" type="radio" name="role" value="applicant" required @checked(old('role', 'applicant') === 'applicant')>
                                 <span class="flex min-h-24 items-center gap-4 rounded-2xl border-2 border-slate-200 p-4 transition group-hover:border-blue-300 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100">
@@ -79,7 +79,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M16 20v-1.5A3.5 3.5 0 0 0 12.5 15h-5A3.5 3.5 0 0 0 4 18.5V20m5.75-8.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5ZM16 8h5m-2.5-2.5v5" />
                                         </svg>
                                     </span>
-                                    <span>
+                                     <span class="min-w-0">
                                          <span class="block font-bold text-slate-900">{{ __('auth.find_job') }}</span>
                                          <span class="mt-1 block text-xs text-slate-500">{{ __('auth.applicant_role') }}</span>
                                     </span>
@@ -94,7 +94,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 20V8.5A1.5 1.5 0 0 1 5.5 7H9V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7h3.5A1.5 1.5 0 0 1 20 8.5V20M8 20v-4h8v4M8 11h.01M12 11h.01M16 11h.01" />
                                         </svg>
                                     </span>
-                                    <span>
+                                     <span class="min-w-0">
                                          <span class="block font-bold text-slate-900">{{ __('auth.find_employee') }}</span>
                                          <span class="mt-1 block text-xs text-slate-500">{{ __('auth.employer_role') }}</span>
                                     </span>

@@ -8,7 +8,7 @@
     $currencyValue = old('currency', $resume?->currency ?? 'KZT');
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+<form method="POST" action="{{ $action }}" class="space-y-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -60,7 +60,7 @@
             <div>
                 <label for="summary" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('resumes.about_you') }}</label>
                 <textarea id="summary" name="summary" rows="5" placeholder="{{ __('resumes.summary_placeholder') }}"
-                          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ $field('summary') }}</textarea>
+                           class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ $field('summary') }}</textarea>
                 @error('summary')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -77,7 +77,7 @@
             <div>
                 <label for="education" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('resumes.education') }}</label>
                 <textarea id="education" name="education" rows="3" placeholder="{{ __('resumes.education_placeholder') }}"
-                          class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ $field('education') }}</textarea>
+                           class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ $field('education') }}</textarea>
                 @error('education')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

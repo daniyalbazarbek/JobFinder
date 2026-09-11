@@ -9,7 +9,7 @@
         <div class="absolute -right-24 bottom-10 -z-10 h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl"></div>
 
         <div
-            class="mx-auto grid min-h-[calc(100vh-153px)] max-w-7xl items-center gap-12 px-6 py-12 lg:grid-cols-[1fr_520px] lg:py-16">
+            class="mx-auto grid max-w-7xl items-center gap-12 px-4 py-10 sm:px-6 sm:py-12 lg:grid-cols-[1fr_520px] lg:py-16">
             <div class="hidden max-w-xl lg:block">
                 <span class="inline-flex rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
                     {{ __('auth.login_page.badge') }}
@@ -33,7 +33,7 @@
                 </div>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-10">
+            <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60 sm:p-10">
                 <div>
                     <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('auth.account') }}</p>
                     <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ __('auth.login_account') }}</h2>
@@ -73,7 +73,7 @@
                     </div>
 
                     <div>
-                        <div class="mb-2 flex items-center justify-between gap-4">
+                        <div class="mb-2 flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                             <label for="password" class="block text-sm font-semibold text-slate-700">{{ __('auth.password_label') }}</label>
                             <a href="{{route('forgot-password')}}"
                                class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.forgot_password') }}</a>

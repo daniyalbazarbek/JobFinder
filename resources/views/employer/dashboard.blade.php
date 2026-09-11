@@ -3,17 +3,17 @@
 @section('title', __('dashboards.employer.title'))
 
 @section('content')
-    <div class="min-h-[calc(100vh-153px)] bg-[#f4f6f8]">
+    <div class="bg-[#f4f6f8]">
         <section class="relative overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
             <div class="absolute inset-y-0 right-0 hidden w-1/3 opacity-20 lg:block"
                  style="background-image: linear-gradient(rgba(96, 165, 250, .28) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 165, 250, .28) 1px, transparent 1px); background-size: 32px 32px;"></div>
             <div class="absolute right-[12%] top-8 h-32 w-32 rounded-full bg-blue-500/20 blur-3xl"></div>
-            <div class="relative mx-auto max-w-7xl px-6 py-10 sm:py-14">
+            <div class="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
                 <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                     <div class="max-w-2xl">
                         <div class="flex items-center gap-3">
                             <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500 text-sm font-bold">A</span>
-                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{{ $company?->name ?? __('employers.label_singular') }} · {{ __('employers.label_singular') }}</p>
+                            <p class="break-words text-xs font-semibold uppercase tracking-[0.24em] text-blue-300">{{ $company?->name ?? __('employers.label_singular') }} · {{ __('employers.label_singular') }}</p>
                         </div>
                         <h1 class="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">{{ __('dashboards.employer.heading') }}</h1>
                         <p class="mt-4 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
@@ -37,7 +37,7 @@
             </div>
         </section>
 
-        <section class="mx-auto max-w-7xl px-6 py-8 sm:py-10">
+        <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
@@ -96,22 +96,22 @@
                         @else
                             <div class="divide-y divide-slate-100">
                                 @foreach ($vacancies as $vacancy)
-                                    <div class="grid gap-4 px-6 py-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-                                        <div>
+                                    <div class="grid gap-4 px-4 py-5 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto_auto] md:items-center">
+                                        <div class="min-w-0">
                                             <div class="flex flex-wrap items-center gap-2">
-                                                <h3 class="font-bold text-slate-950">{{ $vacancy->title }}</h3>
+                                                <h3 class="break-words font-bold text-slate-950">{{ $vacancy->title }}</h3>
                                                 <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ __('vacancies.active_singular') }}</span>
                                             </div>
-                                            <p class="mt-1 text-sm text-slate-500">
+                                            <p class="mt-1 break-words text-sm text-slate-500">
                                                 {{ collect([$vacancy->location, __('enums.employment_types.' . $vacancy->employment_type->value)])->filter()->join(' · ') }}
                                             </p>
                                         </div>
                                         <a href="{{ route('employer.applications.index') }}"
-                                           class="flex gap-6 text-sm sm:text-right sm:hover:text-blue-700">
+                                            class="flex gap-6 text-sm md:text-right md:hover:text-blue-700">
                                              <div><span class="block font-bold text-slate-900">{{ $vacancy->applications_count }}</span><span class="text-xs text-slate-400">{{ trans_choice('applications.count', $vacancy->applications_count, ['count' => $vacancy->applications_count]) }}</span></div>
                                         </a>
                                         <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="{{ __('vacancies.view') }}"
-                                           class="hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700 sm:flex">
+                                            class="hidden h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700 md:flex">
                                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
                                         </a>
                                     </div>
@@ -120,7 +120,7 @@
                         @endif
                     </article>
 
-                    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('applications.fresh') }}</p>
@@ -136,19 +136,19 @@
                                 <p class="mt-1 text-sm text-slate-500">{{ __('applications.new_here') }}</p>
                             </div>
                         @else
-                            <div class="mt-6 grid gap-4 md:grid-cols-3">
+                            <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                                 @foreach ($recentApplications as $application)
                                     <div class="rounded-2xl border border-slate-200 p-5">
                                         <div class="flex items-center gap-3">
                                             <span class="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700">
                                                 {{ mb_strtoupper(mb_substr($application->user->name, 0, 1)) }}
                                             </span>
-                                            <div>
-                                                <h3 class="font-bold text-slate-950">{{ $application->user->name }}</h3>
-                                                <p class="text-xs text-slate-500">{{ $application->vacancy->title }}</p>
+                                            <div class="min-w-0">
+                                                <h3 class="break-words font-bold text-slate-950">{{ $application->user->name }}</h3>
+                                                <p class="break-words text-xs text-slate-500">{{ $application->vacancy->title }}</p>
                                             </div>
                                         </div>
-                                        <p class="mt-4 text-sm leading-6 text-slate-600">
+                                        <p class="mt-4 break-words text-sm leading-6 text-slate-600">
                                             {{ $application->resume?->skills ? implode(', ', array_slice($application->resume->skills, 0, 3)) : __('resumes.no_skills') }}
                                         </p>
                                         <x-application-status :status="$application->status" class="mt-4" />
@@ -165,9 +165,9 @@
                             <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-xl font-bold text-white">
                                 {{ $company ? mb_strtoupper(mb_substr($company->name, 0, 1)) : 'A' }}
                             </span>
-                            <div>
-                                <h2 class="font-bold text-slate-950">{{ $company?->name ?? __('companies.yours') }}</h2>
-                                <p class="mt-0.5 text-sm text-slate-500">{{ $company?->location ?? __('companies.profile_incomplete') }}</p>
+                            <div class="min-w-0">
+                                <h2 class="break-words font-bold text-slate-950">{{ $company?->name ?? __('companies.yours') }}</h2>
+                                <p class="mt-0.5 break-words text-sm text-slate-500">{{ $company?->location ?? __('companies.profile_incomplete') }}</p>
                             </div>
                         </div>
                         <div class="mt-6">

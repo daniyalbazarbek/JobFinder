@@ -4,7 +4,7 @@ return [
     'success' => 'Operation completed successfully.',
     'error' => 'Something went wrong.',
     'deleted' => ':name was deleted.',
-    'language' => 'Language',
+    'language' => 'Language', 'menu' => 'Menu',
     'languages' => ['ru' => 'Russian', 'kk' => 'Kazakh', 'en' => 'English'],
     'footer_description' => 'Educational job board project.',
     'help' => 'Help', 'contacts' => 'Contacts', 'home_title' => 'JobFinder - job search',
