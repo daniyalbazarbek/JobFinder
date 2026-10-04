@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class ResumeResource extends JsonResource
+{
+    public function toArray($request): array
+    {
+        return [
+            'id' => $this->id,
+            'user_id' => $this->user_id,
+            'title' => $this->title,
+            'summary' => $this->summary,
+            'phone' => $this->phone,
+            'city' => $this->city,
+            'experience_years' => $this->experience_years,
+            'education' => $this->education,
+            'skills' => $this->skills,
+            'expected_salary' => $this->expected_salary,
+            'currency' => $this->currency,
+            'is_active' => $this->is_active,
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

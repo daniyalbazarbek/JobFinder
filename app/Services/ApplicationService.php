@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ApplicationStatus;
+use App\Models\Application;
+use App\Models\User;
+use App\Models\Vacancy;
+use App\Repositories\Interfaces\ApplicationRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
+
+class ApplicationService extends BaseService
+{
+    public function __construct(ApplicationRepositoryInterface $repository)
+    {
+        parent::__construct($repository);
+    }
+
+    public function getApplicationDetails(Application $application): Application
+    {
+        return $application;
+    }
+
+    public function submitApplication(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
+    {
+        $resume = $user->resumes()->first();
+
+        if ($resume === null) {
+            return null;
+        }
+
+        if ($this->repository->applicationExistsForUserAndVacancy($user, $vacancy)) {
+            return null;
+        }
+
+        return $this->repository->create([
+            'vacancy_id' => $vacancy->id,
+            'user_id' => $user->id,
+            'resume_id' => $resume->id,
+            'cover_letter' => $coverLetter,
+            'status' => ApplicationStatus::Pending,
+        ]);
+    }
+
+    public function getApplicationsForApplicant(User $user): Collection
+    {
+        return $this->repository->getApplicationsForApplicant($user);
+    }
+
+    public function hasUserAppliedToVacancy(User $user, Vacancy $vacancy): bool
+    {
+        return $this->repository->applicationExistsForUserAndVacancy($user, $vacancy);
+    }
+
+    public function getApplicationsForEmployer(User $user): Collection
+    {
+        return $user->company
+            ? $this->repository->getApplicationsForCompany($user->company)
+            : new Collection;
+    }
+
+    public function updateApplicationStatus(Application $application, ApplicationStatus $status): Application
+    {
+        return $this->repository->update($application, ['status' => $status]);
+    }
+}

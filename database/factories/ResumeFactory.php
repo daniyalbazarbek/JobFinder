@@ -20,10 +20,23 @@ class ResumeFactory extends Factory
             'React Developer', 'Vue.js Developer', 'Node.js Developer',
         ];
 
+        $cities = ['Алматы', 'Астана', 'Шымкент', 'Караганда', 'Актобе', 'Атырау'];
+
+        $skillPool = [
+            'PHP', 'Laravel', 'MySQL', 'PostgreSQL', 'Redis', 'Docker',
+            'Git', 'JavaScript', 'TypeScript', 'React', 'Vue.js', 'Node.js',
+            'Python', 'Java', 'C#', 'Go', 'Kubernetes', 'AWS',
+            'REST API', 'GraphQL', 'HTML/CSS', 'Tailwind CSS',
+        ];
+
+        $skills = fake()->randomElements($skillPool, fake()->numberBetween(3, 6));
+
         return [
             'user_id' => User::factory()->applicant(),
             'title' => fake()->randomElement($titles),
             'summary' => fake()->paragraphs(2, true),
+            'phone' => fake()->phoneNumber(),
+            'city' => fake()->randomElement($cities),
             'experience_years' => fake()->numberBetween(0, 15),
             'education' => fake()->randomElement([
                 'Бакалавр, Казахский Национальный Университет',
@@ -32,6 +45,7 @@ class ResumeFactory extends Factory
                 'Бакалавр, Евразийский Национальный Университет',
                 'Среднее специальное, Колледж информационных технологий',
             ]),
+            'skills' => $skills,
             'expected_salary' => fake()->numberBetween(200000, 900000),
             'currency' => 'KZT',
             'is_active' => fake()->boolean(90),

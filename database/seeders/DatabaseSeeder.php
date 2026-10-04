@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(UsersSeeder::class);
+
         $employers = User::factory(5)->employer()->create();
         $applicants = User::factory(15)->applicant()->create();
 
@@ -26,8 +28,7 @@ class DatabaseSeeder extends Seeder
         });
 
         $applicants->each(function (User $applicant) {
-            Resume::factory(fake()->numberBetween(1, 2))
-                ->create(['user_id' => $applicant->id]);
+            Resume::factory()->create(['user_id' => $applicant->id]);
         });
 
         $vacancies = Vacancy::all();

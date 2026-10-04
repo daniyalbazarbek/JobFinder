@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\EmploymentType;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -33,7 +34,7 @@ class VacancyFactory extends Factory
             'salary_from' => $salaryFrom,
             'salary_to' => $salaryTo,
             'currency' => 'KZT',
-            'employment_type' => fake()->randomElement(['full_time', 'part_time', 'contract', 'internship']),
+            'employment_type' => fake()->randomElement(EmploymentType::cases()),
             'location' => fake()->randomElement(['Алматы', 'Астана', 'Шымкент', 'Удалённо', 'Гибрид']),
             'is_active' => fake()->boolean(85),
         ];

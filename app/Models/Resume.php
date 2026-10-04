@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\ResumeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,15 +10,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Resume extends Model
 {
-    /** @use HasFactory<\Database\Factories\ResumeFactory> */
+    /** @use HasFactory<ResumeFactory> */
     use HasFactory;
 
     protected $fillable = [
         'user_id',
         'title',
         'summary',
+        'phone',
+        'city',
         'experience_years',
         'education',
+        'skills',
         'expected_salary',
         'currency',
         'is_active',
@@ -27,6 +31,7 @@ class Resume extends Model
     {
         return [
             'is_active' => 'boolean',
+            'skills' => 'array',
         ];
     }
 

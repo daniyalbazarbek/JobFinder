@@ -21,10 +21,6 @@ check_cmd() {
 }
 
 info "Checking required tools..."
-check_cmd php
-check_cmd composer
-check_cmd node
-check_cmd npm
 check_cmd docker
 if ! docker compose version &>/dev/null; then
     err "docker compose is not available. Please install Docker Compose plugin."
@@ -42,41 +38,9 @@ else
     ok ".env already exists"
 fi
 
-info "Installing Composer dependencies..."
-composer install --no-interaction --prefer-dist
-ok "Composer dependencies installed"
-
-info "Installing NPM dependencies..."
-npm install
-ok "NPM dependencies installed"
-
-APP_KEY=$(grep ^APP_KEY= .env | cut -d= -f2)
-if [ -z "$APP_KEY" ]; then
-    info "Generating application key..."
-    php artisan key:generate --force
-    ok "Application key generated"
-else
-    ok "Application key already set"
-fi
-
-if [ ! -d vendor ] || [ ! -d node_modules ]; then
-    warn "Something went wrong — vendor or node_modules is missing."
-    exit 1
-fi
-
-# ─── npm run build ────────────────────────────────────────
-info "Building frontend assets..."
-npm run build
-ok "Frontend built"
-
-# ─── sudo chmod -R 777 . ──────────────────────────────────
-info "Setting permissions for Docker (chmod -R 777)..."
-sudo chmod -R 777 .
-ok "Permissions set"
-
 # ─── docker compose up ─────────────────────────────────────
 info "Starting Docker containers..."
-docker compose up -d --force-recreate
+docker compose up -d --build
 ok "Docker containers started"
 
 # ─── wait for MySQL ────────────────────────────────────────
@@ -86,17 +50,79 @@ until docker compose exec -T --workdir /var/www app php -r '$s=@fsockopen("mysql
 done
 ok "MySQL is ready"
 
+info "Installing Composer dependencies..."
+docker compose exec -T --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app \
+    composer install --no-interaction --prefer-dist
+ok "Composer dependencies installed"
+
+info "Setting Laravel writable directory permissions..."
+docker compose exec -T app chmod -R a+rwX storage bootstrap/cache
+ok "Laravel writable directory permissions set"
+
+APP_KEY=$(grep ^APP_KEY= .env | cut -d= -f2)
+if [ -z "$APP_KEY" ]; then
+    info "Generating application key..."
+    docker compose exec -T app php artisan key:generate --force
+    ok "Application key generated"
+else
+    ok "Application key already set"
+fi
+
 # ─── php artisan migrate (inside container) ────────────────
 info "Running database migrations..."
 docker compose exec -T --workdir /var/www app php artisan migrate --force
+docker compose exec -T --workdir /var/www app php artisan db:seed --class=UsersSeeder --force
 ok "Migrations applied"
+
+# ─── JWT setup (inside container) ───────────────────────────
+if [ ! -f config/jwt.php ]; then
+    info "Publishing JWT config..."
+    docker compose exec -T --workdir /var/www app php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"
+    ok "JWT config published"
+else
+    ok "JWT config already published"
+fi
+
+JWT_SECRET=$(grep ^JWT_SECRET= .env | cut -d= -f2 || true)
+if [ -z "$JWT_SECRET" ]; then
+    info "Generating JWT secret..."
+    docker compose exec -T --workdir /var/www app php artisan jwt:secret --force
+    ok "JWT secret generated"
+else
+    ok "JWT secret already set"
+fi
+
+info "Installing NPM dependencies..."
+docker compose run --rm --user "$(id -u):$(id -g)" node npm ci
+ok "NPM dependencies installed"
+
+info "Building frontend assets..."
+docker compose run --rm --user "$(id -u):$(id -g)" node npm run build
+ok "Frontend built"
+
+info "Clearing config cache..."
+docker compose exec -T --workdir /var/www app php artisan config:clear
+ok "Config cache cleared"
+
+info "Restarting application container..."
+docker compose restart app
+ok "Application container restarted"
+
+info "Verifying JWT secret..."
+docker compose exec -T --workdir /var/www app php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); exit(blank(config("jwt.secret")) ? 1 : 0);'
+ok "JWT secret is available to Laravel"
+
+info "Checking application HTTP response..."
+docker compose exec -T app curl --fail --silent --show-error http://nginx/ > /dev/null
+ok "Application HTTP check passed"
 
 # ─── show status ───────────────────────────────────────────
 info "Running containers:"
 docker compose ps
 
 # ─── extract nginx port from docker-compose.yml ───────────
-NGINX_PORT=$(awk -F: '/:[[:space:]]*"?80"?/ { gsub(/[^0-9]/, "", $1); print $1; exit }' docker-compose.yml || true)
+NGINX_PORT=$(docker compose port nginx 80 2>/dev/null || true)
+NGINX_PORT=${NGINX_PORT##*:}
 if [ -z "$NGINX_PORT" ]; then
     NGINX_PORT=8000
 fi
@@ -107,10 +133,4 @@ echo -e "${GREEN}  Setup complete!${NC}"
 echo -e "${GREEN}========================================${NC}"
 echo ""
 echo -e "  ${GREEN}App URL:${NC} http://localhost:${NGINX_PORT}"
-echo ""
-echo -e "  ${CYAN}npm run dev${NC}      — start Vite dev server"
-echo -e "  ${CYAN}php artisan serve${NC} — start Laravel dev server"
-echo ""
-echo -e "  Or run everything together:"
-echo -e "  ${CYAN}composer dev${NC}"
 echo ""

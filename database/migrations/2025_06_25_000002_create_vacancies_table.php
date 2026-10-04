@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
             $table->string('title');
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->integer('salary_from')->nullable();
             $table->integer('salary_to')->nullable();
             $table->string('currency')->default('KZT');
