@@ -63,7 +63,9 @@ if grep -q "CHANGE_ME_VPS_IP" .env; then
     fi
 fi
 
-chmod 600 .env
+# 644, а не 600: PHP-FPM в контейнере работает от www-data и должен читать .env,
+# иначе Laravel не увидит переменные и в вебе уйдёт на дефолтные значения (sqlite → 500).
+chmod 644 .env
 
 # ─── 2. Запуск контейнеров ─────────────────────────────────
 info "Сборка и запуск контейнеров (docker-compose.prod.yml)..."
@@ -78,9 +80,11 @@ done
 ok "MySQL готов"
 
 # ─── 4. Composer ───────────────────────────────────────────
+# Без --no-dev: демо-данные создаются фабриками, которым нужен faker (require-dev),
+# кроме того это позволяет гонять php artisan test прямо в контейнере.
 info "Установка PHP-зависимостей..."
 "${DC[@]}" exec -T --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app \
-    composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+    composer install --no-interaction --prefer-dist --optimize-autoloader
 ok "Composer-зависимости установлены"
 
 # ─── 5. Права на запись ────────────────────────────────────
@@ -134,6 +138,10 @@ ok "NPM-зависимости установлены"
 
 info "Сборка ассетов (vite build)..."
 "${RUN[@]}" node npm run build
+if [ ! -f public/build/manifest.json ]; then
+    err "Vite-манифест не создан (public/build/manifest.json) — сборка ассетов не удалась"
+    exit 1
+fi
 ok "Ассеты собраны"
 
 # ─── 10. Кеш и финальный рестарт ───────────────────────────
@@ -154,7 +162,9 @@ ok "JWT-секрет виден Laravel"
 
 info "HTTP-проверка приложения..."
 "${EXEC_T[@]}" app curl --fail --silent --show-error http://nginx/ > /dev/null
-ok "HTTP-проверка пройдена"
+"${EXEC_T[@]}" app curl --fail --silent --show-error http://nginx/build/manifest.json > /dev/null
+"${EXEC_T[@]}" app curl --fail --silent --show-error -H "Accept: application/json" http://nginx/api/vacancies > /dev/null
+ok "HTTP-проверка пройдена (/, ассеты, API+БД)"
 
 # ─── Итог ──────────────────────────────────────────────────
 APP_URL_VALUE=$(grep ^APP_URL= .env | cut -d= -f2)

@@ -84,8 +84,10 @@ cd hh
 ```bash
 cp .env.production.example .env
 nano .env        # или vim
-chmod 600 .env
+chmod 644 .env   # обязательно: PHP-FPM работает от www-data и должен уметь читать .env
 ```
+
+> ⚠️ **Не ставьте `chmod 600` на `.env`.** Веб-процесс (`www-data`) в контейнере не сможет его прочитать: Laravel не увидит переменные окружения и в вебе уйдёт на дефолты из `config/*.php` (например, `DB_CONNECTION` → sqlite → **500 на всех страницах**), при этом `php artisan ...` от root будет работать — и вы увидите «противоречивую» картину. Симптом в логе: `Database file at path [/var/www/database/database.sqlite] does not exist`.
 
 Обязательно проверьте:
 
@@ -108,18 +110,18 @@ chmod 600 .env
 Что делает скрипт (можно воспроизвести вручную):
 
 1. проверяет наличие Docker и `.git` (запускать **из каталога репозитория**);
-2. создаёт `.env` из `.env.production.example`, если его нет; автоматически подставляет случайные `DB_PASSWORD`/`DB_ROOT_PASSWORD` и внешний IP в `APP_URL`, если там плейсхолдеры; ставит `chmod 600`;
+2. создаёт `.env` из `.env.production.example`, если его нет; автоматически подставляет случайные `DB_PASSWORD`/`DB_ROOT_PASSWORD` и внешний IP в `APP_URL`, если там плейсхолдеры; ставит `chmod 644` (читаем для `www-data`);
 3. `docker compose -f docker-compose.prod.yml up -d --build` — сборка PHP-образа и запуск контейнеров;
 4. ждёт готовности MySQL ( healthcheck контейнера `mysql` );
-5. `composer install --no-dev --optimize-autoloader` внутри контейнера;
+5. `composer install --optimize-autoloader` внутри контейнера (с dev-зависимостями: фабрикам сидеров нужен `faker`, а `php artisan test` тоже остаётся доступен);
 6. создаёт/правит права на `storage` и `bootstrap/cache`;
 7. `php artisan key:generate` — генерация `APP_KEY`;
 8. `php artisan migrate --force` — схема БД;
 9. `php artisan db:seed --force` — **UsersSeeder + демо-данные** (пользователи, компании, вакансии, резюме, отклики из фабрик `DatabaseSeeder`);
 10. `php artisan jwt:secret --force` — генерация `JWT_SECRET` (`config/jwt.php` уже в репозитории, публикация не нужна);
-11. `npm ci && npm run build` в контейнере `node` — сборка Vite-ассетов в `public/build`;
+11. `npm ci && npm run build` в контейнере `node` — сборка Vite-ассетов в `public/build` (скрипт **падает, если не появился `public/build/manifest.json`**);
 12. `config:cache`, `route:cache`, `view:cache` — кеширование;
-13. рестарт контейнера `app` и проверки: JWT-секрет виден Laravel + HTTP-запрос `http://nginx/`.
+13. рестарт контейнера `app` и проверки: JWT-секрет виден Laravel + HTTP-запросы `http://nginx/`, `http://nginx/build/manifest.json` и `http://nginx/api/vacancies` (последний дополнительно проверяет, что БД доступна из веб-процесса).
 
 Ожидаемый финал:
 
@@ -268,15 +270,19 @@ fastcgi_param HTTPS on;
 | Симптом | Причина / решение |
 |---|---|
 | `error while loading shared libraries` / OOM при сборке | мало RAM — добавьте swap (Этап 0) или увеличьте VPS |
-| `port is already allocated` | занят 80-й порт (`ss -lntp | grep :80`), освободите или поменяйте маппинг |
+| `port is already allocated` | занят 80-й порт (`ss -lntp \| grep :80`), освободите или поменяйте маппинг |
 | Белая страница / 500 | `docker compose -f docker-compose.prod.yml logs app` и `tail -n 100 storage/logs/laravel.log`; обычно права на `storage` или пустой `APP_KEY` |
+| **500 в вебе, но `artisan` от root работает**; в логе `Database file at path [/var/www/database/database.sqlite] does not exist` | `.env` не читается веб-процессом (`chmod 600 root:root`, а FPM работает от `www-data`) → Laravel не видит переменных и берёт дефолты из конфига. Лечение: `chmod 644 .env`, затем `php artisan config:cache` и рестарт `app` |
+| `Class "Faker\Factory" not found` при `db:seed` | сидеры/фабрики требуют dev-зависимости: `docker compose -f docker-compose.prod.yml exec -T --user $(id -u):$(id -g) -e COMPOSER_HOME=/tmp/composer app composer install --no-interaction` (без `--no-dev`) |
+| Ошибка не попадает в `storage/logs/laravel.log` | права на лог: `... exec -T app chmod -R a+rwX storage bootstrap/cache` (файл, созданный от root с `644`, не пишется из `www-data`) |
 | Ассеты 404 (`/build/assets/...`) | не собраны: `docker compose -f docker-compose.prod.yml run --rm --no-deps node npm ci && ... node npm run build` |
 | `No application encryption key` | пуст `APP_KEY`: `docker compose -f docker-compose.prod.yml exec -T app php artisan key:generate --force` |
 | `JWT secret is not configured` | пуст `JWT_SECRET`: `... exec -T app php artisan jwt:secret --force` |
 | Ошибки 413 при загрузке | увеличьте `client_max_body_size` в `docker/nginx/prod.conf` |
 | После `git pull` старый код | `./deploy/update.sh` не запущен, либо контейнеры не перезапущены |
 | Миграция упала | `... exec -T app php artisan migrate:status`; восстановите БД из бэкапа при необходимости |
-| Тесты на сервере | зависимости ставятся с `--no-dev`; для тестов: `... exec -T app composer install --no-interaction` (с dev-зависимостями), затем `... exec -T app php artisan test` |
+| `route:cache`: `Another route has already been assigned name [...]` | в `routes/*.php` два маршрута с одинаковым `->name()` — переименуйте один (все API-маршруты имеют префикс `api.`) |
+| Тесты на сервере | ⚠️ **Не запускайте `php artisan test` на боевом сервере.** С кешированным конфигом (`config:cache`) тесты видят боевую БД и `session=database` вместо `array` из `phpunit.xml` — часть тестов падает ложно (`assertDatabaseCount` видит боевые строки, возможны 419). Данные тесты не стирают (проверено: записи попадают в транзакции и откатываются), но результат недостоверен. Гоняйте тесты локально (`php artisan test`) или в CI |
 
 ---
 

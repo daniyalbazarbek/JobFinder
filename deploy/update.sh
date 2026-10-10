@@ -83,7 +83,7 @@ fi
 # ─── 3. Composer ───────────────────────────────────────────
 info "Установка PHP-зависимостей..."
 "${DC[@]}" exec -T --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer app \
-    composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader
+    composer install --no-interaction --prefer-dist --optimize-autoloader
 ok "Composer-зависимости установлены"
 
 "${EXEC_T[@]}" app mkdir -p storage/framework/cache storage/framework/sessions \
@@ -106,6 +106,10 @@ if $NEED_ASSETS; then
     info "Обнаружены изменения фронтенда — сборка ассетов..."
     "${RUN[@]}" node npm ci
     "${RUN[@]}" node npm run build
+    if [ ! -f public/build/manifest.json ]; then
+        err "Vite-манифест не создан (public/build/manifest.json) — сборка ассетов не удалась"
+        exit 1
+    fi
     ok "Ассеты собраны"
 else
     info "Фронтенд не менялся — сборка ассетов пропущена"
@@ -124,8 +128,9 @@ ok "Приложение перезапущено"
 
 # ─── 7. Проверка ───────────────────────────────────────────
 info "HTTP-проверка..."
-if "${EXEC_T[@]}" app curl --fail --silent --show-error http://nginx/ > /dev/null; then
-    ok "Приложение отвечает"
+if "${EXEC_T[@]}" app curl --fail --silent --show-error http://nginx/ > /dev/null \
+   && "${EXEC_T[@]}" app curl --fail --silent --show-error -H "Accept: application/json" http://nginx/api/vacancies > /dev/null; then
+    ok "Приложение отвечает (вкл. API+БД)"
 else
     err "HTTP-проверка не пройдена — смотрите логи: ${DC[*]} logs app"
     exit 1
