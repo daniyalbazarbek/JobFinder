@@ -10,6 +10,8 @@ use App\Services\ResumeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResumeController extends Controller
 {
@@ -57,5 +59,14 @@ class ResumeController extends Controller
         return redirect()
             ->route('applicant.dashboard')
             ->with('status', trans('resumes.updated'));
+    }
+
+    public function downloadFile(Resume $resume): StreamedResponse
+    {
+        $this->authorize('downloadFile', $resume);
+
+        abort_unless($resume->has_file, Response::HTTP_NOT_FOUND, trans('resumes.file_missing'));
+
+        return $this->resumeService->downloadResumeFile($resume);
     }
 }

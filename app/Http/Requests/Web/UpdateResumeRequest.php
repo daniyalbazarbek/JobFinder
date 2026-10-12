@@ -23,6 +23,8 @@ class UpdateResumeRequest extends FormRequest
             'skills' => ['nullable', 'string'],
             'expected_salary' => ['nullable', 'numeric', 'min:0'],
             'currency' => ['nullable', 'string', 'max:3'],
+            'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'remove_file' => ['nullable', 'boolean'],
         ];
     }
 }

@@ -15,6 +15,10 @@ Route::get('vacancies', [VacancyController::class, 'index'])->name('api.vacancie
 Route::get('vacancies/{vacancy}', [VacancyController::class, 'show'])->name('api.vacancies.show');
 
 Route::middleware('auth:api')->group(function () {
+    Route::get('resumes/{resume}/file', [ResumeController::class, 'downloadFile'])
+        ->middleware('role:applicant,employer')
+        ->name('api.resumes.file.download');
+
     Route::middleware('role:employer')->group(function () {
         Route::get('resumes', [ResumeController::class, 'index'])->name('api.resumes.index');
         Route::get('resumes/{resume}', [ResumeController::class, 'show'])->name('api.resumes.show');

@@ -123,10 +123,18 @@
                                 <p class="mt-3 text-sm leading-6 text-slate-500">{{ __('resumes.completion_hint') }}</p>
                             </div>
                             @if ($resume)
-                                <a href="{{ route('resumes.edit', $resume) }}"
-                                   class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
-                                    {{ __('messages.edit') }}
-                                </a>
+                                <div class="flex flex-wrap gap-3">
+                                    @if ($resume->has_file)
+                                        <a href="{{ route('resumes.file.download', $resume) }}"
+                                           class="inline-flex items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+                                            {{ __('resumes.file_download') }}
+                                        </a>
+                                    @endif
+                                    <a href="{{ route('resumes.edit', $resume) }}"
+                                       class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+                                        {{ __('messages.edit') }}
+                                    </a>
+                                </div>
                             @else
                                 <a href="{{ route('resumes.create') }}"
                                    class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">

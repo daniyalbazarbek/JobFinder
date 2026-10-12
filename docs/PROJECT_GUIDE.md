@@ -90,6 +90,11 @@ API-регистрация принимает только поля пользо
 - Web-форма принимает навыки строкой через запятую; сервис удаляет пробелы, пустые и повторяющиеся значения.
 - Для нового резюме сервер устанавливает `experience_years = 0`, `currency = KZT` и `is_active = true`, если применим соответствующий Web-сценарий.
 - Заполненность рассчитывается по описанию, телефону, городу, опыту, образованию, навыкам и ожидаемой зарплате.
+- К резюме можно прикрепить один PDF-файл: он сохраняется на диске из `FILESYSTEM_DISK` (по умолчанию приватный `local`), путь кладётся в `file_path`, исходное имя — в `file_name`. Оба поля не входят в `$fillable`: их записывает только `ResumeService`.
+- Новая загрузка заменяет предыдущий файл, старый удаляется с диска; флажок `remove_file` удаляет файл без загрузки нового; удаление резюме тоже удаляет файл (событие `deleting` в модели).
+- Скачивание идёт только через контроллер (`resumes.file.download` / `api.resumes.file.download`): сначала `auth:api`, затем `role:applicant,employer`, затем политика `ResumePolicy::downloadFile`, которая пускает владельца и любого работодателя. Публичная ссылка и `php artisan storage:link` не используются.
+- Ограничения файла: только PDF, до 5 МБ (`mimes:pdf|max:5120`). Чтобы запрос прошёл, `client_max_body_size` в nginx и `upload_max_filesize`/`post_max_size` в PHP должны быть не меньше.
+- Файлы нельзя передать в JSON: Web-форма отправляется как `multipart/form-data`, API-клиент тоже должен слать multipart и заголовок `Accept: application/json`, иначе ошибки валидации вернутся редиректом, а не `422`.
 
 ### Публикация вакансии
 
@@ -240,7 +245,7 @@ app/
     Interfaces/             контракты доступа к данным
     Eloquent/               запросы Eloquent
     Jwt/                    адаптер JWT guard
-  Services/                 бизнес-сценарии
+  Services/                 бизнес-сценарии (`ResumeService`, `ResumeFileService` — хранение PDF)
 bootstrap/app.php           маршрутизация, middleware и API-ошибки
 config/                     конфигурация Laravel и JWT
 database/
@@ -303,6 +308,8 @@ erDiagram
     RESUME {
         bigint id PK
         bigint user_id FK, UK
+        string file_path
+        string file_name
         string title
         text summary
         string phone
@@ -361,7 +368,9 @@ erDiagram
 - содержит контакты, опыт, образование, навыки и зарплатные ожидания;
 - навыки хранятся как JSON-массив;
 - уникальность `user_id` ограничивает пользователя одним резюме;
-- может использоваться в нескольких откликах.
+- может использоваться в нескольких откликах;
+- `has_file` — виртуальный атрибут: есть ли прикреплённый PDF;
+- поля `file_path` и `file_name` не входят в `$fillable` и заполняются только сервисом.
 
 ### Application
 
@@ -425,6 +434,7 @@ erDiagram
 | `POST` | `/resume/create` | Создание резюме |
 | `GET` | `/resume/{resume}/edit` | Редактирование своего резюме |
 | `PUT` | `/resume/{resume}` | Сохранение своего резюме |
+| `GET` | `/resume/{resume}/file` | Скачивание прикреплённого PDF (владелец или работодатель) |
 
 ## REST API
 
@@ -481,6 +491,9 @@ Content-Type: application/json
 | `GET` | `/api/applications/{application}` | Отклик |
 | `PATCH` | `/api/applications/{application}` | Изменить отклик |
 | `DELETE` | `/api/applications/{application}` | Удалить отклик |
+| `GET` | `/api/resumes/{resume}/file` | Скачать PDF резюме (для своей роли; доступ определяет политика) |
+
+`GET /api/resumes/{resume}/file` вынесен из групп по ролям: маршрут требует только JWT и роль `applicant` или `employer`, а право на конкретное резюме проверяет `ResumePolicy::downloadFile`. Ответ — бинарный файл, а не JSON.
 
 ### Endpoints соискателя
 
@@ -492,6 +505,18 @@ Content-Type: application/json
 | `PATCH` | `/api/resumes/{resume}` | Изменить свое резюме |
 | `DELETE` | `/api/resumes/{resume}` | Удалить свое резюме |
 | `POST` | `/api/applications` | Откликнуться на вакансию |
+
+Загрузка файла в `POST /api/resumes` и `PATCH /api/resumes/{resume}` выполняется в `multipart/form-data` (JSON не подойдет) и должна сопровождаться заголовком `Accept: application/json`, иначе ошибка валидации вернется как редирект вместо `422`:
+
+```bash
+curl -X POST http://localhost:8000/api/resumes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -F "title=Backend Developer" \
+  -F "file=@cv.pdf;type=application/pdf"
+```
+
+Флаг `remove_file=1` удаляет прикрепленный файл. В ответе `ResumeResource` появляются `has_file`, `file_name` и `file_url`.
 
 ### Регистрация через API
 
@@ -863,6 +888,7 @@ PHP-образ устанавливает расширения `pdo_mysql`, `mbs
 - `create_companies_table` — компании;
 - `create_vacancies_table` — вакансии;
 - `create_resumes_table` — резюме;
+- `add_file_to_resumes_table` — `file_path` и `file_name` для прикрепленного PDF;
 - `create_applications_table` — отклики;
 - стандартные таблицы cache, queue и failed jobs;
 - personal access tokens Laravel Sanctum.
@@ -889,7 +915,7 @@ PHP-образ устанавливает расширения `pdo_mysql`, `mbs
 - 15 соискателей с резюме;
 - случайные отклики на вакансии.
 
-Фабрики из `database/factories` сохраняют корректные связи владения и используются как сидерами, так и тестами.
+Фабрики из `database/factories` сохраняют корректные связи владения и используются как сидерами, так и тестами. Состояние `Resume::factory()->withPdfFile()` кладет на диск небольшой placeholder-PDF, чтобы демо-данные и тесты проверяли сценарий скачивания.
 
 ## Frontend
 

@@ -219,6 +219,8 @@ return [
         'expected_salary' => 'expected salary',
         'currency' => 'currency',
         'is_active' => 'active status',
+        'file' => 'resume file',
+        'remove_file' => 'resume file removal',
         'company_id' => 'company',
         'salary_from' => 'minimum salary',
         'salary_to' => 'maximum salary',

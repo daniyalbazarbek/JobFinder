@@ -13,6 +13,10 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
+# Upload limits must stay in sync with the resume file validation rules (PDF, max 5 MB)
+# and with client_max_body_size in the nginx configs.
+RUN printf 'upload_max_filesize=8M\npost_max_size=10M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 RUN install_repo() { \
         repository="$1"; commit="$2"; destination="$3"; \
         git init --quiet "$destination"; \

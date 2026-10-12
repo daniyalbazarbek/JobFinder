@@ -3,16 +3,22 @@
 namespace App\Models;
 
 use Database\Factories\ResumeFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Resume extends Model
 {
     /** @use HasFactory<ResumeFactory> */
     use HasFactory;
 
+    /**
+     * `file_path` and `file_name` are intentionally excluded: they are
+     * server-controlled and only written by ResumeService.
+     */
     protected $fillable = [
         'user_id',
         'title',
@@ -27,12 +33,26 @@ class Resume extends Model
         'is_active',
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Resume $resume): void {
+            if ($resume->file_path) {
+                Storage::disk(config('filesystems.default'))->delete($resume->file_path);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
             'skills' => 'array',
         ];
+    }
+
+    protected function hasFile(): Attribute
+    {
+        return Attribute::get(fn (): bool => filled($this->file_path));
     }
 
     public function user(): BelongsTo

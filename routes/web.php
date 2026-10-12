@@ -79,4 +79,8 @@ Route::middleware('auth:api')->group(function () {
     Route::put('/resume/{resume}', [ResumeController::class, 'update'])
         ->middleware('role:applicant')
         ->name('resumes.update');
+
+    Route::get('/resume/{resume}/file', [ResumeController::class, 'downloadFile'])
+        ->middleware('role:applicant,employer')
+        ->name('resumes.file.download');
 });

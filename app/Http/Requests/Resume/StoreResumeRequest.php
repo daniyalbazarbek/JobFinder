@@ -21,6 +21,8 @@ class StoreResumeRequest extends FormRequest
             'expected_salary' => ['nullable', 'numeric', 'min:0'],
             'currency' => ['nullable', 'string', 'max:3'],
             'is_active' => ['boolean'],
+            // Must be sent as multipart/form-data: files are not accepted in JSON payloads.
+            'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
         ];
     }
 }

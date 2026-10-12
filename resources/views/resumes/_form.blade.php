@@ -8,7 +8,7 @@
     $currencyValue = old('currency', $resume?->currency ?? 'KZT');
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
+<form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="space-y-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
     @csrf
     @if ($method !== 'POST')
         @method($method)
@@ -105,6 +105,34 @@
                     <option value="USD" @selected($currencyValue === 'USD')>{{ __('resumes.currencies.USD') }}</option>
                 </select>
                 @error('currency')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t border-slate-200 pt-8">
+        <h2 class="text-xl font-bold text-slate-900">{{ __('resumes.resume_file') }}</h2>
+        <div class="mt-5 space-y-3">
+            @if ($resume?->has_file)
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                    <p class="min-w-0 break-all text-sm text-slate-700">{{ $resume->file_name }}</p>
+                    <a href="{{ route('resumes.file.download', $resume) }}"
+                       class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700">
+                        {{ __('resumes.file_download') }}
+                    </a>
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" name="remove_file" value="1"
+                           class="h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-200">
+                    {{ __('resumes.file_remove') }}
+                </label>
+            @endif
+            <div>
+                <input id="file" name="file" type="file" accept="application/pdf,.pdf"
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-blue-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                <p class="mt-1 text-xs text-slate-400">{{ __('resumes.file_hint') }}</p>
+                @error('file')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
             </div>

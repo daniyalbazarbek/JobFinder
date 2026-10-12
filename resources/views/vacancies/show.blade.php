@@ -172,6 +172,12 @@
                         <p class="mt-1 text-slate-500">
                             {{ collect([$userResume->city, $userResume->experience_years ? trans_choice('resumes.experience_count', $userResume->experience_years, ['count' => $userResume->experience_years]) : null, $userResume->expected_salary ? number_format($userResume->expected_salary, 0, '.', ' ') . ' ' . $userResume->currency : null])->filter()->join(' · ') }}
                         </p>
+                        @if ($userResume->has_file)
+                            <a href="{{ route('resumes.file.download', $userResume) }}"
+                               class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 transition hover:text-blue-800">
+                                {{ __('resumes.file_download') }}
+                            </a>
+                        @endif
                     </div>
 
                     <form method="POST" action="{{ route('applications.store', $vacancy) }}" class="mt-5 sm:mt-6">

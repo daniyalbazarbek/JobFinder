@@ -2,11 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Models\Resume;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Resume>
+ * @extends Factory<Resume>
  */
 class ResumeFactory extends Factory
 {
@@ -50,5 +53,31 @@ class ResumeFactory extends Factory
             'currency' => 'KZT',
             'is_active' => fake()->boolean(90),
         ];
+    }
+
+    /**
+     * Store a small placeholder PDF on the configured disk so seeded resumes
+     * exercise the file download flow.
+     */
+    public function withPdfFile(string $name = 'resume.pdf'): static
+    {
+        return $this->afterCreating(function (Resume $resume) use ($name): void {
+            $path = 'resumes/'.Str::uuid().'.pdf';
+
+            Storage::disk(config('filesystems.default'))->put($path, $this->fakePdf());
+
+            $resume->forceFill([
+                'file_path' => $path,
+                'file_name' => $name,
+            ])->save();
+        });
+    }
+
+    private function fakePdf(): string
+    {
+        return "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+            ."2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+            ."3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\n"
+            ."trailer<</Root 1 0 R>>\n%%EOF\n";
     }
 }

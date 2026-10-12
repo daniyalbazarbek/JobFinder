@@ -5,11 +5,15 @@ namespace App\Services;
 use App\Models\Resume;
 use App\Models\User;
 use App\Repositories\Interfaces\ResumeRepositoryInterface;
+use Illuminate\Http\UploadedFile;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResumeService extends BaseService
 {
-    public function __construct(ResumeRepositoryInterface $repository)
-    {
+    public function __construct(
+        ResumeRepositoryInterface $repository,
+        protected ResumeFileService $files,
+    ) {
         parent::__construct($repository);
     }
 
@@ -30,22 +34,71 @@ class ResumeService extends BaseService
 
     public function createResumeForUser(User $user, array $data): Resume
     {
+        $file = $this->pullUploadedFile($data);
+
         $data['user_id'] = $user->id;
         $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
         $data['experience_years'] = $data['experience_years'] ?? 0;
         $data['currency'] = $data['currency'] ?? 'KZT';
         $data['is_active'] = true;
 
-        return $this->repository->create($data);
+        $resume = $this->repository->create($data);
+
+        return $file ? $this->attachResumeFile($resume, $file) : $resume;
     }
 
     public function updateResume(Resume $resume, array $data): Resume
     {
-        $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
-        $data['experience_years'] = $data['experience_years'] ?? 0;
-        $data['currency'] = $data['currency'] ?? 'KZT';
+        $file = $this->pullUploadedFile($data);
+        $shouldRemoveFile = (bool) ($data['remove_file'] ?? false);
 
-        return $this->repository->update($resume, $data);
+        unset($data['remove_file']);
+
+        if (array_key_exists('skills', $data)) {
+            $data['skills'] = $this->normalizeSkills($data['skills']);
+        }
+
+        $resume = $this->repository->update($resume, $data);
+
+        if ($file) {
+            return $this->attachResumeFile($resume, $file);
+        }
+
+        return $shouldRemoveFile ? $this->deleteResumeFile($resume) : $resume;
+    }
+
+    /**
+     * Store the uploaded file on the resume, replacing and cleaning up any
+     * previously stored file. Only the owner may call this, so the previous
+     * path always belongs to the same resume.
+     */
+    public function attachResumeFile(Resume $resume, UploadedFile $file): Resume
+    {
+        $previousPath = $resume->file_path;
+
+        $resume->forceFill($this->files->store($file))->save();
+
+        if ($previousPath !== $resume->file_path) {
+            $this->files->delete($previousPath);
+        }
+
+        return $resume;
+    }
+
+    public function deleteResumeFile(Resume $resume): Resume
+    {
+        $previousPath = $resume->file_path;
+
+        $resume->forceFill(['file_path' => null, 'file_name' => null])->save();
+
+        $this->files->delete($previousPath);
+
+        return $resume;
+    }
+
+    public function downloadResumeFile(Resume $resume): StreamedResponse
+    {
+        return $this->files->download($resume);
     }
 
     public function calculateResumeCompletion(Resume $resume): int
@@ -63,6 +116,19 @@ class ResumeService extends BaseService
         $filled = collect($checks)->filter()->count();
 
         return (int) round($filled / count($checks) * 100);
+    }
+
+    /**
+     * The uploaded file is never a model attribute, so it must leave the
+     * payload before it reaches the repository.
+     */
+    private function pullUploadedFile(array &$data): ?UploadedFile
+    {
+        $file = $data['file'] ?? null;
+
+        unset($data['file']);
+
+        return $file instanceof UploadedFile ? $file : null;
     }
 
     private function normalizeSkills(?string $skills): array
