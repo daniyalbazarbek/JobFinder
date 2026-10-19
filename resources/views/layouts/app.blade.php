@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'JobFinder')</title>
+    @include('partials.theme-script')
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet"/>
@@ -27,6 +28,7 @@
         </div>
 
         <div class="hidden min-w-0 items-center gap-3 lg:flex">
+            <x-theme-toggle />
             <div class="flex shrink-0 items-center rounded-lg border border-slate-200 p-0.5" aria-label="{{ __('messages.language') }}">
                 @foreach (['ru', 'kk', 'en'] as $locale)
                     <form method="POST" action="{{ route('locale.switch', ['locale' => $locale]) }}">
@@ -62,16 +64,19 @@
             @endauth
         </div>
 
-        <button type="button" data-mobile-nav-toggle aria-controls="mobile-navigation" aria-expanded="false"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-blue-100 lg:hidden">
-            <span class="sr-only">{{ __('messages.menu') }}</span>
-            <svg data-menu-open-icon class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
-            </svg>
-            <svg data-menu-close-icon class="hidden h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>
-            </svg>
-        </button>
+        <div class="flex items-center gap-2 lg:hidden">
+            <x-theme-toggle />
+            <button type="button" data-mobile-nav-toggle aria-controls="mobile-navigation" aria-expanded="false"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-blue-100">
+                <span class="sr-only">{{ __('messages.menu') }}</span>
+                <svg data-menu-open-icon class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+                <svg data-menu-close-icon class="hidden h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/>
+                </svg>
+            </button>
+        </div>
     </nav>
 
     <div id="mobile-navigation" data-mobile-nav-menu class="hidden border-t border-slate-200 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden">
