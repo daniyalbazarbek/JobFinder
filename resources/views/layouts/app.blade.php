@@ -38,6 +38,7 @@
                 @endforeach
             </div>
             @auth('api')
+                <a href="{{ route('profile.edit') }}" class="text-sm font-medium text-slate-700 hover:text-blue-600">{{ __('profile.title') }}</a>
                 <a href="{{ auth('api')->user()->isEmployer() ? route('employer.dashboard') : route('applicant.dashboard') }}"
                    class="max-w-40 truncate rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 xl:max-w-56 xl:px-4">
                     {{ auth('api')->user()->name }}
@@ -86,6 +87,7 @@
 
             <div class="mt-3 border-t border-slate-100 pt-3">
                 @auth('api')
+                    <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">{{ __('profile.title') }}</a>
                     <a href="{{ auth('api')->user()->isEmployer() ? route('employer.dashboard') : route('applicant.dashboard') }}"
                        class="block break-words rounded-xl px-3 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
                         {{ auth('api')->user()->name }}

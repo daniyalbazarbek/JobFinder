@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\ApplicationController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\ResumeController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,12 @@ Route::middleware('guest:api')->group(function () {
 
 Route::middleware('auth:api')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::patch('/profile/company', [ProfileController::class, 'updateCompany'])
+        ->middleware('role:employer')->name('profile.company');
 
     Route::get('/dashboard', fn () => redirect()->route('home'))
         ->middleware('dashboard.redirect')

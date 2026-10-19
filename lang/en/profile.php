@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'title' => 'My profile',
+    'intro' => 'Manage your personal information and account security.',
+    'personal' => 'Personal information',
+    'name' => 'Name',
+    'phone' => 'Phone',
+    'avatar_url' => 'Avatar URL',
+    'image_hint' => 'Enter an image URL (https://…). Leave blank to remove it.',
+    'save' => 'Save changes',
+    'saved' => 'Personal information saved.',
+    'security' => 'Change password',
+    'current_password' => 'Current password',
+    'new_password' => 'New password',
+    'change_password' => 'Change password',
+    'password_saved' => 'Password changed.',
+    'company' => 'My company',
+    'company_name' => 'Company name',
+    'description' => 'Description',
+    'website' => 'Website',
+    'location' => 'City',
+    'logo_url' => 'Logo URL',
+    'company_saved' => 'Company information saved.',
+    'resumes' => 'My resumes',
+    'applications' => 'My applications',
+];

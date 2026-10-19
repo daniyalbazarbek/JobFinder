@@ -93,7 +93,7 @@
 
             <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
                 <div class="space-y-6">
-                    <article class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <article id="resumes" class="scroll-mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                         <div class="flex flex-col gap-5 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('resumes.primary') }}</p>
@@ -144,7 +144,7 @@
                         </div>
                     </article>
 
-                    <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <article id="applications" class="scroll-mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                         <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ __('dashboards.applicant.current_search') }}</p>

@@ -48,7 +48,7 @@ class CompanyController extends Controller
     {
         $this->authorize('update', $company);
 
-        return new CompanyResource($this->companyService->update($company, $request->validated()));
+        return new CompanyResource($this->companyService->updateCompanyDetails($company, $request->validated()));
     }
 
     /**

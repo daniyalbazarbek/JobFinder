@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\User;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 class CompanyService extends BaseService
 {
@@ -34,5 +35,12 @@ class CompanyService extends BaseService
         $data['user_id'] = $user->id;
 
         return $this->repository->create($data);
+    }
+
+    public function updateCompanyDetails(Company $company, array $data): Company
+    {
+        return $this->repository->update($company, Arr::only($data, [
+            'name', 'description', 'website', 'logo_url', 'location',
+        ]));
     }
 }

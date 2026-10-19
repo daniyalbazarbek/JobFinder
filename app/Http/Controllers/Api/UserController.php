@@ -18,6 +18,6 @@ class UserController extends Controller
     {
         $user = $request->user();
 
-        return new UserResource($this->userService->update($user, $request->validated()));
+        return new UserResource($this->userService->updateProfile($user, $request->validated()));
     }
 }
