@@ -7,6 +7,7 @@ use App\Models\Vacancy;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 class VacancyService extends BaseService
 {
@@ -15,9 +16,9 @@ class VacancyService extends BaseService
         parent::__construct($repository);
     }
 
-    public function all(): Collection
+    public function getFilteredActiveVacancies(array $filters = []): Collection
     {
-        return $this->repository->getActiveVacancies();
+        return $this->repository->getActiveVacancies($filters);
     }
 
     public function getLatestVacancies(int $limit = 2): Collection
@@ -25,9 +26,9 @@ class VacancyService extends BaseService
         return $this->repository->getLatestVacancies($limit);
     }
 
-    public function paginatePublicVacancies(?string $search = null, ?string $location = null): LengthAwarePaginator
+    public function paginatePublicVacancies(array $filters = [], int $perPage = 12): LengthAwarePaginator
     {
-        return $this->repository->paginateActiveVacancies($search, $location);
+        return $this->repository->paginateActiveVacancies($filters, $perPage);
     }
 
     public function getPublicVacancy(Vacancy $vacancy): Vacancy
@@ -42,6 +43,24 @@ class VacancyService extends BaseService
         $data['is_active'] = true;
 
         return $this->repository->create($data);
+    }
+
+    public function updateVacancy(Vacancy $vacancy, array $data): Vacancy
+    {
+        return $this->repository->update($vacancy, Arr::only($data, [
+            'title',
+            'description',
+            'salary_from',
+            'salary_to',
+            'employment_type',
+            'location',
+            'is_active',
+        ]));
+    }
+
+    public function deleteVacancy(Vacancy $vacancy): bool
+    {
+        return $this->repository->delete($vacancy);
     }
 
     public function getVacanciesForCompany(Company $company): Collection

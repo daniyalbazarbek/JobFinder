@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Vacancy;
 
+use App\Enums\EmploymentType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Enums\EmploymentType;
 
 class UpdateVacancyRequest extends FormRequest
 {
@@ -16,7 +16,6 @@ class UpdateVacancyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'company_id' => ['sometimes', 'exists:companies,id'],
             'title' => ['sometimes', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'salary_from' => ['sometimes', 'nullable', 'numeric', 'min:0'],

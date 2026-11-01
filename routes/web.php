@@ -56,6 +56,12 @@ Route::middleware('auth:api')->group(function () {
             ->name('employer.vacancies.create');
         Route::post('/employer/vacancies', [VacancyController::class, 'store'])
             ->name('employer.vacancies.store');
+        Route::get('/employer/vacancies/{vacancy}/edit', [VacancyController::class, 'edit'])
+            ->name('employer.vacancies.edit');
+        Route::put('/employer/vacancies/{vacancy}', [VacancyController::class, 'update'])
+            ->name('employer.vacancies.update');
+        Route::delete('/employer/vacancies/{vacancy}', [VacancyController::class, 'destroy'])
+            ->name('employer.vacancies.destroy');
 
         Route::get('/employer/applications', [ApplicationController::class, 'index'])
             ->name('employer.applications.index');

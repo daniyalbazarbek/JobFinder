@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Enums\EmploymentType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Web\SearchVacanciesRequest;
+use App\Http\Requests\Vacancy\SearchVacanciesRequest;
 use App\Http\Requests\Web\StoreVacancyRequest;
+use App\Http\Requests\Web\UpdateVacancyRequest;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
@@ -28,17 +29,19 @@ class VacancyController extends Controller
     public function index(SearchVacanciesRequest $request): View
     {
         $filters = $request->validated();
-        $search = $filters['q'] ?? '';
-        $location = $filters['location'] ?? '';
 
         return view('vacancies.index', [
             'vacancies' => $this->vacancyService
-                ->paginatePublicVacancies($search ?: null, $location ?: null)
+                ->paginatePublicVacancies($filters)
                 ->withQueryString(),
             'filters' => [
-                'q' => $search,
-                'location' => $location,
+                'q' => $filters['q'] ?? '',
+                'location' => $filters['location'] ?? '',
+                'employment_type' => $filters['employment_type'] ?? '',
+                'salary_min' => $filters['salary_min'] ?? '',
+                'salary_max' => $filters['salary_max'] ?? '',
             ],
+            'employmentTypes' => EmploymentType::cases(),
         ]);
     }
 
@@ -47,7 +50,10 @@ class VacancyController extends Controller
         /** @var User|null $user */
         $user = $request->user('api');
 
-        abort_unless($vacancy->is_active, 404);
+        abort_unless(
+            $vacancy->is_active || ($user !== null && $user->can('view', $vacancy)),
+            404,
+        );
 
         return view('vacancies.show', [
             'vacancy' => $this->vacancyService->getPublicVacancy($vacancy),
@@ -84,5 +90,43 @@ class VacancyController extends Controller
 
         return redirect()->route('vacancies.show', $vacancy)
             ->with('success', trans('vacancies.published'));
+    }
+
+    public function edit(Request $request, Vacancy $vacancy): View|RedirectResponse
+    {
+        $this->authorize('update', $vacancy);
+
+        $company = $this->companyService->findCompanyForUser($request->user());
+
+        if ($company === null) {
+            return redirect()->route('employer.dashboard')
+                ->with('error', trans('vacancies.company_required'));
+        }
+
+        return view('employer.vacancies.edit', [
+            'vacancy' => $vacancy,
+            'company' => $company,
+            'employmentTypes' => EmploymentType::cases(),
+        ]);
+    }
+
+    public function update(UpdateVacancyRequest $request, Vacancy $vacancy): RedirectResponse
+    {
+        $this->authorize('update', $vacancy);
+
+        $this->vacancyService->updateVacancy($vacancy, $request->validated());
+
+        return redirect()->route('employer.dashboard')
+            ->with('success', trans('vacancies.updated'));
+    }
+
+    public function destroy(Vacancy $vacancy): RedirectResponse
+    {
+        $this->authorize('delete', $vacancy);
+
+        $this->vacancyService->deleteVacancy($vacancy);
+
+        return redirect()->route('employer.dashboard')
+            ->with('success', trans('vacancies.deleted'));
     }
 }

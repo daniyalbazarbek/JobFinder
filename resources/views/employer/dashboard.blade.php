@@ -100,7 +100,11 @@
                                         <div class="min-w-0">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <h3 class="break-words font-bold text-slate-950">{{ $vacancy->title }}</h3>
-                                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ __('vacancies.active_singular') }}</span>
+                                                @if ($vacancy->is_active)
+                                                    <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ __('vacancies.active_singular') }}</span>
+                                                @else
+                                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ __('vacancies.inactive') }}</span>
+                                                @endif
                                             </div>
                                             <p class="mt-1 break-words text-sm text-slate-500">
                                                 {{ collect([$vacancy->location, __('enums.employment_types.' . $vacancy->employment_type->value)])->filter()->join(' · ') }}
@@ -110,10 +114,25 @@
                                             class="flex gap-6 text-sm md:text-right md:hover:text-blue-700">
                                              <div><span class="block font-bold text-slate-900">{{ $vacancy->applications_count }}</span><span class="text-xs text-slate-400">{{ trans_choice('applications.count', $vacancy->applications_count, ['count' => $vacancy->applications_count]) }}</span></div>
                                         </a>
-                                        <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="{{ __('vacancies.view') }}"
-                                            class="hidden h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700 md:flex">
-                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
-                                        </a>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('employer.vacancies.edit', $vacancy) }}" aria-label="{{ __('messages.edit') }}"
+                                               class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700">
+                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4 20 4.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg>
+                                            </a>
+                                            <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="{{ __('vacancies.view') }}"
+                                               class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700">
+                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                                            </a>
+                                            <form method="POST" action="{{ route('employer.vacancies.destroy', $vacancy) }}"
+                                                  onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('vacancies.delete_confirm')) }})">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" aria-label="{{ __('vacancies.delete_action') }}"
+                                                        class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-300 hover:text-red-600">
+                                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>

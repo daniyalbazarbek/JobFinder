@@ -66,16 +66,16 @@ setup:
 	@$(DOCKER) exec -T app chmod -R a+rwX storage bootstrap/cache
 	@APP_KEY=$$(grep ^APP_KEY= .env | cut -d= -f2); \
 	if [ -z "$$APP_KEY" ]; then \
-		$(EXEC_T) php artisan key:generate --force; \
+		$(EXEC_T) app php artisan key:generate --force; \
 		echo "[INFO] APP_KEY generated"; \
 	else \
 		echo "[INFO] APP_KEY already set"; \
 	fi
-	@$(EXEC_T) php artisan migrate --force
-	@$(EXEC_T) php artisan db:seed --force
+	@$(EXEC_T) app php artisan migrate --force
+	@$(EXEC_T) app php artisan db:seed --force
 	@if [ ! -f config/jwt.php ]; then \
 		echo "[INFO] Publishing JWT config..."; \
-		$(EXEC_T) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
+		$(EXEC_T) app php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
 		echo "[INFO] JWT config published"; \
 	else \
 		echo "[INFO] JWT config already published"; \
@@ -83,7 +83,7 @@ setup:
 	@JWT_SECRET=$$(grep ^JWT_SECRET= .env | cut -d= -f2 || true); \
 	if [ -z "$$JWT_SECRET" ]; then \
 		echo "[INFO] Generating JWT secret..."; \
-		$(EXEC_T) php artisan jwt:secret --force; \
+		$(EXEC_T) app php artisan jwt:secret --force; \
 		echo "[INFO] JWT secret generated"; \
 	else \
 		echo "[INFO] JWT secret already set"; \
@@ -93,7 +93,7 @@ setup:
 	@$(NODE) npm run build
 	@echo "[INFO] Frontend assets built"
 	@echo "[INFO] Clearing config cache..."; \
-	$(EXEC_T) php artisan config:clear; \
+	$(EXEC_T) app php artisan config:clear; \
 	echo "[INFO] Config cache cleared"
 	@echo "[INFO] Restarting application container..."
 	@$(DOCKER) restart app
@@ -134,25 +134,25 @@ logs:
 #  Внутри контейнера app
 # ============================================
 shell:
-	$(EXEC) zsh
+	$(EXEC) app zsh
 
 artisan:
-	$(EXEC) php artisan
+	$(EXEC) app php artisan
 
 migrate:
-	$(EXEC_T) php artisan migrate --force
+	$(EXEC_T) app php artisan migrate --force
 
 migrate-fresh:
-	$(EXEC_T) php artisan migrate:fresh --seed
+	$(EXEC_T) app php artisan migrate:fresh --seed
 
 seed:
-	$(EXEC_T) php artisan db:seed --class=UsersSeeder --force
+	$(EXEC_T) app php artisan db:seed --class=UsersSeeder --force
 
 tinker:
-	$(EXEC) php artisan tinker
+	$(EXEC) app php artisan tinker
 
 test:
-	$(EXEC_T) php artisan test
+	$(EXEC_T) app php artisan test
 
 composer:
 	$(COMPOSER)
@@ -164,7 +164,7 @@ npm-build:
 	$(NODE) npm run build
 
 key:
-	$(EXEC_T) php artisan key:generate --force
+	$(EXEC_T) app php artisan key:generate --force
 
 # ============================================
 #  MySQL

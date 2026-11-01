@@ -8,9 +8,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface VacancyRepositoryInterface extends BaseRepositoryInterface
 {
-    public function paginateActiveVacancies(?string $search = null, ?string $location = null, int $perPage = 12): LengthAwarePaginator;
+    public function paginateActiveVacancies(array $filters = [], int $perPage = 12): LengthAwarePaginator;
 
-    public function getActiveVacancies(): Collection;
+    public function getActiveVacancies(array $filters = []): Collection;
 
     public function getLatestVacancies(int $limit): Collection;
 

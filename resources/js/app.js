@@ -50,6 +50,57 @@ if (mobileNav) {
     });
 }
 
+const filtersToggle = document.querySelector('[data-filters-toggle]');
+const filtersPanel = document.querySelector('[data-filters-panel]');
+const filtersBackdrop = document.querySelector('[data-filters-backdrop]');
+
+if (filtersToggle && filtersPanel && filtersBackdrop) {
+    const filtersCloseButtons = filtersPanel.querySelectorAll('[data-filters-close]');
+
+    const openFilters = () => {
+        filtersPanel.classList.remove('hidden');
+        filtersBackdrop.classList.remove('hidden');
+        filtersToggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('overflow-hidden');
+        filtersPanel.querySelector('input')?.focus();
+    };
+
+    const closeFilters = (restoreFocus = false) => {
+        filtersPanel.classList.add('hidden');
+        filtersBackdrop.classList.add('hidden');
+        filtersToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('overflow-hidden');
+
+        if (restoreFocus) filtersToggle.focus();
+    };
+
+    filtersToggle.addEventListener('click', () => {
+        if (filtersPanel.classList.contains('hidden')) {
+            openFilters();
+        } else {
+            closeFilters();
+        }
+    });
+
+    filtersCloseButtons.forEach((button) => {
+        button.addEventListener('click', () => closeFilters(true));
+    });
+
+    filtersBackdrop.addEventListener('click', () => closeFilters(true));
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !filtersPanel.classList.contains('hidden')) {
+            closeFilters(true);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 1024 && !filtersPanel.classList.contains('hidden')) {
+            closeFilters();
+        }
+    });
+}
+
 const applyModal = document.getElementById('apply-modal');
 const applyModalOpen = document.querySelector('[data-open-apply-modal]');
 const applyModalClose = applyModal?.querySelector('[data-close-apply-modal]');

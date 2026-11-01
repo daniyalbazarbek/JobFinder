@@ -63,9 +63,15 @@
                                             {{ __('resumes.label') }}: <span class="font-medium text-slate-700">{{ $application->resume?->title }}</span>
                                         </p>
                                         <p class="mt-0.5 break-words text-sm text-slate-500">
-                                            {{ __('vacancies.label') }}: <a href="{{ route('vacancies.show', $application->vacancy) }}" class="font-medium text-blue-600 hover:text-blue-700">
-                                                {{ $application->vacancy->title }}
-                                            </a>
+                                            {{ __('vacancies.label') }}:
+                                            @if ($application->vacancy->trashed())
+                                                <span class="font-medium text-slate-700">{{ $application->vacancy->title }}</span>
+                                                <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ __('vacancies.deleted_badge') }}</span>
+                                            @else
+                                                <a href="{{ route('vacancies.show', $application->vacancy) }}" class="font-medium text-blue-600 hover:text-blue-700">
+                                                    {{ $application->vacancy->title }}
+                                                </a>
+                                            @endif
                                         </p>
                                         <p class="mt-0.5 text-xs text-slate-400">{{ __('applications.submitted_at', ['date' => $application->created_at->format('d.m.Y H:i')]) }}</p>
 

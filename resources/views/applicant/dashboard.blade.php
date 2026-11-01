@@ -165,10 +165,17 @@
                                         <div class="flex min-w-0 items-center gap-3">
                                             <x-company-avatar :company="$application->vacancy->company" size="sm" />
                                             <div class="min-w-0">
-                                                <a href="{{ route('vacancies.show', $application->vacancy) }}"
-                                                   class="block truncate font-semibold text-slate-900 transition hover:text-blue-700">
-                                                    {{ $application->vacancy->title }}
-                                                </a>
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    @if ($application->vacancy->trashed())
+                                                        <span class="block truncate font-semibold text-slate-900">{{ $application->vacancy->title }}</span>
+                                                        <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ __('vacancies.deleted_badge') }}</span>
+                                                    @else
+                                                        <a href="{{ route('vacancies.show', $application->vacancy) }}"
+                                                           class="block truncate font-semibold text-slate-900 transition hover:text-blue-700">
+                                                            {{ $application->vacancy->title }}
+                                                        </a>
+                                                    @endif
+                                                </div>
                                                 <p class="mt-0.5 break-words text-sm text-slate-500">
                                                     {{ $application->vacancy->company->name }} · {{ $application->created_at->format('d.m.Y') }}
                                                 </p>

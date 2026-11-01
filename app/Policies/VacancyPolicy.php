@@ -7,6 +7,11 @@ use App\Models\Vacancy;
 
 class VacancyPolicy
 {
+    public function view(User $user, Vacancy $vacancy): bool
+    {
+        return $vacancy->is_active || $vacancy->company->user_id === $user->id;
+    }
+
     public function update(User $user, Vacancy $vacancy): bool
     {
         return $vacancy->company->user_id === $user->id;
