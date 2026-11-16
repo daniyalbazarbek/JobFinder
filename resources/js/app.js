@@ -1,5 +1,6 @@
 import './bootstrap';
 import './theme';
+import './assistant';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

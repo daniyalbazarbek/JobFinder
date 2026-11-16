@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\ApplicationController;
+use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
@@ -20,6 +21,10 @@ Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('va
 
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 Route::view('/employers', 'employers.index')->name('employers.index');
+
+Route::post('/assistant/ask', [AssistantController::class, 'ask'])
+    ->middleware('throttle:assistant')
+    ->name('assistant.ask');
 
 Route::middleware('guest:api')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

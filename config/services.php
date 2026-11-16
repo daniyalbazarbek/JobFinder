@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    'assistant' => [
+        'base_url' => env('ASSISTANT_BASE_URL', 'https://api.deepseek.com/v1'),
+        'api_key' => env('ASSISTANT_API_KEY'),
+        'model' => env('ASSISTANT_MODEL', 'deepseek-chat'),
+        'timeout' => (int) env('ASSISTANT_TIMEOUT', 20),
+        'max_tokens' => (int) env('ASSISTANT_MAX_TOKENS', 600),
+        'temperature' => (float) env('ASSISTANT_TEMPERATURE', 0.4),
+        'json_mode' => (bool) env('ASSISTANT_JSON_MODE', true),
+        'disable_thinking' => (bool) env('ASSISTANT_DISABLE_THINKING', false),
+    ],
+
 ];

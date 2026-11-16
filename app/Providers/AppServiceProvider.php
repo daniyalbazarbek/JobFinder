@@ -14,6 +14,9 @@ use App\Repositories\Interfaces\ResumeRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use App\Repositories\Jwt\JwtAuthRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        RateLimiter::for('assistant', function (Request $request) {
+            $key = $request->user('api')?->getAuthIdentifier() ?? $request->ip();
+
+            return [
+                Limit::perMinute(20)->by('assistant:'.$key),
+                Limit::perDay(300)->by('assistant:'.$key),
+            ];
+        });
     }
 }
