@@ -8,8 +8,8 @@ JobFinder — платформа поиска работы на Laravel с ка�
 
 ```bash
 # Клонировать репозиторий
-git clone git@gitlab.com:stazhirovka-2025/hh.git
-cd hh
+git clone https://github.com/daniyalbazarbek/JobFinder.git
+cd JobFinder
 ```
 
 ### Вариант 1: через скрипт
