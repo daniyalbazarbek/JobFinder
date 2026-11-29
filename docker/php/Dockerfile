@@ -7,7 +7,7 @@ ARG ZSH_SYNTAX_HIGHLIGHTING_COMMIT=1d85c692615a25fe2293bdd44b34c217d5d2bf04
 ARG ZSH_COMPLETIONS_COMMIT=4f5416f5fd9b42822de3ff0cebb831843f655d1d
 
 RUN apt-get update && apt-get install -y \
-    git unzip zip curl zsh \
+    git unzip zip curl zsh poppler-utils \
     libpng-dev libonig-dev libxml2-dev libzip-dev \
     && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip \
     && apt-get clean \

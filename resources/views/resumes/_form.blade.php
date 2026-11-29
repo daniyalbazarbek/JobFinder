@@ -5,13 +5,30 @@
 
     $field = fn (string $name, $default = '') => old($name, $resume?->$name ?? $default);
     $skillsValue = old('skills', $resume ? implode(', ', $resume->skills ?? []) : '');
-    $currencyValue = old('currency', $resume?->currency ?? 'KZT');
+    $currencyValue = old('currency', $resume?->currency ?? '');
 @endphp
 
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="space-y-8 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
     @csrf
     @if ($method !== 'POST')
         @method($method)
+    @endif
+
+    @if (! $resume)
+        <section data-resume-autofill data-endpoint="{{ route('resumes.autofill') }}"
+                 data-loading="{{ __('resume_ai.loading') }}" data-done="{{ __('resume_ai.done') }}"
+                 data-empty="{{ __('resume_ai.empty') }}" data-error="{{ __('resume_ai.error') }}" data-select="{{ __('resume_ai.select') }}"
+                 class="space-y-4 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+            <h2 class="text-xl font-bold text-slate-900">{{ __('resume_ai.title') }}</h2>
+            <p class="text-sm text-slate-600">{{ __('resume_ai.hint') }}</p>
+            <div data-resume-file-slot></div>
+            <label class="flex items-start gap-3 text-sm text-slate-700">
+                <input type="checkbox" data-resume-consent class="mt-1 h-4 w-4">
+                <span>{{ __('resume_ai.consent') }}</span>
+            </label>
+            <button type="button" data-resume-autofill-button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">{{ __('resume_ai.action') }}</button>
+            <p data-resume-autofill-status role="status" class="text-sm text-slate-700"></p>
+        </section>
     @endif
 
     <div>
@@ -100,6 +117,7 @@
                 <label for="currency" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('resumes.currency') }}</label>
                 <select id="currency" name="currency"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                    <option value="" @selected($currencyValue === '')>{{ __('resume_ai.currency_empty') }}</option>
                     <option value="KZT" @selected($currencyValue === 'KZT')>{{ __('resumes.currencies.KZT') }}</option>
                     <option value="RUB" @selected($currencyValue === 'RUB')>{{ __('resumes.currencies.RUB') }}</option>
                     <option value="USD" @selected($currencyValue === 'USD')>{{ __('resumes.currencies.USD') }}</option>
@@ -111,7 +129,7 @@
         </div>
     </div>
 
-    <div class="border-t border-slate-200 pt-8">
+    <div data-resume-file-section class="border-t border-slate-200 pt-8">
         <h2 class="text-xl font-bold text-slate-900">{{ __('resumes.resume_file') }}</h2>
         <div class="mt-5 space-y-3">
             @if ($resume?->has_file)

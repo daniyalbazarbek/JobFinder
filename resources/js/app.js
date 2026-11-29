@@ -1,6 +1,7 @@
 import './bootstrap';
 import './theme';
 import './assistant';
+import './resume-autofill';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

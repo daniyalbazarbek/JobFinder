@@ -6,6 +6,7 @@ use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\ProfileController;
+use App\Http\Controllers\Web\ResumeAutofillController;
 use App\Http\Controllers\Web\ResumeController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
@@ -85,6 +86,10 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/resume/create', [ResumeController::class, 'create'])
         ->middleware('role:applicant')
         ->name('resumes.create');
+
+    Route::post('/resume/autofill', ResumeAutofillController::class)
+        ->middleware(['role:applicant', 'throttle:resume-autofill'])
+        ->name('resumes.autofill');
 
     Route::post('/resume/create', [ResumeController::class, 'store'])
         ->middleware('role:applicant')

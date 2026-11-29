@@ -39,6 +39,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('resume-autofill', fn (Request $request) => [
+            Limit::perMinute(3)->by('resume-ai-minute:'.$request->user('api')->id),
+            Limit::perDay(20)->by('resume-ai-day:'.$request->user('api')->id),
+        ]);
+
         RateLimiter::for('assistant', function (Request $request) {
             $key = $request->user('api')?->getAuthIdentifier() ?? $request->ip();
 
