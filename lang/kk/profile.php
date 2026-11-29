@@ -24,4 +24,9 @@ return [
     'company_saved' => 'Компания деректері сақталды.',
     'resumes' => 'Менің түйіндемелерім',
     'applications' => 'Менің өтінімдерім',
+    'notifications' => 'Хабарламалар',
+    'email_notifications' => 'Email-хабарламалар',
+    'email_notifications_label' => 'Өтініш мәртебесі өзгергенде хабарлау',
+    'email_notifications_hint' => 'Хат :email мекенжайына жіберіледі. Жеке кабинеттегі хабарламалар қосылып қалады.',
+    'notifications_saved' => 'Хабарлама баптаулары сақталды.',
 ];

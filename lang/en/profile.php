@@ -24,4 +24,9 @@ return [
     'company_saved' => 'Company information saved.',
     'resumes' => 'My resumes',
     'applications' => 'My applications',
+    'notifications' => 'Notifications',
+    'email_notifications' => 'Email notifications',
+    'email_notifications_label' => 'Notify me when an application status changes',
+    'email_notifications_hint' => 'The email will be sent to :email. In-app notifications stay enabled.',
+    'notifications_saved' => 'Notification settings saved.',
 ];

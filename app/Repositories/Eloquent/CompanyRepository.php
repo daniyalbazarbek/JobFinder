@@ -17,7 +17,7 @@ class CompanyRepository extends BaseRepository implements CompanyRepositoryInter
     public function getCompaniesWithVacancyCounts(): Collection
     {
         return $this->model->newQuery()
-            ->withCount('vacancies')
+            ->withCount(['vacancies' => fn ($query) => $query->where('is_active', true)])
             ->latest()
             ->get();
     }

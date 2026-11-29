@@ -51,6 +51,11 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->get();
     }
 
+    public function hasApplications(Vacancy $vacancy): bool
+    {
+        return $vacancy->applications()->exists();
+    }
+
     /**
      * Build the public catalog query with the supported search filters.
      */

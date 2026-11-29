@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\UpdateNotificationPreferencesRequest;
 use App\Http\Requests\Web\UpdatePasswordRequest;
 use App\Http\Requests\Web\UpdateProfileCompanyRequest;
 use App\Http\Requests\Web\UpdateProfileRequest;
@@ -41,6 +42,16 @@ class ProfileController extends Controller
         $this->users->changePassword($request->user(), $request->validated('password'));
 
         return redirect()->route('profile.edit')->with('success', __('profile.password_saved'));
+    }
+
+    public function updateNotifications(UpdateNotificationPreferencesRequest $request): RedirectResponse
+    {
+        $this->users->updateNotificationPreferences(
+            $request->user(),
+            $request->boolean('email_notifications_enabled'),
+        );
+
+        return redirect()->route('profile.edit')->with('success', __('profile.notifications_saved'));
     }
 
     public function updateCompany(UpdateProfileCompanyRequest $request): RedirectResponse

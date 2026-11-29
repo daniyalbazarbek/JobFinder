@@ -60,7 +60,16 @@ class VacancyService extends BaseService
 
     public function deleteVacancy(Vacancy $vacancy): bool
     {
+        if ($this->repository->hasApplications($vacancy)) {
+            return false;
+        }
+
         return $this->repository->delete($vacancy);
+    }
+
+    public function setVacancyAvailability(Vacancy $vacancy, bool $active): Vacancy
+    {
+        return $this->repository->update($vacancy, ['is_active' => $active]);
     }
 
     public function getVacanciesForCompany(Company $company): Collection

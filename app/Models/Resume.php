@@ -64,4 +64,14 @@ class Resume extends Model
     {
         return $this->hasMany(Application::class);
     }
+
+    public function experiences(): HasMany
+    {
+        return $this->hasMany(ResumeExperience::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function educations(): HasMany
+    {
+        return $this->hasMany(ResumeEducation::class)->orderBy('sort_order')->orderBy('id');
+    }
 }

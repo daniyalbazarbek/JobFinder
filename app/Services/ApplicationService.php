@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
+use App\Notifications\ApplicationStatusChanged;
 use App\Repositories\Interfaces\ApplicationRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -61,6 +62,15 @@ class ApplicationService extends BaseService
 
     public function updateApplicationStatus(Application $application, ApplicationStatus $status): Application
     {
-        return $this->repository->update($application, ['status' => $status]);
+        if ($application->status === $status) {
+            return $application;
+        }
+
+        $updated = $this->repository->update($application, ['status' => $status]);
+
+        $updated->loadMissing('vacancy.company');
+        $updated->user->notify(new ApplicationStatusChanged($updated));
+
+        return $updated;
     }
 }

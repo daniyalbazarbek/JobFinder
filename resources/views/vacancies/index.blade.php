@@ -217,10 +217,15 @@
                                                     </h2>
                                                      <p class="mt-1.5 break-words font-medium text-slate-500">{{ $vacancy->company->name }}</p>
                                                 </div>
-                                                <time class="shrink-0 text-xs font-medium text-slate-400"
-                                                      datetime="{{ $vacancy->created_at->toDateString() }}">
-                                                    {{ $vacancy->created_at->format('d.m.Y') }}
-                                                </time>
+                                                <div class="flex shrink-0 items-center gap-2">
+                                                    <time class="text-xs font-medium text-slate-400"
+                                                          datetime="{{ $vacancy->created_at->toDateString() }}">
+                                                        {{ $vacancy->created_at->format('d.m.Y') }}
+                                                    </time>
+                                                    <x-favorite-button :vacancy="$vacancy"
+                                                                       :is-favorite="in_array($vacancy->id, $favoriteVacancyIds)"
+                                                                       class="relative z-10" />
+                                                </div>
                                             </div>
 
                                             <p class="mt-5 text-xl font-bold text-slate-950">

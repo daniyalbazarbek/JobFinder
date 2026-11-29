@@ -175,19 +175,24 @@ class EmployerVacancyManagementTest extends TestCase
         $this->assertNotSame('Updated title', $vacancy->fresh()->title);
     }
 
-    public function test_employer_can_soft_delete_a_vacancy_and_keep_applications(): void
+    public function test_employer_must_archive_a_vacancy_with_applications_instead_of_deleting_it(): void
     {
         [$user, , $vacancy] = $this->employerWithVacancy();
         $application = Application::factory()->for($vacancy)->create();
 
         $this->actingAs($user, 'api')
+            ->from(route('employer.dashboard'))
             ->delete(route('employer.vacancies.destroy', $vacancy))
             ->assertRedirect(route('employer.dashboard'))
-            ->assertSessionHas('success');
+            ->assertSessionHas('error');
 
-        $this->assertSoftDeleted('vacancies', ['id' => $vacancy->id]);
+        $this->assertNotSoftDeleted('vacancies', ['id' => $vacancy->id]);
         $this->assertDatabaseHas('applications', ['id' => $application->id]);
-        $this->assertNull(Vacancy::find($vacancy->id));
+        $this->assertNotNull(Vacancy::find($vacancy->id));
+
+        $this->actingAs($user, 'api')
+            ->patch(route('employer.vacancies.archive', $vacancy))
+            ->assertRedirect();
 
         $this->get(route('vacancies.index'))
             ->assertOk()

@@ -1,10 +1,14 @@
 @extends('layouts.app')
 
 @section('title', $vacancy->title . ' — JobFinder')
+@section('meta_description', \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', strip_tags($vacancy->description ?: $vacancy->title . ' — ' . $vacancy->company->name)), 160))
 
 @section('content')
     <div class="bg-slate-50">
         <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+            @if (! $vacancy->is_active)
+                <p class="mb-4 rounded-xl bg-amber-50 p-4 font-semibold text-amber-800">{{ __('release.closed') }}</p>
+            @endif
             @if (session('status'))
                 <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
                     {{ session('status') }}
@@ -64,6 +68,17 @@
                                 </span>
                             @endif
                         </div>
+
+                        @auth('api')
+                            @if (auth('api')->user()->isApplicant())
+                                <div class="mt-5 flex items-center gap-3">
+                                    <x-favorite-button :vacancy="$vacancy" :is-favorite="$isFavorite" />
+                                    <span class="text-sm font-medium text-slate-500">
+                                        {{ $isFavorite ? __('favorites.remove') : __('favorites.save') }}
+                                    </span>
+                                </div>
+                            @endif
+                        @endauth
                     </div>
                 </div>
             </section>
@@ -88,7 +103,9 @@
                             @php
                                 $user = auth('api')->user();
                             @endphp
-                            @if ($user->isEmployer())
+                            @if (! $vacancy->is_active)
+                                <p class="rounded-xl bg-amber-50 p-4 text-center font-semibold text-amber-800">{{ __('release.closed') }}</p>
+                            @elseif ($user->isEmployer())
                                 <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
                                     {{ __('applications.employer_unavailable') }}
                                 </div>
@@ -119,7 +136,7 @@
                         <div class="mt-4 flex items-center gap-3">
                             <x-company-avatar :company="$vacancy->company" size="sm" />
                             <div class="min-w-0">
-                                <h2 class="truncate font-bold text-slate-950">{{ $vacancy->company->name }}</h2>
+                                <h2 class="truncate font-bold text-slate-950"><a href="{{ route('companies.show', $vacancy->company) }}" class="hover:text-blue-600">{{ $vacancy->company->name }}</a></h2>
                                 @if ($vacancy->company->location)
                                     <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->location }}</p>
                                 @endif

@@ -20,6 +20,13 @@ class CompanyService extends BaseService
         return $company;
     }
 
+    public function calculateProfileCompletion(Company $company): int
+    {
+        return (int) round(collect([
+            $company->name, $company->location, $company->description, $company->website, $company->logo_url,
+        ])->filter()->count() / 5 * 100);
+    }
+
     public function getCompaniesWithVacancyCounts(): Collection
     {
         return $this->repository->getCompaniesWithVacancyCounts();

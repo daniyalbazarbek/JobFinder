@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Http\Requests\Resume\ValidatesResumeSections;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreResumeRequest extends FormRequest
 {
+    use ValidatesResumeSections;
+
     public function authorize(): bool
     {
         return true;
@@ -13,7 +16,7 @@ class StoreResumeRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge($this->sectionRules(), [
             'title' => ['required', 'string', 'max:255'],
             'summary' => ['nullable', 'string'],
             'phone' => ['nullable', 'string', 'max:50'],
@@ -24,6 +27,6 @@ class StoreResumeRequest extends FormRequest
             'expected_salary' => ['nullable', 'numeric', 'min:0'],
             'currency' => ['nullable', 'string', 'max:3'],
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
-        ];
+        ]);
     }
 }

@@ -21,7 +21,7 @@
             </div>
 
             <div class="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8">
-                <p class="text-sm font-semibold text-blue-300">{{ __('employers.coming_soon') }}</p>
+                <p class="text-sm font-semibold text-blue-300">{{ __('release.available') }}</p>
                 <ul class="mt-5 space-y-4 text-slate-200">
                     <li class="flex gap-3"><span class="text-blue-400">01</span> {{ __('employers.features.vacancies') }}</li>
                     <li class="flex gap-3"><span class="text-blue-400">02</span> {{ __('employers.features.resumes') }}</li>
@@ -34,7 +34,7 @@
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20">
         <div class="text-center">
-            <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('employers.how_it_works') }}</p>
+            <p class="text-sm font-semibold uppercase tracking-wider text-blue-600">{{ __('release.how_it_works') }}</p>
             <h2 class="mt-2 text-3xl font-bold text-slate-900">{{ __('employers.steps_title') }}</h2>
         </div>
 

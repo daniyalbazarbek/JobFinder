@@ -72,7 +72,9 @@ class VacancyController extends Controller
     {
         $this->authorize('delete', $vacancy);
 
-        $this->vacancyService->deleteVacancy($vacancy);
+        if (! $this->vacancyService->deleteVacancy($vacancy)) {
+            return response()->json(['message' => trans('release.vacancy_delete_blocked')], Response::HTTP_CONFLICT);
+        }
 
         return response()->json(null, Response::HTTP_NO_CONTENT);
     }

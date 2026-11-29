@@ -17,6 +17,8 @@ class ResumeResource extends JsonResource
             'city' => $this->city,
             'experience_years' => $this->experience_years,
             'education' => $this->education,
+            'experiences' => $this->experiences,
+            'educations' => $this->educations,
             'skills' => $this->skills,
             'expected_salary' => $this->expected_salary,
             'currency' => $this->currency,

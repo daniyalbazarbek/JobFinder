@@ -24,4 +24,9 @@ return [
     'company_saved' => 'Данные компании сохранены.',
     'resumes' => 'Мои резюме',
     'applications' => 'Мои отклики',
+    'notifications' => 'Уведомления',
+    'email_notifications' => 'Email-уведомления',
+    'email_notifications_label' => 'Сообщать о смене статуса отклика',
+    'email_notifications_hint' => 'Письмо придёт на :email. Уведомления в личном кабинете останутся включёнными.',
+    'notifications_saved' => 'Настройки уведомлений сохранены.',
 ];

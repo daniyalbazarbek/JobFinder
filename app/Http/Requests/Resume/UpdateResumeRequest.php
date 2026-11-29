@@ -6,6 +6,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateResumeRequest extends FormRequest
 {
+    use ValidatesResumeSections;
+
     public function authorize(): bool
     {
         return true;
@@ -13,7 +15,7 @@ class UpdateResumeRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge($this->sectionRules(), [
             // Ownership is server-controlled: user_id is never accepted from the client.
             'title' => ['sometimes', 'string', 'max:255'],
             'summary' => ['sometimes', 'nullable', 'string'],
@@ -25,6 +27,6 @@ class UpdateResumeRequest extends FormRequest
             // Must be sent as multipart/form-data: files are not accepted in JSON payloads.
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'remove_file' => ['nullable', 'boolean'],
-        ];
+        ]);
     }
 }

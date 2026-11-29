@@ -27,7 +27,7 @@
                     <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
                         <x-company-avatar :company="$company" size="lg" />
 
-                        <h2 class="mt-5 break-words text-xl font-bold text-slate-900">{{ $company->name }}</h2>
+                        <h2 class="mt-5 break-words text-xl font-bold text-slate-900"><a href="{{ route('companies.show', $company) }}" class="hover:text-blue-600">{{ $company->name }}</a></h2>
 
                         @if ($company->location)
                             <p class="mt-1 break-words text-sm font-medium text-blue-600">{{ $company->location }}</p>

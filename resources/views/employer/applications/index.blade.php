@@ -68,6 +68,9 @@
                                                 <span class="font-medium text-slate-700">{{ $application->vacancy->title }}</span>
                                                 <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ __('vacancies.deleted_badge') }}</span>
                                             @else
+                                                @if (! $application->vacancy->is_active)
+                                                    <span class="text-xs text-amber-700">{{ __('release.closed') }}</span>
+                                                @endif
                                                 <a href="{{ route('vacancies.show', $application->vacancy) }}" class="font-medium text-blue-600 hover:text-blue-700">
                                                     {{ $application->vacancy->title }}
                                                 </a>
@@ -80,6 +83,7 @@
                                         @endif
 
                                         @if ($application->resume)
+                                            @include('resumes._history', ['resume' => $application->resume])
                                             <p class="mt-3 break-words text-xs text-slate-400">
                                                 {{ collect([$application->resume->city, $application->resume->experience_years ? trans_choice('resumes.experience_count', $application->resume->experience_years, ['count' => $application->resume->experience_years]) : null, $application->resume->expected_salary ? number_format($application->resume->expected_salary, 0, '.', ' ') . ' ' . $application->resume->currency : null])->filter()->join(' · ') }}
                                             </p>

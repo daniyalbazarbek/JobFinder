@@ -63,6 +63,8 @@
         </div>
     </div>
 
+    @include('resumes._sections', ['resume' => $resume])
+
     <div class="border-t border-slate-200 pt-8">
         <h2 class="text-xl font-bold text-slate-900">{{ __('resumes.experience_skills') }}</h2>
         <div class="mt-5 space-y-5">
@@ -92,7 +94,7 @@
                 @enderror
             </div>
             <div>
-                <label for="education" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('resumes.education') }}</label>
+                <label for="education" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('release.legacy_education') }}</label>
                 <textarea id="education" name="education" rows="3" placeholder="{{ __('resumes.education_placeholder') }}"
                            class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">{{ $field('education') }}</textarea>
                 @error('education')

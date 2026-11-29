@@ -69,8 +69,30 @@
                 </form>
             </section>
 
-            @if ($user->isEmployer())
+            @if ($user->isApplicant())
                 <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+                    <h2 class="text-lg font-bold">{{ __('profile.notifications') }}</h2>
+                    <form action="{{ route('profile.notifications') }}" method="POST" class="mt-5 space-y-4">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="email_notifications_enabled" value="0">
+                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <input type="checkbox" name="email_notifications_enabled" value="1"
+                                   @checked(old('email_notifications_enabled', $user->email_notifications_enabled))
+                                   class="mt-0.5 h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-200">
+                            <span>
+                                <span class="block text-sm font-semibold text-slate-900">{{ __('profile.email_notifications_label') }}</span>
+                                <span class="mt-1 block text-sm leading-6 text-slate-500">{{ __('profile.email_notifications_hint', ['email' => $user->email]) }}</span>
+                            </span>
+                        </label>
+                        @error('email_notifications_enabled')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                        <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">{{ __('profile.save') }}</button>
+                    </form>
+                </section>
+            @endif
+
+            @if ($user->isEmployer())
+                <section id="company" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
                     <h2 class="text-lg font-bold">{{ __('profile.company') }}</h2>
                     <form action="{{ route('profile.company') }}" method="POST" class="mt-5 space-y-4">
                         @csrf

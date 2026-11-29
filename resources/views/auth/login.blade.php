@@ -23,11 +23,11 @@
 
                 <div class="mt-10 grid grid-cols-2 gap-4">
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
-                        <p class="text-3xl font-bold text-blue-600">1 200+</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ number_format($platformStats['vacancies'], 0, '.', ' ') }}</p>
                         <p class="mt-1 text-sm text-slate-600">{{ __('vacancies.active_count_label') }}</p>
                     </div>
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
-                        <p class="text-3xl font-bold text-blue-600">350+</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ number_format($platformStats['companies'], 0, '.', ' ') }}</p>
                         <p class="mt-1 text-sm text-slate-600">{{ __('companies.verified_count') }}</p>
                     </div>
                 </div>

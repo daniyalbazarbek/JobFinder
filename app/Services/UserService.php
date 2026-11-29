@@ -22,15 +22,28 @@ class UserService extends BaseService
     {
         $data = Arr::only($data, ['name', 'email', 'phone', 'avatar_url', 'password']);
 
-        if (isset($data['email']) && $data['email'] !== $user->email) {
+        $emailChanged = isset($data['email']) && $data['email'] !== $user->email;
+        if ($emailChanged) {
             $user->email_verified_at = null;
         }
 
-        return $this->repository->update($user, $data);
+        $user = $this->repository->update($user, $data);
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
+
+        return $user;
     }
 
     public function changePassword(User $user, string $password): User
     {
         return $this->repository->update($user, ['password' => $password]);
+    }
+
+    public function updateNotificationPreferences(User $user, bool $emailNotificationsEnabled): User
+    {
+        return $this->repository->update($user, [
+            'email_notifications_enabled' => $emailNotificationsEnabled,
+        ]);
     }
 }

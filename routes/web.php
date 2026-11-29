@@ -5,6 +5,9 @@ use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
 use App\Http\Controllers\Web\DashboardController;
+use App\Http\Controllers\Web\EmailVerificationController;
+use App\Http\Controllers\Web\FavoriteController;
+use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\ResumeAutofillController;
 use App\Http\Controllers\Web\ResumeController;
@@ -16,11 +19,17 @@ Route::get('/', function () {
 })->name('home');
 
 Route::post('/locale/{locale}', fn () => back())->name('locale.switch');
+Route::view('/help', 'pages.info', ['page' => 'help'])->name('help');
+Route::view('/contacts', 'pages.info', ['page' => 'contacts'])->name('contacts');
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
 Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
-Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
+Route::get('/jobs/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
+Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show']);
 
 Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
 Route::view('/employers', 'employers.index')->name('employers.index');
 
 Route::post('/assistant/ask', [AssistantController::class, 'ask'])
@@ -41,6 +50,8 @@ Route::middleware('guest:api')->group(function () {
 });
 
 Route::middleware('auth:api')->group(function () {
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:6,1')->name('verification.send');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -48,6 +59,8 @@ Route::middleware('auth:api')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::patch('/profile/company', [ProfileController::class, 'updateCompany'])
         ->middleware('role:employer')->name('profile.company');
+    Route::patch('/profile/notifications', [ProfileController::class, 'updateNotifications'])
+        ->name('profile.notifications');
 
     Route::get('/dashboard', fn () => redirect()->route('home'))
         ->middleware('dashboard.redirect')
@@ -58,6 +71,8 @@ Route::middleware('auth:api')->group(function () {
         ->name('employer.dashboard');
 
     Route::middleware('role:employer')->group(function () {
+        Route::patch('/employer/vacancies/{vacancy}/archive', [VacancyController::class, 'archive'])->name('employer.vacancies.archive');
+        Route::patch('/employer/vacancies/{vacancy}/activate', [VacancyController::class, 'activate'])->name('employer.vacancies.activate');
         Route::get('/employer/vacancies/create', [VacancyController::class, 'create'])
             ->name('employer.vacancies.create');
         Route::post('/employer/vacancies', [VacancyController::class, 'store'])
@@ -78,6 +93,24 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/applicant/dashboard', [DashboardController::class, 'applicant'])
         ->middleware('role:applicant')
         ->name('applicant.dashboard');
+
+    Route::middleware('role:applicant')->group(function () {
+        Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+        Route::get('/saved', [FavoriteController::class, 'index'])->name('favorites.saved');
+        Route::get('/recommendations', [VacancyController::class, 'recommended'])->name('vacancies.recommended');
+    });
+
+    Route::post('/vacancies/{vacancy}/favorite', [FavoriteController::class, 'toggle'])
+        ->middleware('role:applicant')
+        ->withTrashed()
+        ->name('favorites.toggle');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
 
     Route::post('/vacancies/{vacancy}/apply', [ApplicationController::class, 'store'])
         ->middleware('role:applicant')

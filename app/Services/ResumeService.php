@@ -5,7 +5,10 @@ namespace App\Services;
 use App\Models\Resume;
 use App\Models\User;
 use App\Repositories\Interfaces\ResumeRepositoryInterface;
+use App\Repositories\Interfaces\ResumeSectionRepositoryInterface;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResumeService extends BaseService
@@ -13,6 +16,7 @@ class ResumeService extends BaseService
     public function __construct(
         ResumeRepositoryInterface $repository,
         protected ResumeFileService $files,
+        protected ResumeSectionRepositoryInterface $sections,
     ) {
         parent::__construct($repository);
     }
@@ -34,37 +38,47 @@ class ResumeService extends BaseService
 
     public function createResumeForUser(User $user, array $data): Resume
     {
-        $file = $this->pullUploadedFile($data);
+        return DB::transaction(function () use ($user, $data) {
+            $sections = Arr::only($data, ['experiences', 'educations']);
+            unset($data['experiences'], $data['educations']);
+            $file = $this->pullUploadedFile($data);
 
-        $data['user_id'] = $user->id;
-        $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
-        $data['experience_years'] = $data['experience_years'] ?? 0;
-        $data['currency'] = $data['currency'] ?? 'KZT';
-        $data['is_active'] = true;
+            $data['user_id'] = $user->id;
+            $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
+            $data['experience_years'] = $data['experience_years'] ?? 0;
+            $data['currency'] = $data['currency'] ?? 'KZT';
+            $data['is_active'] = true;
 
-        $resume = $this->repository->create($data);
+            $resume = $this->repository->create($data);
+            $this->sections->syncForResume($resume, $sections);
 
-        return $file ? $this->attachResumeFile($resume, $file) : $resume;
+            return $file ? $this->attachResumeFile($resume, $file) : $resume;
+        });
     }
 
     public function updateResume(Resume $resume, array $data): Resume
     {
-        $file = $this->pullUploadedFile($data);
-        $shouldRemoveFile = (bool) ($data['remove_file'] ?? false);
+        return DB::transaction(function () use ($resume, $data) {
+            $sections = Arr::only($data, ['experiences', 'educations']);
+            unset($data['experiences'], $data['educations']);
+            $file = $this->pullUploadedFile($data);
+            $shouldRemoveFile = (bool) ($data['remove_file'] ?? false);
 
-        unset($data['remove_file']);
+            unset($data['remove_file']);
 
-        if (array_key_exists('skills', $data)) {
-            $data['skills'] = $this->normalizeSkills($data['skills']);
-        }
+            if (array_key_exists('skills', $data)) {
+                $data['skills'] = $this->normalizeSkills($data['skills']);
+            }
 
-        $resume = $this->repository->update($resume, $data);
+            $resume = $this->repository->update($resume, $data);
+            $this->sections->syncForResume($resume, $sections);
 
-        if ($file) {
-            return $this->attachResumeFile($resume, $file);
-        }
+            if ($file) {
+                return $this->attachResumeFile($resume, $file);
+            }
 
-        return $shouldRemoveFile ? $this->deleteResumeFile($resume) : $resume;
+            return $shouldRemoveFile ? $this->deleteResumeFile($resume) : $resume;
+        });
     }
 
     /**
@@ -107,8 +121,8 @@ class ResumeService extends BaseService
             $resume->summary,
             $resume->phone,
             $resume->city,
-            $resume->experience_years > 0,
-            $resume->education,
+            $resume->experience_years > 0 || $resume->experiences->isNotEmpty(),
+            $resume->education || $resume->educations->isNotEmpty(),
             ! empty($resume->skills),
             $resume->expected_salary,
         ];

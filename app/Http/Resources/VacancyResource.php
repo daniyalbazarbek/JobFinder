@@ -10,6 +10,8 @@ class VacancyResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'slug' => $this->slug,
+            'url' => route('vacancies.show', $this->resource),
             'company_id' => $this->company_id,
             'title' => $this->title,
             'description' => $this->description,
