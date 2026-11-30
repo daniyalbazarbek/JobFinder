@@ -8,6 +8,7 @@ use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\EmailVerificationController;
 use App\Http\Controllers\Web\FavoriteController;
 use App\Http\Controllers\Web\NotificationController;
+use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\ResumeAutofillController;
 use App\Http\Controllers\Web\ResumeController;
@@ -43,11 +44,19 @@ Route::middleware('guest:api')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');
 
-    Route::get('/forgot-password', function () {
-        return view('auth.forgot-password');
-    })->name('forgot-password');
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPasswordForm'])
+        ->name('forgot-password');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])
+        ->middleware('throttle:6,1')
+        ->name('password.email');
 
 });
+
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])
+    ->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
+    ->middleware('throttle:6,1')
+    ->name('password.store');
 
 Route::middleware('auth:api')->group(function () {
     Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])

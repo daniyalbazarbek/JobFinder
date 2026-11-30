@@ -3,7 +3,10 @@
 namespace App\Services\Assistant;
 
 use App\Enums\EmploymentType;
+use App\Models\User;
 use App\Models\Vacancy;
+use App\Services\Recommendations\VacancyMatch;
+use App\Services\VacancyRecommendationService;
 use App\Services\VacancyService;
 use Illuminate\Support\Str;
 
@@ -13,16 +16,26 @@ class AssistantService
         protected AiChatClient $client,
         protected VacancyContextBuilder $contextBuilder,
         protected VacancyService $vacancyService,
+        protected VacancyRecommendationService $recommendationService,
+        protected AssistantResumeContextBuilder $resumeContextBuilder,
     ) {}
 
     /**
      * @param  array<int, array{role: string, content: string}>  $history
      * @return array{reply: string, vacancies: array<int, array<string, mixed>>, suggestions: array<int, string>}
      */
-    public function answer(string $message, array $history = [], ?Vacancy $currentVacancy = null): array
+    public function answer(string $message, array $history = [], ?Vacancy $currentVacancy = null, ?User $user = null): array
     {
+        $resumeContext = $this->resumeContextBuilder->build($user);
+
+        // Personal requests are deterministic and must not depend on the AI
+        // correctly recognising "find jobs for my account/resume".
+        if ($this->wantsResumeRecommendations($message)) {
+            return $this->resumeRecommendationResponse($user, $resumeContext);
+        }
+
         $messages = [
-            ['role' => 'system', 'content' => $this->systemPrompt($this->contextBuilder->build($currentVacancy))],
+            ['role' => 'system', 'content' => $this->systemPrompt($this->contextBuilder->build($currentVacancy), $resumeContext)],
         ];
 
         foreach (array_slice($history, -6) as $entry) {
@@ -45,6 +58,10 @@ class AssistantService
             $reply = trim($raw);
         }
 
+        if (filter_var($payload['use_resume'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return $this->resumeRecommendationResponse($user, $resumeContext, $reply);
+        }
+
         $filters = $this->normalizeFilters($payload['filters'] ?? []);
 
         $vacancies = $filters === []
@@ -54,16 +71,13 @@ class AssistantService
                 $this->vacancyService->paginatePublicVacancies($filters, 5)->items(),
             );
 
-        return [
-            'reply' => trim($reply),
-            'vacancies' => $vacancies,
-            'suggestions' => $this->suggestions(),
-        ];
+        return $this->response(trim($reply), $vacancies);
     }
 
-    private function systemPrompt(array $vacancies): string
+    private function systemPrompt(array $vacancies, array $resumeContext): string
     {
         $catalog = json_encode($vacancies, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $resume = json_encode($resumeContext, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         return <<<PROMPT
 You are JobFinder Assistant, the built-in job-search assistant of a Kazakhstan job board.
@@ -81,8 +95,15 @@ Rules:
 - "q" must be a short keyword (job title, skill, or company), not a full sentence. "location" must be a city name.
 - The catalog snapshot is only a small sample of the newest vacancies. The server runs the real search using your filters. When you set filters, keep the reply short and neutral and never claim that no vacancies exist.
 - employment_type must be one of: full_time, part_time, contract, internship, or null.
+- Current user context is JSON below. If authenticated and has_resume is true, use the resume title, skills, and city to understand what the user wants. Never ask the user to repeat keywords already present in the resume.
+- If the user asks for vacancies for their account, profile, or resume, set "use_resume": true and set every filter to null. The server will return personalized recommendations.
+- If authenticated is false and the user asks for personal recommendations, politely ask them to sign in. Do not claim you cannot access accounts.
+- If has_resume is false, tell the user to create a resume first. If has_skills is false, tell them to add skills. Do not invent a resume.
 - Return strict JSON only, with this shape:
-{"reply":"text for the user","filters":{"q":null,"location":null,"employment_type":null,"salary_min":null,"salary_max":null}}
+{"reply":"text for the user","filters":{"q":null,"location":null,"employment_type":null,"salary_min":null,"salary_max":null},"use_resume":false}
+
+Current user context (JSON):
+{$resume}
 
 Site guide:
 - The public vacancy catalog supports search and filters by query, city, employment type, and salary range.
@@ -93,6 +114,89 @@ Site guide:
 Catalog snapshot (JSON). The first item may be the vacancy the user is currently viewing:
 {$catalog}
 PROMPT;
+    }
+
+    private function wantsResumeRecommendations(string $message): bool
+    {
+        $message = mb_strtolower($message);
+
+        foreach ([
+            'под мой аккаунт', 'под моим аккаунтом', 'по моему резюме', 'по моём резюме',
+            'под моё резюме', 'под мое резюме', 'мое резюме', 'моё резюме', 'мой профиль',
+            'мне подходит', 'my account', 'my resume', 'my profile', 'for my profile',
+            'менің түйіндемем', 'менің аккаунтым', 'маған сәйкес',
+        ] as $needle) {
+            if (str_contains($message, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function resumeRecommendationResponse(?User $user, array $context, ?string $reply = null): array
+    {
+        if ($user === null) {
+            return $this->response(
+                trans('assistant.login_required'),
+                [],
+                ['label' => trans('assistant.login_action'), 'url' => route('login')],
+            );
+        }
+
+        if (! ($context['has_resume'] ?? false)) {
+            return $this->response(
+                trans('assistant.resume_required'),
+                [],
+                ['label' => trans('assistant.create_resume_action'), 'url' => route('resumes.create')],
+            );
+        }
+
+        if (! ($context['has_skills'] ?? false)) {
+            return $this->response(
+                trans('assistant.skills_required'),
+                [],
+                ['label' => trans('assistant.edit_resume_action'), 'url' => $context['edit_url']],
+            );
+        }
+
+        $matches = $this->recommendationService->recommendForUser($user, 5);
+
+        if ($matches->isEmpty()) {
+            return $this->response(
+                trans('assistant.no_matches'),
+                [],
+                ['label' => trans('assistant.edit_resume_action'), 'url' => $context['edit_url']],
+            );
+        }
+
+        return $this->response(
+            $reply ? trim($reply) : trans('assistant.resume_matches'),
+            $matches->map(fn (VacancyMatch $match) => $this->formatVacancy($match->vacancy, $match))->all(),
+            ['label' => trans('assistant.view_recommendations_action'), 'url' => route('vacancies.recommended')],
+        );
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $vacancies
+     * @param  array{label: string, url: string}|null  $action
+     */
+    private function response(string $reply, array $vacancies, ?array $action = null): array
+    {
+        $response = [
+            'reply' => trim($reply),
+            'vacancies' => $vacancies,
+            'suggestions' => $this->suggestions(),
+        ];
+
+        if ($action !== null) {
+            $response['action'] = $action;
+        }
+
+        return $response;
     }
 
     /**
@@ -170,7 +274,7 @@ PROMPT;
     /**
      * @return array<string, mixed>
      */
-    private function formatVacancy(Vacancy $vacancy): array
+    private function formatVacancy(Vacancy $vacancy, ?VacancyMatch $match = null): array
     {
         return [
             'title' => $vacancy->title,
@@ -178,6 +282,8 @@ PROMPT;
             'location' => $vacancy->location,
             'employment_type' => $vacancy->employment_type?->label(),
             'salary' => $this->formatSalary($vacancy),
+            'match_score' => $match?->score,
+            'matched_skills' => $match?->matchedSkills ?? [],
             'url' => route('vacancies.show', $vacancy),
         ];
     }

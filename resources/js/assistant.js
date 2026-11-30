@@ -69,6 +69,10 @@ if (assistant) {
 
                 const metaParts = [vacancy.company, vacancy.location, vacancy.salary].filter(Boolean);
 
+                if (vacancy.match_score !== null && vacancy.match_score !== undefined) {
+                    metaParts.push(`${i18n.match || 'Match'}: ${vacancy.match_score}%`);
+                }
+
                 if (metaParts.length > 0) {
                     const meta = document.createElement('p');
                     meta.className = 'mt-0.5 text-xs text-slate-500';
@@ -76,10 +80,29 @@ if (assistant) {
                     card.appendChild(meta);
                 }
 
+                if (Array.isArray(vacancy.matched_skills) && vacancy.matched_skills.length > 0) {
+                    const skills = document.createElement('p');
+                    skills.className = 'mt-1 text-xs font-medium text-blue-700';
+                    skills.textContent = vacancy.matched_skills.join(', ');
+                    card.appendChild(skills);
+                }
+
                 list.appendChild(card);
             });
 
             messages.appendChild(list);
+            scrollToBottom();
+        };
+
+        const appendAction = (action) => {
+            if (!action || typeof action.label !== 'string' || typeof action.url !== 'string') return;
+
+            const link = document.createElement('a');
+            link.dataset.assistantAction = '';
+            link.href = action.url;
+            link.className = 'mr-auto inline-flex w-fit rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700';
+            link.textContent = action.label;
+            messages.appendChild(link);
             scrollToBottom();
         };
 
@@ -180,6 +203,7 @@ if (assistant) {
                 }
 
                 appendVacancies(data.vacancies);
+                appendAction(data.action);
                 persist();
             } catch {
                 removeTyping();
@@ -236,7 +260,7 @@ if (assistant) {
                 // Ignore storage errors.
             }
 
-            messages.querySelectorAll('[data-assistant-message], [data-assistant-vacancies]').forEach((element) => element.remove());
+            messages.querySelectorAll('[data-assistant-message], [data-assistant-vacancies], [data-assistant-action]').forEach((element) => element.remove());
             greeting?.classList.remove('hidden');
             suggestions?.classList.remove('hidden');
             input.focus();

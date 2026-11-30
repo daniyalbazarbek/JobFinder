@@ -88,6 +88,7 @@
         'rateLimited' => __('assistant.rate_limited'),
         'send' => __('assistant.send'),
         'greeting' => __('assistant.greeting'),
+        'match' => __('assistant.match'),
     ];
 @endphp
 <script type="application/json" id="assistant-i18n">{!! json_encode($assistantI18n, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>

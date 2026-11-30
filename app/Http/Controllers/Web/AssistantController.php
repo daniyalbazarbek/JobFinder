@@ -26,6 +26,7 @@ class AssistantController extends Controller
                 $data['message'],
                 $data['history'] ?? [],
                 $vacancy,
+                $request->user('api'),
             );
         } catch (AssistantUnavailableException) {
             return response()->json([
