@@ -120,6 +120,10 @@ info "Обновление кеша конфигурации/маршрутов/
 "${EXEC_T[@]}" app php artisan config:cache
 "${EXEC_T[@]}" app php artisan route:cache || warn "route:cache пропущен"
 "${EXEC_T[@]}" app php artisan view:cache || warn "view:cache пропущен"
+# Artisan runs as root inside the container; PHP-FPM runs as www-data.
+# Keep compiled config/routes/views writable for the web process.
+"${EXEC_T[@]}" app chown -R www-data:www-data storage bootstrap/cache
+"${EXEC_T[@]}" app chmod -R ug+rwX storage bootstrap/cache
 ok "Кеш обновлён"
 
 info "Перезапуск приложения..."

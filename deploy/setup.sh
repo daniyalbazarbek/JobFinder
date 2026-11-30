@@ -149,6 +149,9 @@ info "Кеширование конфигурации..."
 "${EXEC_T[@]}" app php artisan config:cache
 "${EXEC_T[@]}" app php artisan route:cache || warn "route:cache пропущен (динамические маршруты)"
 "${EXEC_T[@]}" app php artisan view:cache || warn "view:cache пропущен"
+# Artisan creates cache files as root; PHP-FPM needs to rewrite them as www-data.
+"${EXEC_T[@]}" app chown -R www-data:www-data storage bootstrap/cache
+"${EXEC_T[@]}" app chmod -R ug+rwX storage bootstrap/cache
 ok "Кеш собран"
 
 info "Перезапуск приложения..."
