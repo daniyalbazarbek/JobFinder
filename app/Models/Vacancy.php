@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EmploymentType;
 use App\Enums\OpportunityType;
+use App\Enums\VacancySource;
 use Database\Factories\VacancyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -57,6 +58,15 @@ class Vacancy extends Model
         'seats',
         'is_remote',
         'language',
+        'source',
+        'external_id',
+        'external_url',
+        'external_company_name',
+        'external_company_logo',
+        'source_published_at',
+        'imported_at',
+        'is_external',
+        'raw_payload',
     ];
 
     protected function casts(): array
@@ -65,14 +75,34 @@ class Vacancy extends Model
             'is_active' => 'boolean',
             'employment_type' => EmploymentType::class,
             'opportunity_type' => OpportunityType::class,
+            'source' => VacancySource::class,
             'application_deadline' => 'date',
+            'source_published_at' => 'datetime',
+            'imported_at' => 'datetime',
             'is_remote' => 'boolean',
+            'is_external' => 'boolean',
+            'raw_payload' => 'array',
         ];
     }
 
     public function isInternship(): bool
     {
         return $this->opportunity_type === OpportunityType::Internship;
+    }
+
+    public function isExternal(): bool
+    {
+        return $this->is_external || $this->source === VacancySource::Hh;
+    }
+
+    public function displayCompanyName(): string
+    {
+        return $this->external_company_name ?: $this->company?->name ?: '';
+    }
+
+    public function displayCompanyLogo(): ?string
+    {
+        return $this->external_company_logo ?: $this->company?->logo_url;
     }
 
     /**

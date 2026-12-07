@@ -60,6 +60,7 @@ class VacancyController extends Controller
                 'location' => $filters['location'] ?? '',
                 'employment_type' => $filters['employment_type'] ?? '',
                 'opportunity_type' => $filters['opportunity_type'] ?? '',
+                'source' => $filters['source'] ?? '',
                 'salary_min' => $filters['salary_min'] ?? '',
                 'salary_max' => $filters['salary_max'] ?? '',
             ],

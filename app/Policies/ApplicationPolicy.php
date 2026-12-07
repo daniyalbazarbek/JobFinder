@@ -21,11 +21,11 @@ class ApplicationPolicy
 
     public function updateStatus(User $user, Application $application): bool
     {
-        return $application->vacancy->company->user_id === $user->id;
+        return $application->vacancy?->company?->user_id === $user->id;
     }
 
     public function delete(User $user, Application $application): bool
     {
-        return $application->vacancy->company->user_id === $user->id;
+        return $application->vacancy?->company?->user_id === $user->id;
     }
 }

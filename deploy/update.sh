@@ -4,6 +4,7 @@
 # Использование:
 #   ./deploy/update.sh            # pull + обычное обновление
 #   ./deploy/update.sh --seed     # + повторный запуск сидеров (UsersSeeder + демо)
+#   ./deploy/update.sh --import-hh # + импорт публичных вакансий hh.kz из RSS
 #   ./deploy/update.sh --no-pull  # без git pull (код уже обновлён вручную)
 set -euo pipefail
 
@@ -24,10 +25,12 @@ EXEC_T=("${DC[@]}" exec -T)
 RUN=("${DC[@]}" run --rm --no-deps)
 
 RUN_SEED=false
+RUN_IMPORT=false
 PULL=true
 for arg in "$@"; do
     case "$arg" in
         --seed)   RUN_SEED=true ;;
+        --import-hh) RUN_IMPORT=true ;;
         --no-pull) PULL=false ;;
         -h|--help) grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) err "Неизвестный аргумент: $arg (см. --help)"; exit 1 ;;
@@ -99,6 +102,12 @@ if $RUN_SEED; then
     info "Запуск сидеров (UsersSeeder + демо-данные)..."
     "${EXEC_T[@]}" app php artisan db:seed --force
     ok "Сидеры выполнены"
+fi
+
+if $RUN_IMPORT; then
+    info "Импорт публичных вакансий hh.kz..."
+    "${EXEC_T[@]}" app php artisan vacancies:import-hh-rss --limit=200 \
+        || warn "HH RSS импорт пропущен (нет сети или источник недоступен)"
 fi
 
 # ─── 5. Ассеты ─────────────────────────────────────────────

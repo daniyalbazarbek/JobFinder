@@ -87,6 +87,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
         $location = $filters['location'] ?? null;
         $employmentType = $filters['employment_type'] ?? null;
         $opportunityType = $filters['opportunity_type'] ?? null;
+        $source = $filters['source'] ?? null;
         $salaryMin = $filters['salary_min'] ?? null;
         $salaryMax = $filters['salary_max'] ?? null;
 
@@ -107,6 +108,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->when($location, fn (Builder $query, string $location) => $query->whereLike('location', "%{$location}%"))
             ->when($employmentType, fn (Builder $query, string $type) => $query->where('employment_type', $type))
             ->when($opportunityType, fn (Builder $query, string $type) => $query->where('opportunity_type', $type))
+            ->when($source, fn (Builder $query, string $value) => $query->where('source', $value))
             ->when($salaryMin !== null && $salaryMin !== '', function (Builder $query) use ($salaryMin) {
                 $query->where(function (Builder $query) use ($salaryMin) {
                     $query

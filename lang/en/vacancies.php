@@ -45,4 +45,10 @@ return [
     'internships_intro' => 'Practical experience at companies where you can apply your skills, gain experience, and find your first job.',
     'internships_active_count' => '{0} no active internships|{1} :count active internship|[2,*] :count active internships',
     'about_internship' => 'About the internship',
+    'open_on_hh' => 'Open on hh.kz',
+    'external_hint' => 'This is an external vacancy. Apply and communicate on hh.kz.',
+    'source' => 'Source',
+    'source_all' => 'All sources',
+    'source_local' => 'Local',
+    'source_hh' => 'hh.kz',
 ];

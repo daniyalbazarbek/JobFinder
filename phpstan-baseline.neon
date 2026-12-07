@@ -415,6 +415,18 @@ parameters:
 			path: app/Http/Resources/VacancyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$external_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$external_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -487,6 +499,12 @@ parameters:
 			path: app/Http/Resources/VacancyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$stipend\.$#'
 			identifier: property.notFound
 			count: 1
@@ -501,6 +519,18 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$updated_at\.$#'
 			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\VacancyResource\:\:displayCompanyName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Resources\\VacancyResource\:\:isExternal\(\)\.$#'
+			identifier: method.notFound
 			count: 1
 			path: app/Http/Resources/VacancyResource.php
 

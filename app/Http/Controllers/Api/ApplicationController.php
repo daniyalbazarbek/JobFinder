@@ -36,6 +36,7 @@ class ApplicationController extends Controller
     {
         $vacancy = Vacancy::query()->findOrFail($request->integer('vacancy_id'));
 
+        abort_if($vacancy->isExternal(), Response::HTTP_NOT_FOUND);
         abort_unless($vacancy->is_active, Response::HTTP_NOT_FOUND);
 
         $application = $this->applicationService->submitApplication(

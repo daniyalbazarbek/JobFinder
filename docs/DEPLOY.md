@@ -6,7 +6,7 @@
 
 | Файл | Назначение |
 |---|---|
-| `docker-compose.prod.yml` | боевой стек: nginx (порт 80), PHP-FPM, MySQL **без публичного порта**, node (сборка ассетов) |
+| `docker-compose.prod.yml` | боевой стек: nginx (порт 80), PHP-FPM, MySQL **без публичного порта**, worker очередей, scheduler, node (сборка ассетов) |
 | `.env.production.example` | шаблон боевого окружения |
 | `deploy/setup.sh` | первичная установка (после клона) |
 | `deploy/update.sh` | обновление (после `git pull`) |
@@ -118,10 +118,11 @@ chmod 644 .env   # обязательно: PHP-FPM работает от www-dat
 7. `php artisan key:generate` — генерация `APP_KEY`;
 8. `php artisan migrate --force` — схема БД;
 9. `php artisan db:seed --force` — **UsersSeeder + демо-данные** (пользователи, компании, вакансии, резюме, отклики из фабрик `DatabaseSeeder`);
-10. `php artisan jwt:secret --force` — генерация `JWT_SECRET` (`config/jwt.php` уже в репозитории, публикация не нужна);
-11. `npm ci && npm run build` в контейнере `node` — сборка Vite-ассетов в `public/build` (скрипт **падает, если не появился `public/build/manifest.json`**);
-12. `config:cache`, `route:cache`, `view:cache` — кеширование;
-13. рестарт контейнера `app` и проверки: JWT-секрет виден Laravel + HTTP-запросы `http://nginx/`, `http://nginx/build/manifest.json` и `http://nginx/api/vacancies` (последний дополнительно проверяет, что БД доступна из веб-процесса).
+10. `php artisan vacancies:import-hh-rss --limit=200` — импорт публичных вакансий hh.kz (не критичен: при отсутствии сети шаг пропускается с предупреждением);
+11. `php artisan jwt:secret --force` — генерация `JWT_SECRET` (`config/jwt.php` уже в репозитории, публикация не нужна);
+12. `npm ci && npm run build` в контейнере `node` — сборка Vite-ассетов в `public/build` (скрипт **падает, если не появился `public/build/manifest.json`**);
+13. `config:cache`, `route:cache`, `view:cache` — кеширование;
+14. рестарт контейнера `app` и проверки: JWT-секрет виден Laravel + HTTP-запросы `http://nginx/`, `http://nginx/build/manifest.json` и `http://nginx/api/vacancies` (последний дополнительно проверяет, что БД доступна из веб-процесса).
 
 Ожидаемый финал:
 
@@ -160,6 +161,7 @@ cd /opt/hh
 git pull --ff-only
 ./deploy/update.sh              # обычное обновление
 ./deploy/update.sh --seed       # + повторный запуск сидеров (перезаписывает демо-данные!)
+./deploy/update.sh --import-hh  # + импорт публичных вакансий hh.kz
 ./deploy/update.sh --no-pull    # код обновлён вручную, скрипт только собирает/мигрирует
 ```
 
@@ -300,4 +302,7 @@ make ps-prod && make logs-prod
 
 # бэкап
 /usr/local/bin/hh-backup.sh
+
+# после обновления можно импортировать публичные вакансии hh.kz
+make import-hh-prod
 ```

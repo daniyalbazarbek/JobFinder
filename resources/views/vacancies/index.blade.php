@@ -141,6 +141,16 @@
                                 </div>
                             </fieldset>
 
+                            <div class="border-t border-slate-100 pt-5">
+                                <label for="filter-source" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('vacancies.source') }}</label>
+                                <select id="filter-source" name="source"
+                                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                    <option value="" @selected($filters['source'] === '')>{{ __('vacancies.source_all') }}</option>
+                                    <option value="manual" @selected($filters['source'] === 'manual')>{{ __('vacancies.source_local') }}</option>
+                                    <option value="hh" @selected($filters['source'] === 'hh')>{{ __('vacancies.source_hh') }}</option>
+                                </select>
+                            </div>
+
                             <fieldset class="border-t border-slate-100 pt-5">
                                 <legend class="text-sm font-semibold text-slate-700">{{ __('vacancies.salary_range') }}</legend>
                                 <div class="mt-2.5 grid grid-cols-2 gap-2">
@@ -196,6 +206,9 @@
                             @if (filled($filters['employment_type']))
                                 <x-filter-chip :href="$filterUrl(['employment_type'])" :label="__('vacancies.employment_type')" :value="__('enums.employment_types.' . $filters['employment_type'])" />
                             @endif
+                            @if (filled($filters['source']))
+                                <x-filter-chip :href="$filterUrl(['source'])" :label="__('vacancies.source')" :value="$filters['source'] === 'hh' ? __('vacancies.source_hh') : __('vacancies.source_local')" />
+                            @endif
                             @if ($salaryChip !== null)
                                 <x-filter-chip :href="$filterUrl(['salary_min', 'salary_max'])" :label="__('vacancies.salary_range')" :value="$salaryChip" />
                             @endif
@@ -234,7 +247,7 @@
                                 <article
                                     class="group relative rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/70 sm:p-7">
                                     <div class="flex items-start gap-3 sm:gap-5">
-                                        <x-company-avatar :company="$vacancy->company"/>
+                                        <x-vacancy-company-avatar :vacancy="$vacancy"/>
 
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -249,8 +262,11 @@
                                                         @if ($vacancy->isInternship())
                                                             <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-700">{{ __('vacancies.internship_badge') }}</span>
                                                         @endif
+                                                        @if ($vacancy->isExternal())
+                                                            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ $vacancy->source->label() }}</span>
+                                                        @endif
                                                     </div>
-                                                     <p class="mt-1.5 break-words font-medium text-slate-500">{{ $vacancy->company->name }}</p>
+                                                     <p class="mt-1.5 break-words font-medium text-slate-500">{{ $vacancy->displayCompanyName() }}</p>
                                                 </div>
                                                 <div class="flex shrink-0 items-center gap-2">
                                                     <time class="text-xs font-medium text-slate-400"

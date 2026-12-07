@@ -55,12 +55,12 @@
                     @foreach ($homeInternships as $vacancy)
                         <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                             <div class="flex items-start gap-3">
-                                <x-company-avatar :company="$vacancy->company" size="sm" />
+                                <x-vacancy-company-avatar :vacancy="$vacancy" size="sm" />
                                 <div class="min-w-0">
                                     <h3 class="break-words text-lg font-bold text-slate-900">
                                         <a href="{{ route('vacancies.show', $vacancy) }}" class="hover:text-blue-600">{{ $vacancy->title }}</a>
                                     </h3>
-                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->name }}</p>
+                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->displayCompanyName() }}</p>
                                 </div>
                             </div>
 
@@ -101,7 +101,7 @@
                 <div class="flex items-start justify-between gap-4">
                     <div class="min-w-0">
                         <h3 class="text-xl font-bold text-slate-900"><a href="{{ route('vacancies.show', $vacancy) }}">{{ $vacancy->title }}</a></h3>
-                        <p class="mt-1 text-sm text-slate-500">{{ $vacancy->company->name }}</p>
+                        <p class="mt-1 text-sm text-slate-500">{{ $vacancy->displayCompanyName() }}</p>
                     </div>
                     <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">{{ $vacancy->location }}</span>
                 </div>

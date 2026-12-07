@@ -113,6 +113,10 @@ info "Запуск сидеров (UsersSeeder + демо-данные)..."
 "${EXEC_T[@]}" app php artisan db:seed --force
 ok "Сидеры выполнены"
 
+info "Импорт публичных вакансий hh.kz..."
+"${EXEC_T[@]}" app php artisan vacancies:import-hh-rss --limit=200 \
+    || warn "HH RSS импорт пропущен (нет сети или источник недоступен)"
+
 # ─── 8. JWT ────────────────────────────────────────────────
 if [ ! -f config/jwt.php ]; then
     info "Публикация JWT-конфига..."

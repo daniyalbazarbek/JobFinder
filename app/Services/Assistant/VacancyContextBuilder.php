@@ -46,7 +46,7 @@ class VacancyContextBuilder
         return [
             'id' => $vacancy->id,
             'title' => $vacancy->title,
-            'company' => $vacancy->company?->name,
+            'company' => $vacancy->displayCompanyName(),
             'location' => $vacancy->location,
             'employment_type' => $vacancy->employment_type?->label(),
             'salary' => $this->formatSalary($vacancy),

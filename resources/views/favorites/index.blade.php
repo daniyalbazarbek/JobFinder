@@ -34,7 +34,7 @@
                         <article class="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                             <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="flex min-w-0 gap-4">
-                                    <x-company-avatar :company="$vacancy->company" size="sm" />
+                                    <x-vacancy-company-avatar :vacancy="$vacancy" size="sm" />
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-2">
                                             @if ($vacancy->trashed())
@@ -47,7 +47,7 @@
                                             @endif
                                         </div>
                                         <p class="mt-1 break-words text-sm text-slate-500">
-                                            {{ $vacancy->company?->name }}
+                                            {{ $vacancy->displayCompanyName() }}
                                             @if ($vacancy->location)
                                                 · {{ $vacancy->location }}
                                             @endif

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $vacancy->title . ' — JobFinder')
-@section('meta_description', \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', strip_tags($vacancy->description ?: $vacancy->title . ' — ' . $vacancy->company->name)), 160))
+@section('meta_description', \Illuminate\Support\Str::limit(preg_replace('/\s+/u', ' ', strip_tags($vacancy->description ?: $vacancy->title . ' — ' . $vacancy->displayCompanyName())), 160))
 
 @section('content')
     <div class="bg-slate-50">
@@ -25,12 +25,15 @@
             <section class="relative mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-9">
                 <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-400"></div>
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
-                    <x-company-avatar :company="$vacancy->company" size="lg" />
+                    <x-vacancy-company-avatar :vacancy="$vacancy" size="lg" />
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <p class="break-words font-semibold text-blue-600">{{ $vacancy->company->name }}</p>
+                            <p class="break-words font-semibold text-blue-600">{{ $vacancy->displayCompanyName() }}</p>
                             @if ($vacancy->isInternship())
                                 <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-700">{{ __('vacancies.internship_badge') }}</span>
+                            @endif
+                            @if ($vacancy->isExternal())
+                                <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">{{ $vacancy->source->label() }}</span>
                             @endif
                         </div>
                         <h1 class="mt-2 max-w-4xl break-words text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
@@ -92,61 +95,72 @@
 
                 <aside class="space-y-4 lg:sticky lg:top-6">
                     <div class="rounded-3xl border border-blue-100 bg-white p-6 shadow-lg shadow-slate-200/60">
-                        @guest('api')
-                            <a href="{{ route('login') }}"
-                               class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
-                                {{ __('applications.login_to_apply') }}
+                        @if ($vacancy->isExternal())
+                            <a href="{{ $vacancy->external_url }}" target="_blank" rel="noopener noreferrer"
+                               class="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                {{ __('vacancies.open_on_hh') }}
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6m0-6-9 9M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/>
+                                </svg>
                             </a>
+                            <p class="mt-3 text-center text-xs leading-5 text-slate-500">{{ __('vacancies.external_hint') }}</p>
                         @else
-                            @php
-                                $user = auth('api')->user();
-                            @endphp
-                            @if (! $vacancy->is_active)
-                                <p class="rounded-xl bg-amber-50 p-4 text-center font-semibold text-amber-800">{{ __('release.closed') }}</p>
-                            @elseif ($user->isEmployer())
-                                @if ($vacancy->company->user_id === $user->id)
-                                    <a href="{{ route('employer.applications.index') }}"
-                                       class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
-                                        {{ __('chat.employer_open') }}
-                                    </a>
-                                    <p class="mt-3 text-center text-xs leading-5 text-slate-500">{{ __('chat.employer_hint') }}</p>
-                                @else
-                                    <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
-                                        {{ __('applications.employer_unavailable') }}
-                                    </div>
-                                @endif
-                            @elseif ($hasApplied)
-                                <button type="button" disabled aria-disabled="true"
-                                        class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-emerald-600 px-5 py-3.5 font-semibold text-white">
-                                    {{ __('applications.already_applied') }}
-                                </button>
-                                @if ($application)
-                                    <a href="{{ route('conversations.start', $application) }}"
-                                       class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3.5 font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100">
-                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
-                                        </svg>
-                                        {{ __('chat.with_employer') }}
-                                    </a>
-                                @endif
-                            @elseif ($userResume === null)
-                                <a href="{{ route('resumes.create') }}"
+                            @guest('api')
+                                <a href="{{ route('login') }}"
                                    class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
-                                    {{ __('applications.create_resume_to_apply') }}
+                                    {{ __('applications.login_to_apply') }}
                                 </a>
                             @else
-                                <button type="button" data-open-apply-modal
-                                        class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
-                                    {{ __('applications.apply') }}
-                                </button>
-                                <p class="mt-3 text-center text-xs leading-5 text-slate-500">
-                                    {{ __('applications.sent_with_resume', ['title' => $userResume->title]) }}
-                                </p>
-                                <p class="mt-2 text-center text-xs leading-5 text-slate-400">
-                                    {{ __('chat.after_apply_hint') }}
-                                </p>
-                            @endif
-                        @endguest
+                                @php
+                                    $user = auth('api')->user();
+                                @endphp
+                                @if (! $vacancy->is_active)
+                                    <p class="rounded-xl bg-amber-50 p-4 text-center font-semibold text-amber-800">{{ __('release.closed') }}</p>
+                                @elseif ($user->isEmployer())
+                                    @if ($vacancy->company?->user_id === $user->id)
+                                        <a href="{{ route('employer.applications.index') }}"
+                                           class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                            {{ __('chat.employer_open') }}
+                                        </a>
+                                        <p class="mt-3 text-center text-xs leading-5 text-slate-500">{{ __('chat.employer_hint') }}</p>
+                                    @else
+                                        <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
+                                            {{ __('applications.employer_unavailable') }}
+                                        </div>
+                                    @endif
+                                @elseif ($hasApplied)
+                                    <button type="button" disabled aria-disabled="true"
+                                            class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-emerald-600 px-5 py-3.5 font-semibold text-white">
+                                        {{ __('applications.already_applied') }}
+                                    </button>
+                                    @if ($application)
+                                        <a href="{{ route('conversations.start', $application) }}"
+                                           class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3.5 font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+                                            </svg>
+                                            {{ __('chat.with_employer') }}
+                                        </a>
+                                    @endif
+                                @elseif ($userResume === null)
+                                    <a href="{{ route('resumes.create') }}"
+                                       class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                        {{ __('applications.create_resume_to_apply') }}
+                                    </a>
+                                @else
+                                    <button type="button" data-open-apply-modal
+                                            class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                        {{ __('applications.apply') }}
+                                    </button>
+                                    <p class="mt-3 text-center text-xs leading-5 text-slate-500">
+                                        {{ __('applications.sent_with_resume', ['title' => $userResume->title]) }}
+                                    </p>
+                                    <p class="mt-2 text-center text-xs leading-5 text-slate-400">
+                                        {{ __('chat.after_apply_hint') }}
+                                    </p>
+                                @endif
+                            @endguest
+                        @endif
                     </div>
 
                     @if ($vacancy->isInternship())
@@ -208,18 +222,29 @@
                     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{{ __('companies.about') }}</p>
                         <div class="mt-4 flex items-center gap-3">
-                            <x-company-avatar :company="$vacancy->company" size="sm" />
+                            <x-vacancy-company-avatar :vacancy="$vacancy" size="sm" />
                             <div class="min-w-0">
-                                <h2 class="truncate font-bold text-slate-950"><a href="{{ route('companies.show', $vacancy->company) }}" class="hover:text-blue-600">{{ $vacancy->company->name }}</a></h2>
-                                @if ($vacancy->company->location)
-                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->location }}</p>
+                                @if ($vacancy->company)
+                                    <h2 class="truncate font-bold text-slate-950"><a href="{{ route('companies.show', $vacancy->company) }}" class="hover:text-blue-600">{{ $vacancy->displayCompanyName() }}</a></h2>
+                                    @if ($vacancy->company->location)
+                                        <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->location }}</p>
+                                    @endif
+                                @else
+                                    <h2 class="break-words font-bold text-slate-950">{{ $vacancy->displayCompanyName() }}</h2>
+                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->source->label() }}</p>
                                 @endif
                             </div>
                         </div>
-                        @if ($vacancy->company->description)
+                        @if ($vacancy->company?->description)
                             <p class="mt-4 break-words text-sm leading-6 text-slate-600">
                                 {{ \Illuminate\Support\Str::limit(strip_tags($vacancy->company->description), 140) }}
                             </p>
+                        @endif
+                        @if ($vacancy->isExternal() && $vacancy->external_url)
+                            <a href="{{ $vacancy->external_url }}" target="_blank" rel="noopener noreferrer"
+                               class="mt-4 inline-flex text-sm font-semibold text-blue-600 hover:text-blue-700">
+                                {{ __('vacancies.open_on_hh') }} →
+                            </a>
                         @endif
                     </div>
 
@@ -248,7 +273,7 @@
                         <div>
                             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('applications.application_for') }}</p>
                             <h2 id="apply-modal-title" class="mt-2 break-words text-xl font-bold text-slate-950 sm:text-2xl">{{ $vacancy->title }}</h2>
-                            <p class="mt-1 break-words text-sm text-slate-500">{{ $vacancy->company->name }}</p>
+                            <p class="mt-1 break-words text-sm text-slate-500">{{ $vacancy->displayCompanyName() }}</p>
                         </div>
                         <button type="button" data-close-apply-modal aria-label="{{ __('messages.close') }}"
                                 class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:text-slate-600 focus:outline-none focus:ring-4 focus:ring-blue-100">

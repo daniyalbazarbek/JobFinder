@@ -84,7 +84,7 @@ class StudentDirectoryTest extends TestCase
     public function test_head_hunter_cannot_invite_to_another_companys_vacancy(): void
     {
         [$employer, , $resume] = $this->openStudent();
-        $foreignVacancy = Vacancy::factory()->create();
+        $foreignVacancy = Vacancy::factory()->create(['is_active' => true]);
 
         $this->actingAs($employer, 'api')
             ->post(route('students.invite', $resume), ['vacancy_id' => $foreignVacancy->id])

@@ -1,7 +1,7 @@
 .PHONY: setup up down build rebuild restart ps logs shell artisan migrate \
-        migrate-fresh seed tinker test composer npm-install npm-build key db clean \
+        migrate-fresh seed import-hh tinker test composer npm-install npm-build key db clean \
         up-prod down-prod restart-prod ps-prod logs-prod shell-prod migrate-prod \
-        seed-prod db-prod
+        seed-prod import-hh-prod db-prod
 
 DOCKER = docker compose
 EXEC   = docker compose exec
@@ -39,6 +39,9 @@ migrate-prod:
 
 seed-prod:
 	$(PROD_T) app php artisan db:seed --force
+
+import-hh-prod:
+	$(PROD_T) app php artisan vacancies:import-hh-rss --limit=200
 
 db-prod:
 	$(PROD) exec mysql sh -c 'mysql -u$$MYSQL_USER -p$$MYSQL_PASSWORD $$MYSQL_DATABASE'
@@ -147,6 +150,9 @@ migrate-fresh:
 
 seed:
 	$(EXEC_T) app php artisan db:seed --class=UsersSeeder --force
+
+import-hh:
+	$(EXEC_T) app php artisan vacancies:import-hh-rss --limit=200
 
 tinker:
 	$(EXEC) app php artisan tinker

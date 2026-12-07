@@ -28,6 +28,7 @@ class ApplicationController extends Controller
 
     public function store(StoreApplicationRequest $request, Vacancy $vacancy): RedirectResponse
     {
+        abort_if($vacancy->isExternal(), 404);
         abort_unless($vacancy->is_active, 404);
 
         /** @var User $user */

@@ -26,6 +26,20 @@ services:
       mysql:
         condition: service_healthy
 
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: hh_scheduler
+    working_dir: /var/www
+    restart: unless-stopped
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   nginx:
     image: nginx:alpine
     container_name: hh_nginx

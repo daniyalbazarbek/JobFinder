@@ -46,9 +46,9 @@
                         <article class="relative flex min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-lg sm:p-6">
                             <div class="flex flex-col items-start gap-3">
                                 <div class="flex min-w-0 items-center gap-3">
-                                    <x-company-avatar :company="$vacancy->company" size="sm" />
+                                    <x-vacancy-company-avatar :vacancy="$vacancy" size="sm" />
                                     <div class="min-w-0">
-                                        <p class="truncate text-sm font-semibold text-slate-500">{{ $vacancy->company->name }}</p>
+                                        <p class="truncate text-sm font-semibold text-slate-500">{{ $vacancy->displayCompanyName() }}</p>
                                         @if ($vacancy->location)
                                             <p class="mt-0.5 truncate text-xs text-slate-400">{{ $vacancy->location }}</p>
                                         @endif
