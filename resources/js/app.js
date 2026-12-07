@@ -8,6 +8,7 @@ import './chat-badge';
 import './flash';
 import './notifications';
 import './forms';
+import './header';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

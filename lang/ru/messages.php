@@ -4,7 +4,7 @@ return [
     'success' => 'Операция выполнена успешно.',
     'error' => 'Произошла ошибка.',
     'deleted' => ':name удалён.',
-    'language' => 'Язык', 'menu' => 'Меню',
+    'language' => 'Язык', 'menu' => 'Меню', 'navigation' => 'Навигация', 'account' => 'Аккаунт',
     'languages' => ['ru' => 'Русский', 'kk' => 'Казахский', 'en' => 'Английский'],
     'footer_description' => 'Учебный проект сайта вакансий.',
     'help' => 'Помощь', 'contacts' => 'Контакты', 'home_title' => 'JobFinder — поиск работы',

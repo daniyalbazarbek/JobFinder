@@ -20,8 +20,10 @@
    Dark hero sections and saturated primary buttons keep their original colors. */
 @layer utilities {
     :where(.dark) .bg-white { @apply bg-slate-900; }
+    :where(.dark) .bg-white\/90 { background-color: rgb(15 23 42 / 0.9); }
     :where(.dark) .bg-white\/70 { @apply bg-slate-900/70; }
     :where(.dark) .bg-slate-50 { @apply bg-slate-950; }
+    :where(.dark) .bg-slate-50\/70 { background-color: rgb(2 6 23 / 0.7); }
     :where(.dark) .bg-slate-100 { @apply bg-slate-800; }
     :where(.dark) .bg-slate-100\/70 { @apply bg-slate-800/70; }
 
@@ -36,16 +38,21 @@
     :where(.dark) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { @apply border-slate-800; }
 
     :where(.dark) :is(.bg-blue-50, .bg-blue-100) { @apply bg-blue-950; }
+    :where(.dark) .bg-blue-50\/60 { background-color: rgb(23 37 84 / 0.6); }
+    :where(.dark) .bg-blue-50\/70 { background-color: rgb(23 37 84 / 0.7); }
     :where(.dark) .bg-green-100 { @apply bg-green-950; }
     :where(.dark) .bg-emerald-50 { @apply bg-emerald-950; }
+    :where(.dark) .bg-emerald-50\/60 { background-color: rgb(2 44 34 / 0.6); }
     :where(.dark) .bg-red-50 { @apply bg-red-950; }
     :where(.dark) .bg-amber-50 { @apply bg-amber-950; }
     :where(.dark) .bg-purple-100 { @apply bg-purple-950; }
     :where(.dark) .bg-violet-50 { @apply bg-violet-950; }
     :where(.dark) .text-green-700 { @apply text-green-300; }
     :where(.dark) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800) { @apply text-emerald-300; }
+    :where(.dark) .text-emerald-900 { @apply text-emerald-300; }
     :where(.dark) :is(.text-red-600, .text-red-700, .text-red-800) { @apply text-red-300; }
     :where(.dark) .text-amber-700 { @apply text-amber-300; }
+    :where(.dark) :is(.text-amber-800, .text-amber-900) { @apply text-amber-200; }
     :where(.dark) .text-purple-700 { @apply text-purple-300; }
     :where(.dark) .text-violet-600 { @apply text-violet-300; }
     :where(.dark) .border-red-200 { @apply border-red-900; }

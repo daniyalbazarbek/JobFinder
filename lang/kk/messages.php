@@ -4,7 +4,7 @@ return [
     'success' => 'Әрекет сәтті орындалды.',
     'error' => 'Қате орын алды.',
     'deleted' => ':name жойылды.',
-    'language' => 'Тіл', 'menu' => 'Мәзір',
+    'language' => 'Тіл', 'menu' => 'Мәзір', 'navigation' => 'Навигация', 'account' => 'Аккаунт',
     'languages' => ['ru' => 'Орысша', 'kk' => 'Қазақша', 'en' => 'Ағылшынша'],
     'footer_description' => 'Бос орындар сайтының оқу жобасы.',
     'help' => 'Көмек', 'contacts' => 'Байланыс', 'home_title' => 'JobFinder — жұмыс іздеу',
