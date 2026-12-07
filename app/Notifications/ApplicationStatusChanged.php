@@ -36,6 +36,8 @@ class ApplicationStatusChanged extends Notification
         $status = $this->application->status;
 
         return [
+            'kind' => 'application_status',
+            'title' => trans('notifications.application_status.title'),
             'application_id' => $this->application->id,
             'vacancy_id' => $vacancy?->id,
             'vacancy_title' => $vacancy?->title,

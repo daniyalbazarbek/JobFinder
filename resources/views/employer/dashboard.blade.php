@@ -3,7 +3,7 @@
 @section('title', __('dashboards.employer.title'))
 
 @section('content')
-    <div class="bg-[#f4f6f8]">
+    <div class="bg-slate-50">
         <section class="relative overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
             <div class="absolute inset-y-0 right-0 hidden w-1/3 opacity-20 lg:block"
                  style="background-image: linear-gradient(rgba(96, 165, 250, .28) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 165, 250, .28) 1px, transparent 1px); background-size: 32px 32px;"></div>
@@ -38,6 +38,36 @@
         </section>
 
         <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+            @php
+                $onboardingItems = [
+                    [
+                        'done' => auth('api')->user()->hasVerifiedEmail(),
+                        'label' => __('onboarding.verify_email'),
+                        'hint' => __('onboarding.verify_email_hint'),
+                        'url' => route('verification.notice'),
+                    ],
+                    [
+                        'done' => $company !== null && $companyCompletion >= 100,
+                        'label' => __('onboarding.company'),
+                        'hint' => __('onboarding.company_hint'),
+                        'url' => route('profile.edit').'#company',
+                    ],
+                    [
+                        'done' => $vacancies->isNotEmpty(),
+                        'label' => __('onboarding.first_vacancy'),
+                        'hint' => __('onboarding.first_vacancy_hint'),
+                        'url' => route('employer.vacancies.create'),
+                    ],
+                    [
+                        'done' => $applicationsCount > 0,
+                        'label' => __('onboarding.first_candidate'),
+                        'hint' => __('onboarding.first_candidate_hint'),
+                        'url' => route('employer.applications.index'),
+                    ],
+                ];
+            @endphp
+            @include('partials.onboarding', ['items' => $onboardingItems])
+
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">

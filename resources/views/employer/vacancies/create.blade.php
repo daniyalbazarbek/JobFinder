@@ -3,7 +3,7 @@
 @section('title', __('vacancies.create_title'))
 
 @section('content')
-    <div class="bg-[#f4f6f8]">
+    <div class="bg-slate-50">
         <section class="border-b border-slate-800 bg-slate-950 text-white">
             <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
                 <a href="{{ route('employer.dashboard') }}" class="text-sm font-semibold text-blue-300 transition hover:text-blue-200">{{ __('messages.back_to_dashboard') }}</a>

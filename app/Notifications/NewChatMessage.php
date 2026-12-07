@@ -43,6 +43,8 @@ class NewChatMessage extends Notification implements ShouldQueue
         $vacancy = $this->conversation->application?->vacancy;
 
         return [
+            'kind' => 'chat_message',
+            'title' => trans('notifications.new_message.title'),
             'conversation_id' => $this->conversation->id,
             'application_id' => $this->conversation->application_id,
             'sender_id' => $this->sender->id,

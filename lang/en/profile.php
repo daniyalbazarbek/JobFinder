@@ -26,7 +26,11 @@ return [
     'applications' => 'My applications',
     'notifications' => 'Notifications',
     'email_notifications' => 'Email notifications',
-    'email_notifications_label' => 'Notify me when an application status changes',
-    'email_notifications_hint' => 'The email will be sent to :email. In-app notifications stay enabled.',
+    'email_notifications_label' => 'Notify me about application statuses and new messages',
+    'email_notifications_hint' => 'Emails will be sent to :email. In-app notifications stay enabled.',
     'notifications_saved' => 'Notification settings saved.',
+    'email_verified' => 'Email verified',
+    'email_unverified' => 'Email not verified',
+    'email_unverified_hint' => 'Verify your address to receive notifications.',
+    'saved_email_check' => 'Saved. We sent a message to the new address — please verify it.',
 ];

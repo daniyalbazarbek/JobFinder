@@ -28,9 +28,9 @@
         @endif
 
         <div class="grid items-start gap-6 lg:grid-cols-2">
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <section id="personal" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold">{{ __('profile.personal') }}</h2>
-                <form action="{{ route('profile.update') }}" method="POST" class="mt-5 space-y-4">
+                <form action="{{ route('profile.update') }}" method="POST" class="mt-5 space-y-4" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
                     @method('PATCH')
                     @foreach (['name' => ['text', __('profile.name')], 'email' => ['email', __('auth.email')], 'phone' => ['tel', __('profile.phone')], 'avatar_url' => ['url', __('profile.avatar_url')]] as $field => [$type, $label])
@@ -44,6 +44,34 @@
                             @error($field)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
                     @endforeach
+                    <div class="rounded-xl border {{ $user->hasVerifiedEmail() ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50' }} p-4">
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if ($user->hasVerifiedEmail())
+                                <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6"/>
+                                    </svg>
+                                    {{ __('profile.email_verified') }}
+                                </span>
+                            @else
+                                <span class="text-sm font-semibold text-amber-900">{{ __('profile.email_unverified') }}</span>
+                                <span class="text-xs text-amber-800">{{ __('profile.email_unverified_hint') }}</span>
+                            @endif
+                        </div>
+                        @unless ($user->hasVerifiedEmail())
+                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                <form method="POST" action="{{ route('verification.send') }}" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
+                                    @csrf
+                                    <button class="rounded-lg bg-amber-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-800">
+                                        {{ __('release.resend') }}
+                                    </button>
+                                </form>
+                                <a href="{{ route('verification.notice') }}" class="text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-800">
+                                    {{ __('release.verify_details') }}
+                                </a>
+                            </div>
+                        @endunless
+                    </div>
                     <p class="text-xs text-slate-500">{{ __('profile.image_hint') }}</p>
                     <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">{{ __('profile.save') }}</button>
                 </form>
@@ -51,16 +79,19 @@
 
             <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <h2 class="text-lg font-bold">{{ __('profile.security') }}</h2>
-                <form action="{{ route('profile.password') }}" method="POST" class="mt-5 space-y-4">
+                <form action="{{ route('profile.password') }}" method="POST" class="mt-5 space-y-4" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
                     @method('PUT')
                     @foreach (['current_password' => __('profile.current_password'), 'password' => __('profile.new_password'), 'password_confirmation' => __('auth.confirm_password')] as $field => $label)
                         <div>
                             <label for="{{ $field }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ $label }}</label>
-                            <input id="{{ $field }}" name="{{ $field }}" type="password" required
-                                   autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}"
-                                   @if ($field !== 'current_password') minlength="8" @endif
-                                   class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                            <div class="relative">
+                                <input id="{{ $field }}" name="{{ $field }}" type="password" required
+                                       autocomplete="{{ $field === 'current_password' ? 'current-password' : 'new-password' }}"
+                                       @if ($field !== 'current_password') minlength="8" @endif
+                                       class="w-full rounded-xl border border-slate-300 px-3 py-2.5 pr-12 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100">
+                                <x-password-toggle :target="$field" />
+                            </div>
                             @error($field)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
                     @endforeach
@@ -69,32 +100,30 @@
                 </form>
             </section>
 
-            @if ($user->isApplicant())
-                <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
-                    <h2 class="text-lg font-bold">{{ __('profile.notifications') }}</h2>
-                    <form action="{{ route('profile.notifications') }}" method="POST" class="mt-5 space-y-4">
-                        @csrf
-                        @method('PATCH')
-                        <input type="hidden" name="email_notifications_enabled" value="0">
-                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                            <input type="checkbox" name="email_notifications_enabled" value="1"
-                                   @checked(old('email_notifications_enabled', $user->email_notifications_enabled))
-                                   class="mt-0.5 h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-200">
-                            <span>
-                                <span class="block text-sm font-semibold text-slate-900">{{ __('profile.email_notifications_label') }}</span>
-                                <span class="mt-1 block text-sm leading-6 text-slate-500">{{ __('profile.email_notifications_hint', ['email' => $user->email]) }}</span>
-                            </span>
-                        </label>
-                        @error('email_notifications_enabled')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-                        <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">{{ __('profile.save') }}</button>
-                    </form>
-                </section>
-            @endif
+            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
+                <h2 class="text-lg font-bold">{{ __('profile.notifications') }}</h2>
+                <form action="{{ route('profile.notifications') }}" method="POST" class="mt-5 space-y-4" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="email_notifications_enabled" value="0">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <input type="checkbox" name="email_notifications_enabled" value="1"
+                               @checked(old('email_notifications_enabled', $user->email_notifications_enabled))
+                               class="mt-0.5 h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-200">
+                        <span>
+                            <span class="block text-sm font-semibold text-slate-900">{{ __('profile.email_notifications_label') }}</span>
+                            <span class="mt-1 block text-sm leading-6 text-slate-500">{{ __('profile.email_notifications_hint', ['email' => $user->email]) }}</span>
+                        </span>
+                    </label>
+                    @error('email_notifications_enabled')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                    <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">{{ __('profile.save') }}</button>
+                </form>
+            </section>
 
             @if ($user->isEmployer())
                 <section id="company" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:col-span-2">
                     <h2 class="text-lg font-bold">{{ __('profile.company') }}</h2>
-                    <form action="{{ route('profile.company') }}" method="POST" class="mt-5 space-y-4">
+                    <form action="{{ route('profile.company') }}" method="POST" class="mt-5 space-y-4" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                         @csrf
                         @method('PATCH')
                         <div class="grid gap-4 sm:grid-cols-2">

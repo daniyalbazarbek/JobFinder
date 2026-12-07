@@ -71,6 +71,23 @@ class EmailVerificationTest extends TestCase
         $this->get($oldUrl)->assertForbidden();
     }
 
+    public function test_unverified_user_sees_the_verification_notice_page(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user, 'api')
+            ->get(route('verification.notice'))
+            ->assertOk()
+            ->assertSee($user->email)
+            ->assertSee(__('release.verify_notice_heading'));
+
+        $user->markEmailAsVerified();
+
+        $this->actingAs($user, 'api')
+            ->get(route('verification.notice'))
+            ->assertRedirect(route('dashboard'));
+    }
+
     private function verificationUrl(User $user, ?string $hash = null): string
     {
         return URL::temporarySignedRoute('verification.verify', now()->addHour(), [

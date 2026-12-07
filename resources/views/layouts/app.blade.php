@@ -19,6 +19,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+<a href="#main-content"
+   class="sr-only z-[100] rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
+    {{ __('messages.skip_to_content') }}
+</a>
 <header class="relative border-b border-slate-200 bg-white" data-mobile-nav>
     <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 sm:py-4">
         <a href="{{ route('home') }}" class="shrink-0 text-xl font-bold text-blue-600 sm:text-2xl">
@@ -26,13 +30,24 @@
         </a>
 
         <div class="hidden items-center gap-5 text-sm font-medium text-slate-700 lg:flex xl:gap-6">
-            <a href="{{ route('vacancies.index') }}" class="hover:text-blue-600">{{ __('vacancies.nav') }}</a>
-            <a href="{{ route('companies.index') }}" class="hover:text-blue-600">{{ __('companies.nav') }}</a>
+            @php($navClass = fn (bool $active) => $active ? 'text-blue-700 underline decoration-2 underline-offset-8' : 'hover:text-blue-600')
+            <a href="{{ route('vacancies.index') }}"
+               @if (request()->routeIs('vacancies.*')) aria-current="page" @endif
+               class="{{ $navClass(request()->routeIs('vacancies.*')) }}">{{ __('vacancies.nav') }}</a>
+            <a href="{{ route('companies.index') }}"
+               @if (request()->routeIs('companies.*')) aria-current="page" @endif
+               class="{{ $navClass(request()->routeIs('companies.*')) }}">{{ __('companies.nav') }}</a>
             @if (!auth('api')->check() || auth('api')->user()->isApplicant())
-                <a href="{{ route('favorites.index') }}" class="hover:text-blue-600">{{ __('favorites.nav') }}</a>
-                <a href="{{ route('resumes.create') }}" class="hover:text-blue-600">{{ __('resumes.create_action') }}</a>
+                <a href="{{ route('favorites.index') }}"
+                   @if (request()->routeIs('favorites.*')) aria-current="page" @endif
+                   class="{{ $navClass(request()->routeIs('favorites.*')) }}">{{ __('favorites.nav') }}</a>
+                <a href="{{ route('resumes.create') }}"
+                   @if (request()->routeIs('resumes.*')) aria-current="page" @endif
+                   class="{{ $navClass(request()->routeIs('resumes.*')) }}">{{ __('resumes.create_action') }}</a>
             @endif
-            <a href="{{ route('employers.index') }}" class="hover:text-blue-600">{{ __('employers.nav') }}</a>
+            <a href="{{ route('employers.index') }}"
+               @if (request()->routeIs('employers.*')) aria-current="page" @endif
+               class="{{ $navClass(request()->routeIs('employers.*')) }}">{{ __('employers.nav') }}</a>
         </div>
 
         <div class="hidden min-w-0 items-center gap-3 lg:flex">
@@ -94,13 +109,24 @@
     <div id="mobile-navigation" data-mobile-nav-menu class="hidden border-t border-slate-200 bg-white px-4 pb-5 pt-3 shadow-lg lg:hidden">
         <div class="mx-auto max-w-7xl">
             <div class="grid gap-1 text-sm font-medium text-slate-700">
-                <a href="{{ route('vacancies.index') }}" class="rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-blue-600">{{ __('vacancies.nav') }}</a>
-                <a href="{{ route('companies.index') }}" class="rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-blue-600">{{ __('companies.nav') }}</a>
+                @php($mobileNavClass = fn (bool $active) => $active ? 'bg-blue-50 text-blue-700' : 'hover:bg-slate-50 hover:text-blue-600')
+                <a href="{{ route('vacancies.index') }}"
+                   @if (request()->routeIs('vacancies.*')) aria-current="page" @endif
+                   class="rounded-xl px-3 py-3 {{ $mobileNavClass(request()->routeIs('vacancies.*')) }}">{{ __('vacancies.nav') }}</a>
+                <a href="{{ route('companies.index') }}"
+                   @if (request()->routeIs('companies.*')) aria-current="page" @endif
+                   class="rounded-xl px-3 py-3 {{ $mobileNavClass(request()->routeIs('companies.*')) }}">{{ __('companies.nav') }}</a>
                 @if (!auth('api')->check() || auth('api')->user()->isApplicant())
-                    <a href="{{ route('favorites.index') }}" class="rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-blue-600">{{ __('favorites.nav') }}</a>
-                    <a href="{{ route('resumes.create') }}" class="rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-blue-600">{{ __('resumes.create_action') }}</a>
+                    <a href="{{ route('favorites.index') }}"
+                       @if (request()->routeIs('favorites.*')) aria-current="page" @endif
+                       class="rounded-xl px-3 py-3 {{ $mobileNavClass(request()->routeIs('favorites.*')) }}">{{ __('favorites.nav') }}</a>
+                    <a href="{{ route('resumes.create') }}"
+                       @if (request()->routeIs('resumes.*')) aria-current="page" @endif
+                       class="rounded-xl px-3 py-3 {{ $mobileNavClass(request()->routeIs('resumes.*')) }}">{{ __('resumes.create_action') }}</a>
                 @endif
-                <a href="{{ route('employers.index') }}" class="rounded-xl px-3 py-3 hover:bg-slate-50 hover:text-blue-600">{{ __('employers.nav') }}</a>
+                <a href="{{ route('employers.index') }}"
+                   @if (request()->routeIs('employers.*')) aria-current="page" @endif
+                   class="rounded-xl px-3 py-3 {{ $mobileNavClass(request()->routeIs('employers.*')) }}">{{ __('employers.nav') }}</a>
             </div>
 
             <div class="mt-3 border-t border-slate-100 pt-3">
@@ -151,27 +177,41 @@
     </div>
 </header>
 
-<main class="min-w-0 flex-1">
+<main id="main-content" class="min-w-0 flex-1">
     @auth('api')
         @if (! auth('api')->user()->hasVerifiedEmail())
             <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
-                <div class="flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-                    <p>{{ __('release.verify_hint') }}</p>
-                    <form method="POST" action="{{ route('verification.send') }}">
-                        @csrf
-                        <button class="font-semibold underline">{{ __('release.resend') }}</button>
-                    </form>
+                <div class="flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex min-w-0 items-start gap-3">
+                        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 10.4 13a2.7 2.7 0 0 0 3.2 0L21 7.5M5.5 19h13a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 18.5 5h-13A2.5 2.5 0 0 0 3 7.5v9A2.5 2.5 0 0 0 5.5 19Z"/>
+                            </svg>
+                        </span>
+                        <div class="min-w-0">
+                            <p class="font-semibold">{{ __('release.verify_title') }}</p>
+                            <p class="mt-0.5 break-words leading-6 text-amber-800">
+                                {{ __('release.verify_hint_email', ['email' => auth('api')->user()->email]) }}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex shrink-0 flex-wrap items-center gap-2">
+                        <form method="POST" action="{{ route('verification.send') }}" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
+                            @csrf
+                            <button class="rounded-lg bg-amber-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-amber-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+                                {{ __('release.resend') }}
+                            </button>
+                        </form>
+                        <a href="{{ route('verification.notice') }}"
+                           class="rounded-lg border border-amber-300 bg-white/60 px-3 py-2 text-xs font-semibold text-amber-900 transition hover:bg-white">
+                            {{ __('release.verify_details') }}
+                        </a>
+                    </div>
                 </div>
             </div>
         @endif
     @endauth
-    @if (session('success') || session('error'))
-        <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
-            <div class="rounded-xl border px-4 py-3 text-sm font-semibold {{ session('success') ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700' }}">
-                {{ session('success') ?? session('error') }}
-            </div>
-        </div>
-    @endif
+    <x-flash />
     @yield('content')
 </main>
 

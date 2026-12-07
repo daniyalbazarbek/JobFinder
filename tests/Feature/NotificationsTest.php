@@ -72,7 +72,7 @@ class NotificationsTest extends TestCase
         $this->actingAs($applicant, 'api')
             ->patch(route('notifications.read', $notificationId))
             ->assertRedirect()
-            ->assertSessionHas('status', trans('notifications.marked_read'));
+            ->assertSessionHas('success', trans('notifications.marked_read'));
 
         $this->assertDatabaseMissing('notifications', [
             'id' => $notificationId,
@@ -92,7 +92,7 @@ class NotificationsTest extends TestCase
         $this->actingAs($applicant, 'api')
             ->post(route('notifications.read-all'))
             ->assertRedirect()
-            ->assertSessionHas('status', trans('notifications.marked_all_read'));
+            ->assertSessionHas('success', trans('notifications.marked_all_read'));
 
         $this->assertSame(0, $applicant->unreadNotifications()->count());
     }
@@ -112,6 +112,92 @@ class NotificationsTest extends TestCase
         $this->actingAs($other, 'api')
             ->patch(route('notifications.read', $notificationId))
             ->assertNotFound();
+    }
+
+    public function test_notifications_can_be_filtered_by_unread_status(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('employer.applications.status', $application), [
+                'status' => ApplicationStatus::Reviewed->value,
+            ]);
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('employer.applications.status', $application), [
+                'status' => ApplicationStatus::Accepted->value,
+            ]);
+
+        $first = $applicant->notifications()->oldest()->firstOrFail();
+        $applicant->notifications()->whereKey($first->id)->update(['read_at' => now()]);
+
+        $response = $this->actingAs($applicant, 'api')
+            ->get(route('notifications.index', ['filter' => 'unread']))
+            ->assertOk();
+
+        $this->assertSame(1, substr_count($response->getContent(), 'data-notification-id'));
+    }
+
+    public function test_recent_notifications_endpoint_returns_unread_count_and_items(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('employer.applications.status', $application), [
+                'status' => ApplicationStatus::Accepted->value,
+            ]);
+
+        $this->actingAs($applicant, 'api')
+            ->getJson(route('notifications.recent'))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 1)
+            ->assertJsonPath('notifications.0.kind', 'application_status')
+            ->assertJsonPath('notifications.0.read', false);
+    }
+
+    public function test_unread_count_endpoint_returns_the_number(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('employer.applications.status', $application), [
+                'status' => ApplicationStatus::Accepted->value,
+            ]);
+
+        $this->actingAs($applicant, 'api')
+            ->getJson(route('notifications.unread-count'))
+            ->assertOk()
+            ->assertJsonPath('count', 1);
+    }
+
+    public function test_opening_a_notification_marks_it_read_and_redirects_to_its_url(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('employer.applications.status', $application), [
+                'status' => ApplicationStatus::Accepted->value,
+            ]);
+
+        $notification = $applicant->notifications()->firstOrFail();
+
+        $this->actingAs($applicant, 'api')
+            ->get(route('notifications.open', $notification->id))
+            ->assertRedirect(route('applicant.dashboard').'#applications');
+
+        $this->assertNotNull($notification->fresh()->read_at);
+    }
+
+    public function test_employer_can_manage_email_notification_preferences(): void
+    {
+        $employer = User::factory()->employer()->create(['email_notifications_enabled' => true]);
+
+        $this->actingAs($employer, 'api')
+            ->patch(route('profile.notifications'), ['email_notifications_enabled' => '0'])
+            ->assertRedirect(route('profile.edit'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($employer->fresh()->email_notifications_enabled);
     }
 
     public function test_unread_badge_is_rendered_in_the_layout(): void

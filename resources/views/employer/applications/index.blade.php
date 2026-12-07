@@ -26,18 +26,6 @@
         </section>
 
         <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-            @if (session('status'))
-                <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            @if (session('error'))
-                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-800">
-                    {{ session('error') }}
-                </div>
-            @endif
-
             @if ($applications->isEmpty())
                 <div class="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
                     <h2 class="text-2xl font-bold text-slate-950">{{ __('applications.none') }}</h2>

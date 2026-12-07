@@ -32,9 +32,14 @@ class ProfileController extends Controller
 
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
+        $emailChanged = $request->user()->email !== $request->validated('email');
+
         $this->users->updateProfile($request->user(), $request->validated());
 
-        return redirect()->route('profile.edit')->with('success', __('profile.saved'));
+        return redirect()->route('profile.edit')->with(
+            'success',
+            $emailChanged ? __('profile.saved_email_check') : __('profile.saved'),
+        );
     }
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse

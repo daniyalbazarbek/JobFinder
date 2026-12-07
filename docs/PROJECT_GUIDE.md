@@ -450,6 +450,7 @@ erDiagram
 | `GET` | `/vacancies/{vacancy}` | Карточка активной вакансии |
 | `GET` | `/companies` | Каталог компаний |
 | `GET` | `/employers` | Информационная страница для работодателей |
+| `GET` | `/help`, `/contacts`, `/terms` | Информационные страницы |
 
 ### Маршруты для гостей
 
@@ -476,6 +477,14 @@ erDiagram
 | `GET` | `/messages/{conversation}/feed` | Новые сообщения для AJAX-опроса |
 | `GET` | `/messages/{conversation}/history` | Более ранние сообщения |
 | `GET` | `/applications/{application}/chat` | Начать или открыть чат по отклику |
+| `GET` | `/notifications` | Центр уведомлений (`?filter=unread`) |
+| `GET` | `/notifications/recent` | Последние уведомления для колокольчика |
+| `GET` | `/notifications/unread-count` | Счётчик непрочитанных |
+| `GET` | `/notifications/{notification}/open` | Отметить прочитанным и перейти по ссылке |
+| `PATCH` | `/notifications/{notification}/read` | Отметить уведомление прочитанным |
+| `POST` | `/notifications/read-all` | Прочитать все уведомления |
+| `GET` | `/email/verify` | Страница подтверждения email |
+| `POST` | `/email/verification-notification` | Повторно отправить письмо подтверждения |
 
 ### Маршруты работодателя
 

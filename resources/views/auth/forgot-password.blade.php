@@ -24,13 +24,7 @@
                     </p>
                 </div>
 
-                @if (session('status'))
-                    <div class="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
-                        {{ session('status') }}
-                    </div>
-                @endif
-
-                <form action="{{ route('password.email') }}" method="POST" class="mt-8 space-y-5">
+                <form action="{{ route('password.email') }}" method="POST" class="mt-8 space-y-5" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
                     <div>
                         <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.email') }}</label>

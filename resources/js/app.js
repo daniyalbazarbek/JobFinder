@@ -5,6 +5,9 @@ import './resume-autofill';
 import './resume-sections';
 import './chat';
 import './chat-badge';
+import './flash';
+import './notifications';
+import './forms';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 
@@ -133,5 +136,26 @@ if (applyModal && applyModalOpen && applyModalClose) {
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !applyModal.classList.contains('hidden')) closeModal();
+    });
+
+    applyModal.addEventListener('keydown', (event) => {
+        if (event.key !== 'Tab' || applyModal.classList.contains('hidden')) return;
+
+        const focusable = Array.from(applyModal.querySelectorAll(
+            'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((element) => element.offsetParent !== null);
+
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
     });
 }

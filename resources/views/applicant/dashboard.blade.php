@@ -4,13 +4,6 @@
 
 @section('content')
     <div class="bg-slate-50">
-        @if (session('status'))
-            <div class="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
-                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
-                    {{ session('status') }}
-                </div>
-            </div>
-        @endif
         <section class="relative overflow-hidden bg-slate-950 text-white">
             <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-500/20 blur-3xl"></div>
             <div class="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"></div>
@@ -44,6 +37,30 @@
         </section>
 
         <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+            @php
+                $onboardingItems = [
+                    [
+                        'done' => auth('api')->user()->hasVerifiedEmail(),
+                        'label' => __('onboarding.verify_email'),
+                        'hint' => __('onboarding.verify_email_hint'),
+                        'url' => route('verification.notice'),
+                    ],
+                    [
+                        'done' => $resume !== null,
+                        'label' => __('onboarding.resume'),
+                        'hint' => __('onboarding.resume_hint'),
+                        'url' => $resume ? route('resumes.edit', $resume) : route('resumes.create'),
+                    ],
+                    [
+                        'done' => $applications->isNotEmpty(),
+                        'label' => __('onboarding.first_application'),
+                        'hint' => __('onboarding.first_application_hint'),
+                        'url' => route('vacancies.index'),
+                    ],
+                ];
+            @endphp
+            @include('partials.onboarding', ['items' => $onboardingItems])
+
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-start justify-between">

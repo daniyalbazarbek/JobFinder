@@ -26,7 +26,11 @@ return [
     'applications' => 'Менің өтінімдерім',
     'notifications' => 'Хабарламалар',
     'email_notifications' => 'Email-хабарламалар',
-    'email_notifications_label' => 'Өтініш мәртебесі өзгергенде хабарлау',
-    'email_notifications_hint' => 'Хат :email мекенжайына жіберіледі. Жеке кабинеттегі хабарламалар қосылып қалады.',
+    'email_notifications_label' => 'Өтініш мәртебелері мен жаңа хабарламалар туралы хабарлау',
+    'email_notifications_hint' => 'Хаттар :email мекенжайына жіберіледі. Жеке кабинеттегі хабарламалар қосылып қалады.',
     'notifications_saved' => 'Хабарлама баптаулары сақталды.',
+    'email_verified' => 'Email расталған',
+    'email_unverified' => 'Email расталмаған',
+    'email_unverified_hint' => 'Хабарламаларды алу үшін мекенжайды растаңыз.',
+    'saved_email_check' => 'Сақталды. Жаңа мекенжайға хат жібердік — оны растаңыз.',
 ];

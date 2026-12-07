@@ -15,12 +15,6 @@
         </section>
 
         <section class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-            @if (session('status'))
-                <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">
-                    {{ session('status') }}
-                </div>
-            @endif
-
             @if ($conversations->isEmpty())
                 <div class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">

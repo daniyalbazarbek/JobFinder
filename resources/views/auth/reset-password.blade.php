@@ -22,7 +22,7 @@
                     <p class="mt-3 leading-7 text-slate-500">{{ __('auth.reset_password_description') }}</p>
                 </div>
 
-                <form action="{{ route('password.store') }}" method="POST" class="mt-8 space-y-5">
+                <form action="{{ route('password.store') }}" method="POST" class="mt-8 space-y-5" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}">
 
@@ -38,8 +38,11 @@
 
                     <div>
                         <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.new_password') }}</label>
-                        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8"
-                               class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('password') border-red-300 @enderror">
+                        <div class="relative">
+                            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-12 text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('password') border-red-300 @enderror">
+                            <x-password-toggle target="password" />
+                        </div>
                         <p class="mt-1 text-xs text-slate-400">{{ __('auth.password_min') }}</p>
                         @error('password')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -48,8 +51,11 @@
 
                     <div>
                         <label for="password_confirmation" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.confirm_password') }}</label>
-                        <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="8"
-                               class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100">
+                        <div class="relative">
+                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="8"
+                                   class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-12 text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100">
+                            <x-password-toggle target="password_confirmation" />
+                        </div>
                     </div>
 
                     <button type="submit" class="w-full rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">

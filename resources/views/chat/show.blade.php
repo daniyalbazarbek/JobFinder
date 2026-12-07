@@ -79,12 +79,6 @@
                             </div>
                         </header>
 
-                        @if (session('status'))
-                            <div class="border-b border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-800 sm:px-6">
-                                {{ session('status') }}
-                            </div>
-                        @endif
-
                         @if ($hasOlderMessages)
                             <div class="border-b border-slate-100 bg-white px-4 py-2 text-center sm:px-6">
                                 <button type="button" data-chat-history
