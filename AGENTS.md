@@ -2,7 +2,7 @@
 
 ## Stack And Entrypoints
 
-- This is Laravel 11 on PHP 8.2+, with Blade/Tailwind/Vite and JWT auth (`tymon/jwt-auth`).
+- This is Laravel 12 on PHP 8.2+, with Blade/Tailwind/Vite and JWT auth (`tymon/jwt-auth`).
 - `routes/web.php` and `routes/api.php` are separate delivery layers over shared services. API routes receive Laravel's automatic `/api` prefix.
 - Vite entrypoints are `resources/css/app.css` and `resources/js/app.js`.
 - Repository interfaces are bound to Eloquent implementations in `app/Providers/AppServiceProvider.php`; update that provider when adding an interface.

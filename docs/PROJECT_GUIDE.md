@@ -170,7 +170,7 @@ API-регистрация принимает только поля пользо
 ### Backend
 
 - PHP 8.2 или новее;
-- Laravel 11;
+- Laravel 12;
 - Eloquent ORM;
 - `tymon/jwt-auth` для JWT;
 - Laravel Sanctum установлен как зависимость, но не используется как основной механизм аутентификации;
@@ -926,13 +926,14 @@ QUEUE_CONNECTION=database
 
 ### Redis и Memcached
 
-Стандартные переменные присутствуют, но соответствующих сервисов в `docker-compose.yml` нет. Текущая конфигурация использует MySQL для cache, session и queue.
+Стандартные переменные присутствуют. Текущая конфигурация использует MySQL для cache, session и queue. Сервис `worker` в `docker-compose.yml` запускает `php artisan queue:work`, поэтому уведомления чата, поставленные в очередь, отправляются автоматически.
 
 ## Docker-инфраструктура
 
 | Сервис | Образ | Назначение | Порт |
 |---|---|---|---|
 | `app` | Собственный PHP 8.3 FPM | Laravel, Artisan, Composer | Внутренний FPM |
+| `worker` | Собственный PHP 8.3 FPM | `php artisan queue:work` для писем и очередей | Нет |
 | `nginx` | `nginx:alpine` | HTTP server | `8000:80` |
 | `mysql` | `mysql:8.0` | Основная БД | `3306:3306` |
 | `node` | `node:22-alpine` | npm и Vite, профиль `tools` | Нет |
@@ -1049,6 +1050,16 @@ docker compose exec -T app php artisan test tests/Feature/Api/ApplicationTest.ph
 ```
 
 `make test` не перенаправляет дополнительные аргументы, поэтому для одного файла или фильтра используйте `docker compose exec`.
+
+Дополнительные проверки:
+
+```bash
+vendor/bin/pint --test          # стиль кода
+vendor/bin/phpstan analyse      # статический анализ (Larastan, с baseline)
+composer audit                  # уязвимости зависимостей
+```
+
+В GitLab CI (`.gitlab-ci.yml`) автоматически запускаются тесты, Pint, PHPStan, `composer audit` и сборка frontend-ассетов.
 
 ### Текущее покрытие
 

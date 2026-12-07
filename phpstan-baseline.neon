@@ -1,0 +1,793 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Commands/CleanDemoCatalog.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Vacancy\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Console/Commands/CleanDemoCatalog.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Resume\:\:\$has_file\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Api/ResumeController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_if expects bool, App\\Models\\Resume\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/ResumeController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Company\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Api/VacancyController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Web/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ConversationController.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: array\<string, mixed\>, Closure\(App\\Models\\Message\)\: array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Web/ConversationController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Web/ConversationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Resume\:\:\$has_file\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ResumeController.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Http/Middleware/EnsureUserHasRole.php
+
+		-
+			message: '#^Match expression does not handle remaining values\: ''applicant''\|''employer''$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Http/Middleware/RedirectToRoleDashboard.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$logo_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyResource\:\:\$website\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$city\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$educations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$expected_salary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$experience_years\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$experiences\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$file_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$has_file\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$skills\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$avatar_url\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$email_verified_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\UserResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/UserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$company_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$employment_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$salary_from\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$salary_to\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Method App\\Models\\Conversation\:\:counterpartFor\(\) should return App\\Models\\User\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 2
+			path: app/Models/Conversation.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Notifications/ApplicationStatusChanged.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$vacancy\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Notifications/NewChatMessage.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/NewChatMessage.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/ApplicationPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/VacancyPolicy.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\ApplicationRepository\:\:findForUserAndVacancy\(\) should return App\\Models\\Application\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/ApplicationRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\CompanyRepository\:\:findCompanyForUser\(\) should return App\\Models\\Company\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/CompanyRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\CompanyRepository\:\:firstOrCreateForUser\(\) should return App\\Models\\Company but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/CompanyRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\ConversationRepository\:\:findForApplication\(\) should return App\\Models\\Conversation\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/ConversationRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\ConversationRepository\:\:firstOrCreateForApplication\(\) should return App\\Models\\Conversation but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/ConversationRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\FavoriteRepository\:\:createFavorite\(\) should return App\\Models\\Favorite but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/FavoriteRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\MessageRepository\:\:createInConversation\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/MessageRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\ResumeRepository\:\:findResumeForUser\(\) should return App\\Models\\Resume\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/ResumeRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\StatefulGuard\:\:factory\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/Jwt/JwtAuthRepository.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\StatefulGuard\:\:refresh\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Repositories/Jwt/JwtAuthRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Jwt\\JwtAuthRepository\:\:attempt\(\) should return string\|null but returns true\|null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Jwt/JwtAuthRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Jwt\\JwtAuthRepository\:\:login\(\) should return string but returns null\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Jwt/JwtAuthRepository.php
+
+		-
+			message: '#^Result of method Illuminate\\Contracts\\Auth\\StatefulGuard\:\:login\(\) \(void\) is used\.$#'
+			identifier: method.void
+			count: 1
+			path: app/Repositories/Jwt/JwtAuthRepository.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:applicationExistsForUserAndVacancy\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:findForUserAndVacancy\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getApplicationsForApplicant\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getApplicationsForCompany\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Method App\\Services\\ApplicationService\:\:submitApplication\(\) should return App\\Models\\Application\|null but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Method App\\Services\\ApplicationService\:\:updateApplicationStatus\(\) should return App\\Models\\Application but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Parameter \#1 \$application of class App\\Notifications\\ApplicationStatusChanged constructor expects App\\Models\\Application, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ApplicationService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Assistant/AssistantService.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Assistant/AssistantService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>matchedSkills" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Assistant/AssistantService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Assistant/VacancyContextBuilder.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Assistant/VacancyContextBuilder.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Assistant/VacancyContextBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(Illuminate\\Database\\Eloquent\\Model\)\: mixed\)\|null, Closure\(App\\Models\\Vacancy\)\: array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Assistant/VacancyContextBuilder.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:findCompanyForUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/CompanyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:firstOrCreateForUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/CompanyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getCompaniesWithVacancyCounts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/CompanyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:paginateWithVacancyCounts\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/CompanyService.php
+
+		-
+			message: '#^Method App\\Services\\CompanyService\:\:updateCompanyDetails\(\) should return App\\Models\\Company but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/CompanyService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ConversationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:findResumeForUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:paginateActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:resumeExistsForUser\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Method App\\Services\\ResumeService\:\:createResumeForUser\(\) should return App\\Models\\Resume but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Method App\\Services\\ResumeService\:\:updateResume\(\) should return App\\Models\\Resume but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Parameter \#1 \$resume of method App\\Repositories\\Interfaces\\ResumeSectionRepositoryInterface\:\:syncForResume\(\) expects App\\Models\\Resume, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Parameter \#1 \$resume of method App\\Services\\ResumeService\:\:attachResumeFile\(\) expects App\\Models\\Resume, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Parameter \#1 \$resume of method App\\Services\\ResumeService\:\:deleteResumeFile\(\) expects App\\Models\\Resume, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:sendEmailVerificationNotification\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Method App\\Services\\UserService\:\:changePassword\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Method App\\Services\\UserService\:\:updateNotificationPreferences\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Method App\\Services\\UserService\:\:updateProfile\(\) should return App\\Models\\User but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/UserService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: \(App\\Services\\Recommendations\\VacancyMatch\|null\), Closure\(App\\Models\\Vacancy\)\: \(App\\Services\\Recommendations\\VacancyMatch\|null\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/VacancyRecommendationService.php
+
+		-
+			message: '#^Parameter \#1 \$skills of method App\\Services\\VacancyRecommendationService\:\:normalizeSkills\(\) expects array\<int, string\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/VacancyRecommendationService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getActiveVacancies\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getActiveVacanciesForCompany\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getLatestVacancies\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getVacanciesForCompany\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:hasApplications\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:paginateActiveVacancies\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Method App\\Services\\VacancyService\:\:createVacancyForCompany\(\) should return App\\Models\\Vacancy but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Method App\\Services\\VacancyService\:\:setVacancyAvailability\(\) should return App\\Models\\Vacancy but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Method App\\Services\\VacancyService\:\:updateVacancy\(\) should return App\\Models\\Vacancy but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/VacancyService.php

@@ -11,7 +11,7 @@
     "require": {
         "php": "^8.2",
         "dedoc/scramble": "^0.13.28",
-        "laravel/framework": "^11.31",
+        "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.9",
         "tymon/jwt-auth": "^2.3"
@@ -19,6 +19,7 @@
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "fruitcake/laravel-debugbar": "^4.3",
+        "larastan/larastan": "^3.16",
         "laravel/pail": "^1.1",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
@@ -39,6 +40,9 @@
         }
     },
     "scripts": {
+        "test": "@php artisan test",
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --no-progress",
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
