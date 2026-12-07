@@ -2,36 +2,65 @@
 
 ## Stack And Entrypoints
 
-- This is Laravel 12 on PHP 8.2+, with Blade/Tailwind/Vite and JWT auth (`tymon/jwt-auth`).
-- `routes/web.php` and `routes/api.php` are separate delivery layers over shared services. API routes receive Laravel's automatic `/api` prefix.
-- Vite entrypoints are `resources/css/app.css` and `resources/js/app.js`.
-- Repository interfaces are bound to Eloquent implementations in `app/Providers/AppServiceProvider.php`; update that provider when adding an interface.
+- Laravel 12 on PHP 8.2+ (Docker uses PHP 8.3), Blade + Tailwind + Vite, JWT auth via `tymon/jwt-auth`.
+- `routes/web.php` and `routes/api.php` are separate transport layers over the same services; API routes get Laravel's `/api` prefix.
+- Vite entrypoints: `resources/css/app.css` and `resources/js/app.js`.
+- Bind repository interfaces to Eloquent implementations in `app/Providers/AppServiceProvider.php`; add the binding when creating an interface.
 
-## Setup And Commands
+## Commands
 
-- Preferred full setup: `./setup.sh` or `make setup`. Both build `app`, `nginx`, and MySQL containers, migrate/seed, configure JWT, and build frontend assets. The app is then at `http://localhost:8000`.
-- Start/stop existing containers with `make up` / `make down`; inspect them with `make ps` and `make logs`.
-- Run the full suite locally with `php artisan test`, or in Docker with `make test`.
-- Run one file with `php artisan test tests/Feature/Api/ApplicationTest.php`; run one test with `php artisan test --filter=test_name`. In Docker, use `docker compose exec -T app php artisan test ...` because `make test` does not forward arguments.
-- Format changed PHP with `vendor/bin/pint <files>` and verify with `vendor/bin/pint --test <files>`.
-- Build frontend assets with `npm run build` locally or `make npm-build` in Docker. There is no configured JS lint or typecheck script.
+- Full local suite: `php artisan test`. In Docker: `make test` (does not forward arguments) or `docker compose exec -T app php artisan test ...`.
+- One file: `php artisan test tests/Feature/Api/ApplicationTest.php`; one test: `php artisan test --filter=test_name`.
+- Style: `vendor/bin/pint <files>`; verify with `vendor/bin/pint --test`.
+- Static analysis: `composer analyse` (`phpstan.neon` + baseline). Keep new code free of new PHPStan errors.
+- Dependency audit: `composer audit`; CI expects no advisories.
+- Frontend: `npm run build` locally or `make npm-build` in Docker. There is no JS lint/typecheck script.
+- Preferred setup: `./setup.sh` or `make setup`; starts Docker, migrates/seeds, configures JWT and builds assets. App: `http://localhost:8000`.
+- Run Artisan migrations from Docker (`make migrate`) when `.env` uses `DB_HOST=mysql`; host PHP cannot resolve that hostname.
 
-## Test Environment
+## Tests
 
-- `phpunit.xml` forces SQLite `:memory:`, synchronous queues, array cache/session/mail, and a test JWT secret; tests do not require the Docker MySQL service.
-- API authentication tests must use the `api` guard, for example `actingAs($user, 'api')`.
-- Use `RefreshDatabase` for feature tests that write data; factories encode ownership relationships such as an application's resume belonging to its applicant.
+- `phpunit.xml` forces SQLite `:memory:`, array cache/session/mail, synchronous queue and a test JWT secret; MySQL is not needed.
+- API auth tests must use the `api` guard: `actingAs($user, 'api')`.
+- Use `RefreshDatabase` for feature tests that write; factories encode ownership (e.g. application resume belongs to applicant).
+- Tests exercise Blade views; after changing views run `php artisan view:cache`/`view:clear` or a test to catch compile errors.
+- Do not run `php artisan test` on the production server: cached config points tests at the production DB and session driver.
 
-## Architecture Boundaries
+## Architecture And Domain Rules
 
-- Keep the project convention `Controller -> concrete domain Service -> Repository`. Web and API controllers should share the same business use cases rather than duplicate rules.
-- Controllers own FormRequest input, policy authorization, Resources/Views, HTTP status codes, redirects, cookies, and flash messages. Services must not accept `Request` objects or call `abort()`, redirect, or build responses.
-- Put business rules and server-controlled ownership/defaults in specifically named service methods. Do not use inherited `BaseService::create()`, `update()`, or `all()` when an aggregate needs scoping, ownership, immutable foreign keys, status transitions, or defaults.
-- Put Eloquent query construction in repositories and add the method to its interface. Route-bound models are already loaded; do not re-query them merely to preserve layering.
-- Keep explicit domain names such as `submitApplication()`, `getApplicationsForEmployer()`, and `createVacancyForCompany()`. Do not restore a generic no-op `show()` to `BaseService` or `BaseRepository`; use a concrete detail method when the controller-to-service boundary is required.
-- Use backed enums from `app/Enums` for roles, statuses, and employment types instead of raw strings.
+- Keep `Controller -> concrete domain Service -> Repository`. Controllers own FormRequests, policies, views/Resources, status codes, redirects and flash; services must not accept `Request` or call `abort()`/redirect.
+- Do not use inherited `BaseService::create()/update()/all()` for aggregates needing scoping, ownership, immutable foreign keys, status transitions or defaults; use named service methods (e.g. `submitApplication()`, `createVacancyForCompany()`).
+- Put Eloquent query construction in repositories and add methods to their interfaces. Route-bound models are already loaded; do not re-query just for layering.
+- Use backed enums in `app/Enums` for roles, statuses, employment/opportunity types and vacancy sources, not raw strings.
+- `Vacancy` uses soft deletes and slug route binding; application/vacancy lookups often need `withTrashed()`.
+- Chat is tied to an application: one `Conversation` per `application_id`; only the applicant/company owner may access it. Chat opens after applying, not before.
+- `Vacancy` has `opportunity_type` (`job`/`internship`); internships carry duration, stipend, deadline, study year/program, seats, remote and language fields.
+- `Resume` has optional academic fields (`university`, `study_program`, `study_year`, `gpa`, `academic_interests`, `languages`, `availability`, `open_to_offers`). `open_to_offers` controls visibility in the employer student directory and invitations.
+- Recommendations use `VacancyRecommendationService`; internships weight academic profile, program, city/remote and language in addition to skills. Preserve match explanations/reasons when changing scoring.
+- External vacancies (`source=hh`, `is_external=true`) are read-only: `company_id` is nullable, use `displayCompanyName()`, and render `x-vacancy-company-avatar`. Do not allow local applications, chat or employer management for them.
+- `HhRssVacancyImporter` imports public hh.kz RSS (no token), deduplicates by `(source, external_id)` and only archives with `--prune`. RSS queries yield ~20 items each; do not assume pagination.
+- Scheduler runs `vacancies:import-hh-rss` hourly when `HH_RSS_ENABLED=true`; queue worker is required for queued mail notifications.
 
-## Authentication Quirk
+## Auth And Security
 
-- The default and only configured auth guard is `api` with the JWT driver, including Web routes. `UseJwtCookie` copies the Web JWT cookie into the `Authorization` header before authentication; do not introduce assumptions about Laravel's default session-based `web` guard.
-- Access control is split between `auth:api`, the `role:employer|applicant` middleware, and model policies. Preserve all three boundaries when changing routes or controllers.
+- The only configured guard is `api` with JWT, including Web routes. `UseJwtCookie` copies the JWT cookie into `Authorization`; do not assume Laravel's session `web` guard.
+- Access control combines `auth:api`, `role:employer|applicant` middleware and model policies. Preserve all three when changing routes/controllers.
+- API application endpoints are scoped to the employer's company; `ApplicationPolicy::view` and `updateStatus` must stay enforced. Never return `ApplicationService::all()` to employers.
+- Student directory/invitations: only employers with an active company may browse students with `open_to_offers`; invitations are unique per vacancy/student and notify the student. Chat still requires an application.
+- `VacancyPolicy`/`ApplicationPolicy` must null-safe `company` for external vacancies.
+
+## Localization And UI
+
+- All user-facing copy needs `ru`, `kk`, and `en` translations. Update all three when adding keys.
+- `layouts.app` is composed with unread notification/message counters; chat and bell use JSON endpoints and polling. Preserve the `data-*` hooks used by `resources/js/*` and tests.
+- Header switches to mobile navigation below `xl` (1280px); the main desktop nav is for `xl+`.
+- Vite `public/build` is ignored; production deploy rebuilds it. If you pull manually, run `make npm-build` so the manifest points at current assets.
+
+## Deploy And Operations
+
+- Production uses `docker-compose.prod.yml`, `deploy/setup.sh`, `deploy/update.sh` and Docker Compose; services include `app`, `nginx`, `mysql`, `worker`, `scheduler`.
+- Current production host is `sduapp.pp.ua`; TLS config lives in `docker-compose.prod.yml` + `docker/nginx/prod.conf` and expects certs under `/etc/letsencrypt/live/sduapp.pp.ua`. Adjust domain/cert paths if reusing on another host.
+- `.env` on the server must be readable by `www-data` (`chmod 644`), not `600`; `APP_DEBUG=false`.
+- Normal deploy: `git pull && ./deploy/update.sh`. `--seed` can add/overwrite demo data — avoid on production unless intended. `--import-hh` imports RSS vacancies.
+- `deploy/update.sh` rebuilds assets only when it detects frontend changes from `git pull`; manually pulled frontend changes need `make npm-build`.
+- Before migrating production, back up MySQL (`hh-backup.sh` or `mysqldump --no-tablespaces`) and verify with `docker compose -f docker-compose.prod.yml ps` and an HTTP check.
