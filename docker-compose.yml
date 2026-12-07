@@ -17,6 +17,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: laravel_worker
     working_dir: /var/www
+    restart: unless-stopped
     command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
     volumes:
       - .:/var/www
