@@ -140,7 +140,7 @@ def traceability(stories):
             s.get("story_title", ""),
             f"US{number}QATest",
             AUTOMATED_COVERAGE.get(int(number), "Feature tests / manual QA"),
-            s.get("Status", ""),
+            "Completed" if s.get("Status") == "Готово" else s.get("Status", ""),
         ])
     return table(["User story", "Title", "QA sheet", "Automated coverage", "Status"], rows, "compact")
 
