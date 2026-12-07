@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L0,6 L8,3 z" fill="#334155"/>
+  </marker>
+  <style>
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+    .box-title { font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+    .box-text { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #334155; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #475569; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #1d4ed8; }
+    .arrow { stroke: #334155; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    .line { stroke: #64748b; stroke-width: 1.3; fill: none; }
+  </style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="34" class="title">JobFinder — System Architecture</text>
+
+<rect x="20" y="50" width="175" height="84" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="32" y="72" class="box-title">Web clients</text>
+<text x="32" y="92" class="box-text">Students</text>
+<text x="32" y="110" class="box-text">Head hunters</text>
+<text x="32" y="128" class="box-text">Visitors</text>
+<rect x="20" y="170" width="175" height="76" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="32" y="192" class="box-title">Nginx + TLS</text>
+<text x="32" y="212" class="box-text">HTTPS reverse proxy</text>
+<text x="32" y="230" class="box-text">Static assets, PHP-FPM</text>
+<rect x="240" y="50" width="400" height="460" rx="8" fill="#f8fbff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="252" y="72" class="box-title">Laravel 12 application</text>
+<rect x="250" y="82" width="380" height="74" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="262" y="104" class="box-title">Controllers</text>
+<text x="262" y="124" class="box-text">Web and API transports</text>
+<text x="262" y="142" class="box-text">FormRequests, resources</text>
+<rect x="250" y="168" width="380" height="74" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="262" y="190" class="box-title">Middleware + policies</text>
+<text x="262" y="210" class="box-text">JWT auth, role checks</text>
+<text x="262" y="228" class="box-text">Ownership and participant rules</text>
+<rect x="250" y="254" width="380" height="86" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="262" y="276" class="box-title">Domain services</text>
+<text x="262" y="296" class="box-text">Applications, vacancies, resumes</text>
+<text x="262" y="314" class="box-text">Chat, invitations, matching, import</text>
+<rect x="250" y="352" width="380" height="74" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="262" y="374" class="box-title">Repositories</text>
+<text x="262" y="394" class="box-text">Query construction, interfaces</text>
+<text x="262" y="412" class="box-text">bound in AppServiceProvider</text>
+<rect x="250" y="438" width="380" height="66" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.6"/>
+<text x="262" y="460" class="box-title">Models + enums</text>
+<text x="262" y="480" class="box-text">Eloquent relations and casts</text>
+<text x="262" y="498" class="box-text">Roles, statuses, types, sources</text>
+<rect x="695" y="50" width="185" height="78" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="707" y="72" class="box-title">MySQL 8</text>
+<text x="707" y="92" class="box-text">Primary data store</text>
+<text x="707" y="110" class="box-text">Indexes, constraints</text>
+<rect x="695" y="148" width="185" height="70" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="707" y="170" class="box-title">Queue worker</text>
+<text x="707" y="190" class="box-text">Database queue</text>
+<text x="707" y="208" class="box-text">Mail and chat jobs</text>
+<rect x="695" y="238" width="185" height="70" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="707" y="260" class="box-title">Scheduler</text>
+<text x="707" y="280" class="box-text">schedule:work</text>
+<text x="707" y="298" class="box-text">Hourly HH RSS import</text>
+<rect x="695" y="328" width="185" height="70" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="707" y="350" class="box-title">Mail</text>
+<text x="707" y="370" class="box-text">SMTP or log mailer</text>
+<text x="707" y="388" class="box-text">Verification, alerts</text>
+<rect x="695" y="410" width="185" height="70" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="707" y="432" class="box-title">Private storage</text>
+<text x="707" y="452" class="box-text">Resume PDF files</text>
+<text x="707" y="470" class="box-text">local or S3 disk</text>
+<rect x="335" y="540" width="190" height="70" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+<text x="347" y="562" class="box-title">hh.kz public RSS</text>
+<text x="347" y="582" class="box-text">No token required</text>
+<text x="347" y="600" class="box-text">Read-only external feed</text>
+<path d="M107,134 L107,170" class="arrow"/>
+<path d="M195,207 L240,207" class="arrow"/>
+<text x="199" y="199" class="label">HTTPS</text>
+<path d="M440,156 L440,168" class="arrow"/>
+<path d="M440,242 L440,254" class="arrow"/>
+<path d="M440,340 L440,352" class="arrow"/>
+<path d="M440,426 L440,438" class="arrow"/>
+<path d="M640,110 L695,88" class="arrow"/>
+<text x="646" y="96" class="label">SQL</text>
+<path d="M640,260 L695,185" class="arrow"/>
+<text x="650" y="222" class="label">jobs</text>
+<path d="M640,276 L695,276" class="arrow"/>
+<text x="652" y="268" class="label">cron</text>
+<path d="M410,540 L410,510" class="arrow"/>
+<text x="416" y="528" class="label">fetch</text>
+</svg>

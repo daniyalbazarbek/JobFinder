@@ -46,7 +46,7 @@
                     <div>
                         <p class="text-sm font-semibold uppercase tracking-wide text-cyan-700">{{ __('vacancies.internships_tab') }}</p>
                         <h2 class="mt-2 text-3xl font-bold text-slate-900">{{ __('vacancies.internships_nav') }}</h2>
-                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ __('students.intro') }}</p>
+                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ __('vacancies.internships_intro') }}</p>
                     </div>
                     <a href="{{ route('internships.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('messages.view_all') }}</a>
                 </div>
