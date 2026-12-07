@@ -2,8 +2,11 @@
 
 namespace Tests\Feature\Api;
 
+use App\Models\Application;
+use App\Models\Company;
 use App\Models\Resume;
 use App\Models\User;
+use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -87,7 +90,16 @@ class ResumeFileTest extends TestCase
     public function test_employer_downloads_applicant_pdf_through_api(): void
     {
         $employer = User::factory()->employer()->create();
-        $resume = Resume::factory()->withPdfFile('applicant.pdf')->create();
+        $company = Company::factory()->for($employer)->create();
+        $vacancy = Vacancy::factory()->for($company)->create();
+        $applicant = User::factory()->applicant()->create();
+        $resume = Resume::factory()->for($applicant)->withPdfFile('applicant.pdf')->create();
+
+        Application::factory()->create([
+            'vacancy_id' => $vacancy->id,
+            'user_id' => $applicant->id,
+            'resume_id' => $resume->id,
+        ]);
 
         $this->actingAs($employer, 'api')
             ->getJson('/api/resumes/'.$resume->id.'/file')

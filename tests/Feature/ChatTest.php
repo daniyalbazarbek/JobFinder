@@ -295,6 +295,74 @@ class ChatTest extends TestCase
             ->assertSee(__('chat.employer_open'));
     }
 
+    public function test_a_user_cannot_send_a_message_to_a_foreign_conversation(): void
+    {
+        [, , $application] = $this->applicationForEmployer();
+        $conversation = $this->conversationFor($application);
+        $stranger = User::factory()->applicant()->create();
+
+        $this->actingAs($stranger, 'api')
+            ->post(route('conversations.store', $conversation), ['body' => 'Intrusion'])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('messages', 0);
+    }
+
+    public function test_unread_count_endpoint_reflects_read_state(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+        $conversation = $this->conversationFor($application);
+
+        Message::factory()->for($conversation)->create([
+            'sender_id' => $employer->id,
+            'body' => 'Unread message',
+        ]);
+
+        $this->actingAs($applicant, 'api')
+            ->getJson(route('conversations.unread-count'))
+            ->assertOk()
+            ->assertJsonPath('count', 1);
+
+        $this->actingAs($applicant, 'api')
+            ->get(route('conversations.show', $conversation))
+            ->assertOk();
+
+        $this->actingAs($applicant, 'api')
+            ->getJson(route('conversations.unread-count'))
+            ->assertOk()
+            ->assertJsonPath('count', 0);
+    }
+
+    public function test_older_messages_can_be_loaded_in_pages(): void
+    {
+        [$employer, $applicant, $application] = $this->applicationForEmployer();
+        $conversation = $this->conversationFor($application);
+
+        Message::factory()->for($conversation)->create([
+            'sender_id' => $employer->id,
+            'body' => 'Very old message',
+        ]);
+
+        Message::factory()->count(59)->for($conversation)->create([
+            'sender_id' => $employer->id,
+        ]);
+
+        $firstLoaded = $conversation->messages()->orderByDesc('id')->skip(49)->firstOrFail();
+
+        $this->actingAs($applicant, 'api')
+            ->get(route('conversations.show', $conversation))
+            ->assertOk()
+            ->assertDontSee('Very old message')
+            ->assertSee(__('chat.load_older'));
+
+        $this->actingAs($applicant, 'api')
+            ->getJson(route('conversations.history', $conversation).'?before='.$firstLoaded->id)
+            ->assertOk()
+            ->assertJsonCount(10, 'messages')
+            ->assertJsonPath('messages.0.body', 'Very old message')
+            ->assertJsonPath('has_more', false);
+    }
+
     /**
      * @return array{0: User, 1: User, 2: Application, 3: Company, 4: Vacancy}
      */

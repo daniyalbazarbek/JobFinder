@@ -4,6 +4,7 @@ import './assistant';
 import './resume-autofill';
 import './resume-sections';
 import './chat';
+import './chat-badge';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

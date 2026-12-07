@@ -87,6 +87,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('resume-ai-day:'.$request->user('api')->id),
         ]);
 
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
+            ->by('login:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()));
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)
+            ->by('register:'.$request->ip()));
+
         RateLimiter::for('assistant', function (Request $request) {
             $key = $request->user('api')?->getAuthIdentifier() ?? $request->ip();
 

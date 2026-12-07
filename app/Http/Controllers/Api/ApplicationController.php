@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Http\Requests\Application\UpdateApplicationRequest;
@@ -11,6 +12,7 @@ use App\Models\Application;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 class ApplicationController extends Controller
@@ -20,9 +22,11 @@ class ApplicationController extends Controller
     /**
      * List applications for the employer's vacancies.
      */
-    public function index(): ApplicationCollection
+    public function index(Request $request): ApplicationCollection
     {
-        return new ApplicationCollection($this->applicationService->all());
+        return new ApplicationCollection(
+            $this->applicationService->getApplicationsForEmployer($request->user())
+        );
     }
 
     /**
@@ -55,17 +59,24 @@ class ApplicationController extends Controller
      */
     public function show(Application $application): ApplicationResource
     {
+        $this->authorize('view', $application);
+
         return new ApplicationResource($application);
     }
 
     /**
-     * Update an application (change status).
+     * Update an application status.
      */
     public function update(UpdateApplicationRequest $request, Application $application): ApplicationResource
     {
         $this->authorize('updateStatus', $application);
 
-        return new ApplicationResource($this->applicationService->update($application, $request->validated()));
+        return new ApplicationResource(
+            $this->applicationService->updateApplicationStatus(
+                $application,
+                $request->enum('status', ApplicationStatus::class),
+            )
+        );
     }
 
     /**

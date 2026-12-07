@@ -52,13 +52,15 @@ class ConversationController extends Controller
 
         $conversation->load(['application.vacancy.company', 'application.user']);
 
-        $messages = $this->conversations->getMessagesFor($conversation);
+        $messages = $this->conversations->getLatestMessagesFor($conversation);
 
         return view('chat.show', [
             'conversation' => $conversation,
             'counterpart' => $conversation->counterpartFor($user),
             'messages' => $messages,
             'lastMessageId' => $messages->last()?->id ?? 0,
+            'hasOlderMessages' => $messages->isNotEmpty()
+                && $this->conversations->hasOlderMessages($conversation, $messages->first()->id),
             'conversationList' => $this->conversations->getConversationsFor($user),
         ]);
     }
@@ -100,6 +102,33 @@ class ConversationController extends Controller
         return response()->json([
             'messages' => $messages->map(fn (Message $message) => $this->messagePayload($message))->values(),
             'last_id' => $messages->last()?->id ?? $afterId,
+        ]);
+    }
+
+    public function history(Request $request, Conversation $conversation): JsonResponse
+    {
+        $this->authorize('view', $conversation);
+
+        $beforeId = max(0, $request->integer('before'));
+        $messages = $beforeId > 0
+            ? $this->conversations->getOlderMessages($conversation, $beforeId)
+            : collect();
+
+        return response()->json([
+            'messages' => $messages->map(fn (Message $message) => $this->messagePayload($message))->values(),
+            'has_more' => $messages->isNotEmpty()
+                && $this->conversations->hasOlderMessages($conversation, $messages->first()->id),
+            'first_id' => $messages->first()?->id,
+        ]);
+    }
+
+    public function unreadCount(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json([
+            'count' => $this->conversations->unreadCountFor($user),
         ]);
     }
 

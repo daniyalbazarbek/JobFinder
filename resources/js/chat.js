@@ -6,15 +6,19 @@ if (chat) {
     const input = chat.querySelector('[data-chat-input]');
     const submit = chat.querySelector('[data-chat-submit]');
     const empty = chat.querySelector('[data-chat-empty]');
+    const historyButton = chat.querySelector('[data-chat-history]');
     const feedUrl = chat.dataset.chatFeed;
     const storeUrl = chat.dataset.chatStore;
+    const historyUrl = chat.dataset.chatHistoryUrl;
     const currentUserId = Number(chat.dataset.chatUser);
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
     const pollInterval = 7000;
 
     let lastId = Number(chat.dataset.chatLastId) || 0;
+    let firstId = Number(chat.dataset.chatFirstId) || 0;
     let sending = false;
     let polling = false;
+    let loadingHistory = false;
 
     const isNearBottom = () => {
         if (!messagesEl) return false;
@@ -26,11 +30,7 @@ if (chat) {
         if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
     };
 
-    const appendMessage = (message) => {
-        if (!messagesEl || messagesEl.querySelector(`[data-message-id="${message.id}"]`)) {
-            return false;
-        }
-
+    const createMessageElement = (message) => {
         const own = Number(message.sender_id) === currentUserId;
         const wrapper = document.createElement('div');
         wrapper.className = `flex ${own ? 'justify-end' : 'justify-start'}`;
@@ -59,8 +59,17 @@ if (chat) {
         bubble.appendChild(meta);
 
         wrapper.appendChild(bubble);
+
+        return wrapper;
+    };
+
+    const appendMessage = (message) => {
+        if (!messagesEl || messagesEl.querySelector(`[data-message-id="${message.id}"]`)) {
+            return false;
+        }
+
         empty?.remove();
-        messagesEl.appendChild(wrapper);
+        messagesEl.appendChild(createMessageElement(message));
 
         return true;
     };
@@ -85,6 +94,11 @@ if (chat) {
             (data.messages ?? []).forEach((message) => {
                 if (appendMessage(message)) {
                     lastId = Math.max(lastId, Number(message.id));
+
+                    if (firstId === 0) {
+                        firstId = Number(message.id);
+                    }
+
                     added = true;
                 }
             });
@@ -94,6 +108,51 @@ if (chat) {
             // A network hiccup: the next poll will retry.
         } finally {
             polling = false;
+        }
+    };
+
+    const loadHistory = async () => {
+        if (!messagesEl || !historyUrl || historyButton === null || loadingHistory) return;
+
+        loadingHistory = true;
+        historyButton.disabled = true;
+
+        try {
+            const response = await fetch(`${historyUrl}?before=${encodeURIComponent(firstId)}`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+            const previousHeight = messagesEl.scrollHeight;
+            const previousTop = messagesEl.scrollTop;
+            const fragment = document.createDocumentFragment();
+            let newFirstId = firstId;
+
+            (data.messages ?? []).forEach((message) => {
+                if (!messagesEl.querySelector(`[data-message-id="${message.id}"]`)) {
+                    fragment.appendChild(createMessageElement(message));
+                    newFirstId = Math.min(newFirstId, Number(message.id));
+                }
+            });
+
+            messagesEl.insertBefore(fragment, messagesEl.firstChild);
+            firstId = newFirstId;
+            messagesEl.scrollTop = previousTop + (messagesEl.scrollHeight - previousHeight);
+
+            if (!data.has_more) {
+                historyButton.remove();
+            }
+        } catch (error) {
+            // Keep the button visible so the user can retry.
+        } finally {
+            loadingHistory = false;
+
+            if (historyButton.isConnected) {
+                historyButton.disabled = false;
+            }
         }
     };
 
@@ -133,6 +192,11 @@ if (chat) {
             if (data?.message) {
                 appendMessage(data.message);
                 lastId = Math.max(lastId, Number(data.message.id));
+
+                if (firstId === 0) {
+                    firstId = Number(data.message.id);
+                }
+
                 input.value = '';
                 scrollToBottom();
             }
@@ -144,6 +208,8 @@ if (chat) {
             input.focus();
         }
     });
+
+    historyButton?.addEventListener('click', loadHistory);
 
     input?.addEventListener('keydown', (event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {

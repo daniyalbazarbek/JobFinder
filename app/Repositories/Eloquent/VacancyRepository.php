@@ -51,6 +51,16 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->get();
     }
 
+    public function getActiveVacanciesForCompany(Company $company): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->where('company_id', $company->id)
+            ->where('is_active', true)
+            ->latest()
+            ->get();
+    }
+
     public function hasApplications(Vacancy $vacancy): bool
     {
         return $vacancy->applications()->exists();

@@ -45,6 +45,13 @@ class ConversationRepository extends BaseRepository implements ConversationRepos
             ->first();
     }
 
+    public function firstOrCreateForApplication(Application $application, array $attributes): Conversation
+    {
+        return $this->model
+            ->newQuery()
+            ->firstOrCreate(['application_id' => $application->id], $attributes);
+    }
+
     public function unreadCountFor(User $user): int
     {
         return Message::query()

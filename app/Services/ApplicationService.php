@@ -9,6 +9,7 @@ use App\Models\Vacancy;
 use App\Notifications\ApplicationStatusChanged;
 use App\Repositories\Interfaces\ApplicationRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class ApplicationService extends BaseService
 {
@@ -24,6 +25,10 @@ class ApplicationService extends BaseService
 
     public function submitApplication(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
     {
+        if (! $vacancy->is_active) {
+            return null;
+        }
+
         $resume = $user->resumes()->first();
 
         if ($resume === null) {
@@ -34,13 +39,18 @@ class ApplicationService extends BaseService
             return null;
         }
 
-        return $this->repository->create([
-            'vacancy_id' => $vacancy->id,
-            'user_id' => $user->id,
-            'resume_id' => $resume->id,
-            'cover_letter' => $coverLetter,
-            'status' => ApplicationStatus::Pending,
-        ]);
+        try {
+            return $this->repository->create([
+                'vacancy_id' => $vacancy->id,
+                'user_id' => $user->id,
+                'resume_id' => $resume->id,
+                'cover_letter' => $coverLetter,
+                'status' => ApplicationStatus::Pending,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // A concurrent request already created the same application.
+            return null;
+        }
     }
 
     public function getApplicationsForApplicant(User $user): Collection

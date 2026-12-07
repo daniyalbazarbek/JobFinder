@@ -76,4 +76,9 @@ class VacancyService extends BaseService
     {
         return $this->repository->getVacanciesForCompany($company);
     }
+
+    public function getActiveVacanciesForCompany(Company $company): Collection
+    {
+        return $this->repository->getActiveVacanciesForCompany($company);
+    }
 }

@@ -22,12 +22,6 @@ class ConversationService
 
     public function getOrCreateForApplication(Application $application): Conversation
     {
-        $existing = $this->conversations->findForApplication($application);
-
-        if ($existing !== null) {
-            return $existing;
-        }
-
         $application->loadMissing(['vacancy.company', 'user']);
 
         $employerId = $application->vacancy?->company?->user_id;
@@ -36,8 +30,7 @@ class ConversationService
             throw new \RuntimeException('Application does not have an employer to chat with.');
         }
 
-        return $this->conversations->create([
-            'application_id' => $application->id,
+        return $this->conversations->firstOrCreateForApplication($application, [
             'applicant_id' => $application->user_id,
             'employer_id' => $employerId,
         ]);
@@ -51,6 +44,21 @@ class ConversationService
     public function getMessagesFor(Conversation $conversation): Collection
     {
         return $this->messages->getForConversation($conversation);
+    }
+
+    public function getLatestMessagesFor(Conversation $conversation, int $limit = 50): Collection
+    {
+        return $this->messages->getLatestForConversation($conversation, $limit);
+    }
+
+    public function getOlderMessages(Conversation $conversation, int $beforeId, int $limit = 50): Collection
+    {
+        return $this->messages->getBefore($conversation, $beforeId, $limit);
+    }
+
+    public function hasOlderMessages(Conversation $conversation, int $beforeId): bool
+    {
+        return $this->messages->hasBefore($conversation, $beforeId);
     }
 
     public function getMessagesAfter(Conversation $conversation, int $afterId): Collection

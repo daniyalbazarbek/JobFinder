@@ -40,10 +40,10 @@ Route::post('/assistant/ask', [AssistantController::class, 'ask'])
 
 Route::middleware('guest:api')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
 
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register')->name('register.store');
 
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPasswordForm'])
         ->name('forgot-password');
@@ -124,6 +124,8 @@ Route::middleware('auth:api')->group(function () {
 
     Route::get('/applications/{application}/chat', [ConversationController::class, 'start'])
         ->name('conversations.start');
+    Route::get('/messages/unread-count', [ConversationController::class, 'unreadCount'])
+        ->name('conversations.unread-count');
     Route::get('/messages', [ConversationController::class, 'index'])
         ->name('conversations.index');
     Route::get('/messages/{conversation}', [ConversationController::class, 'show'])
@@ -133,6 +135,8 @@ Route::middleware('auth:api')->group(function () {
         ->name('conversations.store');
     Route::get('/messages/{conversation}/feed', [ConversationController::class, 'feed'])
         ->name('conversations.feed');
+    Route::get('/messages/{conversation}/history', [ConversationController::class, 'history'])
+        ->name('conversations.history');
 
     Route::post('/vacancies/{vacancy}/apply', [ApplicationController::class, 'store'])
         ->middleware('role:applicant')

@@ -26,4 +26,5 @@ return [
     'after_apply_hint' => 'The chat with the employer opens after you apply.',
     'employer_open' => 'Applications and chats',
     'employer_hint' => 'Open an application for this vacancy to message the candidate.',
+    'load_older' => 'Show earlier messages',
 ];

@@ -22,7 +22,7 @@ class ResumeController extends Controller
      */
     public function index(): ResumeCollection
     {
-        return new ResumeCollection($this->resumeService->all());
+        return new ResumeCollection($this->resumeService->paginateActiveResumes());
     }
 
     /**
@@ -44,6 +44,8 @@ class ResumeController extends Controller
      */
     public function show(Resume $resume): ResumeResource
     {
+        abort_unless($resume->is_active, Response::HTTP_NOT_FOUND);
+
         return new ResumeResource($this->resumeService->getResumeDetails($resume));
     }
 

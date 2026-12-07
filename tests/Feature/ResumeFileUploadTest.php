@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
+use App\Models\Company;
 use App\Models\Resume;
 use App\Models\User;
+use App\Models\Vacancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -158,11 +161,30 @@ class ResumeFileUploadTest extends TestCase
     public function test_employer_can_download_an_applicant_pdf(): void
     {
         $employer = User::factory()->employer()->create();
-        $resume = Resume::factory()->withPdfFile()->create();
+        $company = Company::factory()->for($employer)->create();
+        $vacancy = Vacancy::factory()->for($company)->create();
+        $applicant = User::factory()->applicant()->create();
+        $resume = Resume::factory()->for($applicant)->withPdfFile()->create();
+
+        Application::factory()->create([
+            'vacancy_id' => $vacancy->id,
+            'user_id' => $applicant->id,
+            'resume_id' => $resume->id,
+        ]);
 
         $this->actingAs($employer, 'api')
             ->get(route('resumes.file.download', $resume))
             ->assertOk();
+    }
+
+    public function test_employer_cannot_download_a_pdf_without_an_application(): void
+    {
+        $employer = User::factory()->employer()->create();
+        $resume = Resume::factory()->withPdfFile()->create();
+
+        $this->actingAs($employer, 'api')
+            ->get(route('resumes.file.download', $resume))
+            ->assertForbidden();
     }
 
     public function test_other_applicant_cannot_download_the_pdf(): void

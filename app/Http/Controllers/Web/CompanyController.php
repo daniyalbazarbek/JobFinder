@@ -23,7 +23,7 @@ class CompanyController extends Controller
     {
         return view('companies.show', [
             'company' => $this->companyService->getCompanyDetails($company),
-            'vacancies' => $vacancies->getVacanciesForCompany($company)->where('is_active', true),
+            'vacancies' => $vacancies->getActiveVacanciesForCompany($company),
         ]);
     }
 }

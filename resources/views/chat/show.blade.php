@@ -37,7 +37,9 @@
                              data-chat-feed="{{ route('conversations.feed', $conversation) }}"
                              data-chat-store="{{ route('conversations.store', $conversation) }}"
                              data-chat-user="{{ $currentUser->id }}"
-                             data-chat-last-id="{{ $lastMessageId }}">
+                             data-chat-last-id="{{ $lastMessageId }}"
+                             data-chat-first-id="{{ $messages->first()?->id ?? 0 }}"
+                             data-chat-history-url="{{ route('conversations.history', $conversation) }}">
                         <header class="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                             <div class="flex min-w-0 items-center gap-4">
                                 <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-700">
@@ -80,6 +82,15 @@
                         @if (session('status'))
                             <div class="border-b border-emerald-100 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-800 sm:px-6">
                                 {{ session('status') }}
+                            </div>
+                        @endif
+
+                        @if ($hasOlderMessages)
+                            <div class="border-b border-slate-100 bg-white px-4 py-2 text-center sm:px-6">
+                                <button type="button" data-chat-history
+                                        class="rounded-lg px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60">
+                                    {{ __('chat.load_older') }}
+                                </button>
                             </div>
                         @endif
 

@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Vacancy;
 
+use App\Enums\EmploymentType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Enums\EmploymentType;
 
 class StoreVacancyRequest extends FormRequest
 {

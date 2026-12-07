@@ -6,6 +6,7 @@ use App\Models\Resume;
 use App\Models\User;
 use App\Repositories\Interfaces\ResumeRepositoryInterface;
 use App\Repositories\Interfaces\ResumeSectionRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,11 @@ class ResumeService extends BaseService
     public function userHasResume(User $user): bool
     {
         return $this->repository->resumeExistsForUser($user);
+    }
+
+    public function paginateActiveResumes(int $perPage = 20): LengthAwarePaginator
+    {
+        return $this->repository->paginateActive($perPage);
     }
 
     public function createResumeForUser(User $user, array $data): Resume

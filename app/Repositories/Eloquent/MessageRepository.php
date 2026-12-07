@@ -25,6 +25,42 @@ class MessageRepository extends BaseRepository implements MessageRepositoryInter
             ->get();
     }
 
+    public function getLatestForConversation(Conversation $conversation, int $limit): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->with('sender')
+            ->where('conversation_id', $conversation->id)
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->reverse()
+            ->values();
+    }
+
+    public function getBefore(Conversation $conversation, int $beforeId, int $limit): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->with('sender')
+            ->where('conversation_id', $conversation->id)
+            ->where('id', '<', $beforeId)
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->reverse()
+            ->values();
+    }
+
+    public function hasBefore(Conversation $conversation, int $beforeId): bool
+    {
+        return $this->model
+            ->newQuery()
+            ->where('conversation_id', $conversation->id)
+            ->where('id', '<', $beforeId)
+            ->exists();
+    }
+
     public function getAfter(Conversation $conversation, int $afterId): Collection
     {
         return $this->model
