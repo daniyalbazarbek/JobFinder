@@ -23,4 +23,12 @@ return [
         'mail_action' => 'Открыть мои отклики',
         'mail_footer' => 'Вы можете отключить email-уведомления в настройках профиля.',
     ],
+    'new_message' => [
+        'database_message' => 'Новое сообщение от :name по вакансии «:vacancy».',
+        'mail_subject' => 'Новое сообщение от :name — :vacancy',
+        'mail_greeting' => 'Здравствуйте, :name!',
+        'mail_line' => ':name отправил(а) вам сообщение по вакансии «:vacancy»:',
+        'mail_action' => 'Открыть чат',
+        'mail_footer' => 'Вы можете отключить email-уведомления в настройках профиля.',
+    ],
 ];

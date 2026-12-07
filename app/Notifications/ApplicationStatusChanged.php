@@ -46,6 +46,7 @@ class ApplicationStatusChanged extends Notification
                 'status' => $status->label(),
                 'vacancy' => $vacancy?->title ?? trans('notifications.application_status.unknown_vacancy'),
             ]),
+            'action_label' => trans('notifications.application_status.mail_action'),
             'url' => route('applicant.dashboard').'#applications',
         ];
     }

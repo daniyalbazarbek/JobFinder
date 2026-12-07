@@ -44,4 +44,13 @@ class ApplicationRepository extends BaseRepository implements ApplicationReposit
             ->where('vacancy_id', $vacancy->id)
             ->exists();
     }
+
+    public function findForUserAndVacancy(User $user, Vacancy $vacancy): ?Application
+    {
+        return $this->model
+            ->newQuery()
+            ->where('user_id', $user->id)
+            ->where('vacancy_id', $vacancy->id)
+            ->first();
+    }
 }

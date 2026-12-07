@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Repositories\Eloquent\ApplicationRepository;
 use App\Repositories\Eloquent\CompanyRepository;
+use App\Repositories\Eloquent\ConversationRepository;
 use App\Repositories\Eloquent\FavoriteRepository;
+use App\Repositories\Eloquent\MessageRepository;
 use App\Repositories\Eloquent\NotificationRepository;
 use App\Repositories\Eloquent\PlatformRepository;
 use App\Repositories\Eloquent\ResumeRepository;
@@ -14,7 +16,9 @@ use App\Repositories\Eloquent\VacancyRepository;
 use App\Repositories\Interfaces\ApplicationRepositoryInterface;
 use App\Repositories\Interfaces\AuthRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
+use App\Repositories\Interfaces\ConversationRepositoryInterface;
 use App\Repositories\Interfaces\FavoriteRepositoryInterface;
+use App\Repositories\Interfaces\MessageRepositoryInterface;
 use App\Repositories\Interfaces\NotificationRepositoryInterface;
 use App\Repositories\Interfaces\PlatformRepositoryInterface;
 use App\Repositories\Interfaces\ResumeRepositoryInterface;
@@ -22,6 +26,7 @@ use App\Repositories\Interfaces\ResumeSectionRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\Interfaces\VacancyRepositoryInterface;
 use App\Repositories\Jwt\JwtAuthRepository;
+use App\Services\ConversationService;
 use App\Services\NotificationService;
 use App\Services\PlatformStatsService;
 use App\Services\VacancyService;
@@ -48,6 +53,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ApplicationRepositoryInterface::class, ApplicationRepository::class);
         $this->app->bind(FavoriteRepositoryInterface::class, FavoriteRepository::class);
         $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
+        $this->app->bind(ConversationRepositoryInterface::class, ConversationRepository::class);
+        $this->app->bind(MessageRepositoryInterface::class, MessageRepository::class);
     }
 
     /**
@@ -67,6 +74,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with(
                 'unreadNotificationsCount',
                 $user !== null ? app(NotificationService::class)->unreadCountFor($user) : 0,
+            );
+
+            $view->with(
+                'unreadMessagesCount',
+                $user !== null ? app(ConversationService::class)->unreadCountFor($user) : 0,
             );
         });
 

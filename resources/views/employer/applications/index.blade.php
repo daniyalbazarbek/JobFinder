@@ -97,22 +97,38 @@
                                     </div>
                                 </div>
 
-                                <form method="POST" action="{{ route('employer.applications.status', $application) }}"
-                                      class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select name="status" onchange="this.form.submit()"
-                                            class="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-medium text-slate-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-auto sm:text-sm">
-                                        @foreach (\App\Enums\ApplicationStatus::cases() as $status)
-                                            <option value="{{ $status->value }}" @selected($application->status === $status)>
-                                                {{ __('enums.application_statuses.' . $status->value) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <noscript>
-                                        <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">{{ __('messages.save') }}</button>
-                                    </noscript>
-                                </form>
+                                <div class="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:items-end">
+                                    <form method="POST" action="{{ route('employer.applications.status', $application) }}"
+                                          class="flex w-full items-center gap-2 sm:w-auto">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" onchange="this.form.submit()"
+                                                class="min-h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-medium text-slate-700 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:w-auto sm:text-sm">
+                                            @foreach (\App\Enums\ApplicationStatus::cases() as $status)
+                                                <option value="{{ $status->value }}" @selected($application->status === $status)>
+                                                    {{ __('enums.application_statuses.' . $status->value) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <noscript>
+                                            <button type="submit" class="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white">{{ __('messages.save') }}</button>
+                                        </noscript>
+                                    </form>
+
+                                    @php($conversation = ($conversations ?? collect())->get($application->id))
+                                    <a href="{{ route('conversations.start', $application) }}"
+                                       class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 sm:w-auto">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+                                        </svg>
+                                        {{ __('chat.open') }}
+                                        @if (($conversation->unread_count ?? 0) > 0)
+                                            <span class="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                                                {{ $conversation->unread_count > 9 ? '9+' : $conversation->unread_count }}
+                                            </span>
+                                        @endif
+                                    </a>
+                                </div>
                             </div>
                         </article>
                     @endforeach

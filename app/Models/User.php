@@ -64,6 +64,16 @@ class User extends Authenticatable implements JWTSubject, MustVerifyEmail
         return $this->hasMany(Favorite::class);
     }
 
+    public function conversationsAsApplicant(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'applicant_id');
+    }
+
+    public function conversationsAsEmployer(): HasMany
+    {
+        return $this->hasMany(Conversation::class, 'employer_id');
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmail);

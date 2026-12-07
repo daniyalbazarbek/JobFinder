@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ApplicationService;
 use App\Services\CompanyService;
+use App\Services\ConversationService;
 use App\Services\FavoriteService;
 use App\Services\ResumeService;
 use App\Services\VacancyRecommendationService;
@@ -23,6 +24,7 @@ class DashboardController extends Controller
         protected CompanyService $companyService,
         protected VacancyRecommendationService $recommendationService,
         protected FavoriteService $favoriteService,
+        protected ConversationService $conversationService,
     ) {}
 
     public function applicant(Request $request): View
@@ -42,6 +44,7 @@ class DashboardController extends Controller
             'rejectedCount' => $applications->where('status', ApplicationStatus::Rejected)->count(),
             'recommendations' => $this->recommendationService->recommendForUser($user, 5),
             'favoriteVacancyIds' => $this->favoriteService->favoriteVacancyIds($user),
+            'conversations' => $this->conversationService->getConversationsFor($user)->keyBy('application_id'),
         ]);
     }
 

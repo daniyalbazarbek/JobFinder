@@ -23,4 +23,12 @@ return [
         'mail_action' => 'Open my applications',
         'mail_footer' => 'You can disable email notifications in your profile settings.',
     ],
+    'new_message' => [
+        'database_message' => 'New message from :name about ":vacancy".',
+        'mail_subject' => 'New message from :name — :vacancy',
+        'mail_greeting' => 'Hello, :name!',
+        'mail_line' => ':name sent you a message about ":vacancy":',
+        'mail_action' => 'Open chat',
+        'mail_footer' => 'You can disable email notifications in your profile settings.',
+    ],
 ];

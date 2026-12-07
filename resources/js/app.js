@@ -3,6 +3,7 @@ import './theme';
 import './assistant';
 import './resume-autofill';
 import './resume-sections';
+import './chat';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

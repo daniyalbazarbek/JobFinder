@@ -55,9 +55,14 @@
                                     <p class="mt-3 break-words text-sm font-medium leading-6 text-slate-900">
                                         {{ $data['message'] ?? '' }}
                                     </p>
+                                    @if (! empty($data['preview']))
+                                        <p class="mt-2 break-words rounded-xl bg-slate-50 px-3 py-2 text-sm leading-6 text-slate-600">
+                                            {{ $data['preview'] }}
+                                        </p>
+                                    @endif
                                     @if (! empty($data['url']))
                                         <a href="{{ $data['url'] }}" class="mt-3 inline-flex text-sm font-semibold text-blue-700 transition hover:text-blue-800">
-                                            {{ __('notifications.application_status.mail_action') }}
+                                            {{ $data['action_label'] ?? __('notifications.application_status.mail_action') }}
                                         </a>
                                     @endif
                                     <p class="mt-3 text-xs font-medium text-slate-400">{{ $notification->created_at->format('d.m.Y H:i') }}</p>

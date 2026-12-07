@@ -69,9 +69,13 @@ class VacancyController extends Controller
         /** @var User|null $user */
         $user = $request->user('api');
 
+        $application = $user !== null && $user->isApplicant()
+            ? $this->applicationService->findApplicationForUserAndVacancy($user, $vacancy)
+            : null;
+
         abort_unless(
             $vacancy->is_active || ($user !== null && ($user->can('view', $vacancy)
-                || $this->applicationService->hasUserAppliedToVacancy($user, $vacancy))),
+                || $application !== null)),
             404,
         );
 
@@ -81,7 +85,8 @@ class VacancyController extends Controller
 
         return view('vacancies.show', [
             'vacancy' => $this->vacancyService->getPublicVacancy($vacancy),
-            'hasApplied' => $user !== null && $this->applicationService->hasUserAppliedToVacancy($user, $vacancy),
+            'hasApplied' => $application !== null,
+            'application' => $application,
             'userResume' => $user !== null ? $this->resumeService->findResumeForUser($user) : null,
             'isFavorite' => $user !== null && $user->isApplicant()
                 ? $this->favoriteService->isFavorite($user, $vacancy)

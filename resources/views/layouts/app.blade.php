@@ -36,6 +36,7 @@
         </div>
 
         <div class="hidden min-w-0 items-center gap-3 lg:flex">
+            <x-chat-link :unread-count="$unreadMessagesCount ?? 0" />
             <x-notification-bell :unread-count="$unreadNotificationsCount" />
             <x-theme-toggle />
             <div class="flex shrink-0 items-center rounded-lg border border-slate-200 p-0.5" aria-label="{{ __('messages.language') }}">
@@ -74,6 +75,7 @@
         </div>
 
         <div class="flex items-center gap-2 lg:hidden">
+            <x-chat-link :unread-count="$unreadMessagesCount ?? 0" />
             <x-notification-bell :unread-count="$unreadNotificationsCount" />
             <x-theme-toggle />
             <button type="button" data-mobile-nav-toggle aria-controls="mobile-navigation" aria-expanded="false"

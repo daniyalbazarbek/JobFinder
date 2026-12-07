@@ -43,7 +43,8 @@
 - резюме соискателя с динамическими опытом работы и образованием;
 - избранные вакансии и персональные рекомендации с процентом совпадения;
 - отклики с сопроводительным письмом;
-- уведомления о смене статуса отклика в кабинете и по email;
+- чат соискателя и работодателя по каждому отклику;
+- уведомления о смене статуса отклика и новых сообщениях в кабинете и по email;
 - подтверждение email;
 - обработка откликов работодателем;
 - архивирование вакансий и защита от удаления вакансий с откликами;
@@ -149,6 +150,19 @@ API-регистрация принимает только поля пользо
 | `rejected` | Кандидату отказано |
 
 Работодатель должен видеть и изменять только отклики на вакансии своей компании. Проверка владения выполняется policy для отклика.
+
+### Чат по отклику
+
+На каждый отклик создаётся один диалог между соискателем и владельцем компании. Создание диалога идёт через `GET /applications/{application}/chat`: сервер сам определяет участников по отклику и не принимает `applicant_id` или `employer_id` от клиента.
+
+- писать можно сразу после отклика, независимо от его статуса;
+- доступ к диалогу имеют только его два участника (`ConversationPolicy`);
+- список диалогов и непрочитанные сообщения показываются в разделе «Сообщения»;
+- новые сообщения подгружаются AJAX-опросом `GET /messages/{conversation}/feed` каждые 7 секунд, без WebSocket;
+- отправка сообщения работает и без JavaScript: обычный `POST` с редиректом;
+- на новое сообщение получателю отправляется уведомление в кабинет и email (если включено в профиле);
+- сообщение хранит `read_at`, поэтому непрочитанные считаются отдельно для каждого получателя;
+- текст сообщения ограничен 2000 символами и выводится с экранированием.
 
 ## Технологический стек
 
@@ -279,6 +293,9 @@ erDiagram
     COMPANY ||--o{ VACANCY : publishes
     VACANCY ||--o{ APPLICATION : receives
     RESUME ||--o{ APPLICATION : attached_to
+    APPLICATION ||--o| CONVERSATION : starts
+    CONVERSATION ||--o{ MESSAGE : contains
+    USER ||--o{ MESSAGE : sends
 
     USER {
         bigint id PK
@@ -334,6 +351,20 @@ erDiagram
         text cover_letter
         string status
     }
+    CONVERSATION {
+        bigint id PK
+        bigint application_id FK, UK
+        bigint applicant_id FK
+        bigint employer_id FK
+        timestamp last_message_at
+    }
+    MESSAGE {
+        bigint id PK
+        bigint conversation_id FK
+        bigint sender_id FK
+        text body
+        timestamp read_at
+    }
 ```
 
 ### User
@@ -387,6 +418,24 @@ erDiagram
 - уникальная пара `vacancy_id + user_id` запрещает повторный отклик;
 - внешние ключи настроены на каскадное удаление.
 
+### Conversation
+
+Модель: `app/Models/Conversation.php`.
+
+- принадлежит отклику, уникальность `application_id` гарантирует один диалог на отклик;
+- хранит `applicant_id` и `employer_id`, назначенных сервером;
+- `last_message_at` используется для сортировки списка диалогов;
+- участник определяется методом `isParticipant()`, собеседник — `counterpartFor()`.
+
+### Message
+
+Модель: `app/Models/Message.php`.
+
+- принадлежит диалогу и пользователю-отправителю;
+- `body` — текст сообщения, ограничен 2000 символами на уровне FormRequest;
+- `read_at` заполняется, когда получатель открывает диалог или загружает новые сообщения;
+- при удалении диалога сообщения удаляются каскадно.
+
 ## Web-интерфейс
 
 ### Публичные маршруты
@@ -418,6 +467,11 @@ erDiagram
 |---|---|---|
 | `POST` | `/logout` | Выход и удаление JWT-cookie |
 | `GET` | `/dashboard` | Перенаправление в кабинет по роли |
+| `GET` | `/messages` | Список диалогов пользователя |
+| `GET` | `/messages/{conversation}` | Диалог по отклику |
+| `POST` | `/messages/{conversation}` | Отправка сообщения |
+| `GET` | `/messages/{conversation}/feed` | Новые сообщения для AJAX-опроса |
+| `GET` | `/applications/{application}/chat` | Начать или открыть чат по отклику |
 
 ### Маршруты работодателя
 
@@ -897,6 +951,8 @@ PHP-образ устанавливает расширения `pdo_mysql`, `mbs
 - `create_applications_table` — отклики;
 - `create_favorites_table` — избранные вакансии;
 - `create_notifications_table` — уведомления в кабинете;
+- `create_conversations_table` — диалоги по откликам;
+- `create_messages_table` — сообщения чата;
 - `add_email_notifications_enabled_to_users_table` — настройка email-уведомлений;
 - `create_resume_sections` — записи опыта работы и образования;
 - `add_slug_to_vacancies` — ЧПУ-ссылки вида `/jobs/backend-developer-12`;

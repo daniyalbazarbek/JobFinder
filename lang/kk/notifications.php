@@ -23,4 +23,12 @@ return [
         'mail_action' => 'Өтініштерімді ашу',
         'mail_footer' => 'Email-хабарламаларды профиль баптауларында өшіруге болады.',
     ],
+    'new_message' => [
+        'database_message' => ':name «:vacancy» бос орны бойынша жаңа хабарлама жіберді.',
+        'mail_subject' => ':name жаңа хабарлама жіберді — :vacancy',
+        'mail_greeting' => 'Сәлеметсіз бе, :name!',
+        'mail_line' => ':name сізге «:vacancy» бос орны бойынша хабарлама жіберді:',
+        'mail_action' => 'Чатты ашу',
+        'mail_footer' => 'Email-хабарламаларды профиль баптауларында өшіруге болады.',
+    ],
 ];

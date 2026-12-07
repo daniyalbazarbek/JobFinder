@@ -10,6 +10,7 @@ use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
+use App\Services\ConversationService;
 use App\Services\ResumeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class ApplicationController extends Controller
     public function __construct(
         protected ApplicationService $applicationService,
         protected ResumeService $resumeService,
+        protected ConversationService $conversationService,
     ) {}
 
     public function store(StoreApplicationRequest $request, Vacancy $vacancy): RedirectResponse
@@ -52,8 +54,12 @@ class ApplicationController extends Controller
 
     public function index(Request $request): View
     {
+        /** @var User $user */
+        $user = $request->user();
+
         return view('employer.applications.index', [
-            'applications' => $this->applicationService->getApplicationsForEmployer($request->user()),
+            'applications' => $this->applicationService->getApplicationsForEmployer($user),
+            'conversations' => $this->conversationService->getConversationsFor($user)->keyBy('application_id'),
         ]);
     }
 

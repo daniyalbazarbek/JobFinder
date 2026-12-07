@@ -53,6 +53,11 @@ class ApplicationService extends BaseService
         return $this->repository->applicationExistsForUserAndVacancy($user, $vacancy);
     }
 
+    public function findApplicationForUserAndVacancy(User $user, Vacancy $vacancy): ?Application
+    {
+        return $this->repository->findForUserAndVacancy($user, $vacancy);
+    }
+
     public function getApplicationsForEmployer(User $user): Collection
     {
         return $user->company

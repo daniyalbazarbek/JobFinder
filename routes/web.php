@@ -4,6 +4,7 @@ use App\Http\Controllers\Web\ApplicationController;
 use App\Http\Controllers\Web\AssistantController;
 use App\Http\Controllers\Web\AuthController;
 use App\Http\Controllers\Web\CompanyController;
+use App\Http\Controllers\Web\ConversationController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\EmailVerificationController;
 use App\Http\Controllers\Web\FavoriteController;
@@ -120,6 +121,18 @@ Route::middleware('auth:api')->group(function () {
         ->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
         ->name('notifications.read-all');
+
+    Route::get('/applications/{application}/chat', [ConversationController::class, 'start'])
+        ->name('conversations.start');
+    Route::get('/messages', [ConversationController::class, 'index'])
+        ->name('conversations.index');
+    Route::get('/messages/{conversation}', [ConversationController::class, 'show'])
+        ->name('conversations.show');
+    Route::post('/messages/{conversation}', [ConversationController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('conversations.store');
+    Route::get('/messages/{conversation}/feed', [ConversationController::class, 'feed'])
+        ->name('conversations.feed');
 
     Route::post('/vacancies/{vacancy}/apply', [ApplicationController::class, 'store'])
         ->middleware('role:applicant')

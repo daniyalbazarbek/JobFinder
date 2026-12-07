@@ -184,7 +184,23 @@
                                                 </p>
                                             </div>
                                         </div>
-                                        <x-application-status :status="$application->status" />
+                                        <div class="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
+                                            <x-application-status :status="$application->status" />
+
+                                            @php($conversation = ($conversations ?? collect())->get($application->id))
+                                            <a href="{{ route('conversations.start', $application) }}"
+                                               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-700">
+                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+                                                </svg>
+                                                {{ __('chat.open') }}
+                                                @if (($conversation->unread_count ?? 0) > 0)
+                                                    <span class="rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                                        {{ $conversation->unread_count > 9 ? '9+' : $conversation->unread_count }}
+                                                    </span>
+                                                @endif
+                                            </a>
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>

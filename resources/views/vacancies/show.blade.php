@@ -106,14 +106,31 @@
                             @if (! $vacancy->is_active)
                                 <p class="rounded-xl bg-amber-50 p-4 text-center font-semibold text-amber-800">{{ __('release.closed') }}</p>
                             @elseif ($user->isEmployer())
-                                <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
-                                    {{ __('applications.employer_unavailable') }}
-                                </div>
+                                @if ($vacancy->company->user_id === $user->id)
+                                    <a href="{{ route('employer.applications.index') }}"
+                                       class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
+                                        {{ __('chat.employer_open') }}
+                                    </a>
+                                    <p class="mt-3 text-center text-xs leading-5 text-slate-500">{{ __('chat.employer_hint') }}</p>
+                                @else
+                                    <div class="rounded-xl bg-slate-100 px-5 py-4 text-center text-sm font-semibold text-slate-600">
+                                        {{ __('applications.employer_unavailable') }}
+                                    </div>
+                                @endif
                             @elseif ($hasApplied)
                                 <button type="button" disabled aria-disabled="true"
                                         class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-emerald-600 px-5 py-3.5 font-semibold text-white">
                                     {{ __('applications.already_applied') }}
                                 </button>
+                                @if ($application)
+                                    <a href="{{ route('conversations.start', $application) }}"
+                                       class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3.5 font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+                                        </svg>
+                                        {{ __('chat.with_employer') }}
+                                    </a>
+                                @endif
                             @elseif ($userResume === null)
                                 <a href="{{ route('resumes.create') }}"
                                    class="flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white transition hover:bg-blue-700">
@@ -126,6 +143,9 @@
                                 </button>
                                 <p class="mt-3 text-center text-xs leading-5 text-slate-500">
                                     {{ __('applications.sent_with_resume', ['title' => $userResume->title]) }}
+                                </p>
+                                <p class="mt-2 text-center text-xs leading-5 text-slate-400">
+                                    {{ __('chat.after_apply_hint') }}
                                 </p>
                             @endif
                         @endguest
