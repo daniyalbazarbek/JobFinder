@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\PasswordResetController;
 use App\Http\Controllers\Web\ProfileController;
 use App\Http\Controllers\Web\ResumeAutofillController;
 use App\Http\Controllers\Web\ResumeController;
+use App\Http\Controllers\Web\StudentController;
 use App\Http\Controllers\Web\VacancyController;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,7 @@ Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 've
     ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
 
 Route::get('/vacancies', [VacancyController::class, 'index'])->name('vacancies.index');
+Route::get('/internships', [VacancyController::class, 'internships'])->name('internships.index');
 Route::get('/jobs/{vacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 Route::get('/vacancies/{vacancy}', [VacancyController::class, 'show']);
 
@@ -99,6 +101,10 @@ Route::middleware('auth:api')->group(function () {
 
         Route::get('/employer/applications', [ApplicationController::class, 'index'])
             ->name('employer.applications.index');
+        Route::get('/employer/students', [StudentController::class, 'index'])
+            ->name('students.index');
+        Route::post('/employer/students/{resume}/invite', [StudentController::class, 'invite'])
+            ->name('students.invite');
         Route::patch('/employer/applications/{application}/status', [ApplicationController::class, 'updateStatus'])
             ->name('employer.applications.status');
     });

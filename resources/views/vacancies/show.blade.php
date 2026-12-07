@@ -11,7 +11,11 @@
             @endif
 
             <nav class="flex items-center gap-2 text-sm text-slate-500" aria-label="{{ __('messages.breadcrumbs') }}">
-                <a href="{{ route('vacancies.index') }}" class="font-medium transition hover:text-blue-600">{{ __('vacancies.nav') }}</a>
+                @if ($vacancy->isInternship())
+                    <a href="{{ route('internships.index') }}" class="font-medium transition hover:text-blue-600">{{ __('vacancies.internships_nav') }}</a>
+                @else
+                    <a href="{{ route('vacancies.index') }}" class="font-medium transition hover:text-blue-600">{{ __('vacancies.nav') }}</a>
+                @endif
                 <svg class="h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/>
                 </svg>
@@ -23,7 +27,12 @@
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
                     <x-company-avatar :company="$vacancy->company" size="lg" />
                     <div class="min-w-0 flex-1">
-                        <p class="break-words font-semibold text-blue-600">{{ $vacancy->company->name }}</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="break-words font-semibold text-blue-600">{{ $vacancy->company->name }}</p>
+                            @if ($vacancy->isInternship())
+                                <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-700">{{ __('vacancies.internship_badge') }}</span>
+                            @endif
+                        </div>
                         <h1 class="mt-2 max-w-4xl break-words text-2xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
                             {{ $vacancy->title }}
                         </h1>
@@ -76,7 +85,7 @@
                 <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-9">
                     <div class="flex items-center gap-3">
                         <span class="h-7 w-1 rounded-full bg-blue-600"></span>
-                        <h2 class="text-2xl font-bold text-slate-950">{{ __('vacancies.about') }}</h2>
+                        <h2 class="text-2xl font-bold text-slate-950">{{ $vacancy->isInternship() ? __('vacancies.about_internship') : __('vacancies.about') }}</h2>
                     </div>
                     <div class="mt-6 whitespace-pre-line break-words text-base leading-8 text-slate-600">{{ $vacancy->description ?: __('vacancies.no_description') }}</div>
                 </article>
@@ -139,6 +148,62 @@
                             @endif
                         @endguest
                     </div>
+
+                    @if ($vacancy->isInternship())
+                        <div class="rounded-3xl border border-cyan-100 bg-white p-6 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-700">{{ __('vacancies.internship_details') }}</p>
+                            <dl class="mt-4 space-y-3 text-sm">
+                                @if ($vacancy->duration_months)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.duration_months') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ $vacancy->duration_months }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->stipend)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.stipend') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ number_format($vacancy->stipend, 0, '.', ' ') }} ₸</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->application_deadline)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.application_deadline') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ $vacancy->application_deadline->format('d.m.Y') }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->required_study_year)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.required_study_year') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ $vacancy->required_study_year }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->required_study_program)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.required_study_program') }}</dt>
+                                        <dd class="text-right font-semibold text-slate-900">{{ $vacancy->required_study_program }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->seats)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.seats') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ $vacancy->seats }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->is_remote)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.is_remote') }}</dt>
+                                        <dd class="font-semibold text-emerald-700">{{ __('vacancies.remote') }}</dd>
+                                    </div>
+                                @endif
+                                @if ($vacancy->language)
+                                    <div class="flex items-center justify-between gap-4">
+                                        <dt class="text-slate-500">{{ __('vacancies.language') }}</dt>
+                                        <dd class="font-semibold text-slate-900">{{ $vacancy->language }}</dd>
+                                    </div>
+                                @endif
+                            </dl>
+                        </div>
+                    @endif
 
                     <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                         <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">{{ __('companies.about') }}</p>

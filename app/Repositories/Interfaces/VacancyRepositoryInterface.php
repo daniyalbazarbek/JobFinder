@@ -15,6 +15,8 @@ interface VacancyRepositoryInterface extends BaseRepositoryInterface
 
     public function getLatestVacancies(int $limit): Collection;
 
+    public function getLatestInternships(int $limit): Collection;
+
     public function getVacanciesForCompany(Company $company): Collection;
 
     public function getActiveVacanciesForCompany(Company $company): Collection;

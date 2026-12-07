@@ -69,13 +69,20 @@
                 <div class="space-y-3" aria-live="polite">
                     @foreach ($notifications as $notification)
                         @php($data = $notification->data)
-                        @php($isChat = ($data['kind'] ?? 'application_status') === 'chat_message')
+                        @php($kind = $data['kind'] ?? 'application_status')
+                        @php($isChat = $kind === 'chat_message')
+                        @php($isInvitation = $kind === 'invitation')
                         <article data-notification-id="{{ $notification->id }}"
                                  class="rounded-2xl border p-5 shadow-sm transition {{ $notification->read_at === null ? 'border-blue-200 bg-blue-50/60' : 'border-slate-200 bg-white' }}">
                             <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                 <div class="flex min-w-0 items-start gap-3">
-                                    <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isChat ? 'bg-cyan-50 text-cyan-700' : 'bg-emerald-50 text-emerald-700' }}">
-                                        @if ($isChat)
+                                    <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $isInvitation ? 'bg-indigo-50 text-indigo-700' : ($isChat ? 'bg-cyan-50 text-cyan-700' : 'bg-emerald-50 text-emerald-700') }}">
+                                        @if ($isInvitation)
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <circle cx="9" cy="8" r="3.5"/>
+                                                <path stroke-linecap="round" d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8.5a3 3 0 0 1 0 6M19 20a6 6 0 0 0-2.2-4.6"/>
+                                            </svg>
+                                        @elseif ($isChat)
                                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
                                             </svg>
@@ -89,7 +96,7 @@
                                     <div class="min-w-0">
                                         <div class="flex flex-wrap items-center gap-2">
                                             <p class="text-sm font-bold text-slate-950">
-                                                {{ $data['title'] ?? ($isChat ? __('notifications.new_message.title') : __('notifications.application_status.title')) }}
+                                                {{ $data['title'] ?? ($isInvitation ? __('notifications.internship_invitation.title') : ($isChat ? __('notifications.new_message.title') : __('notifications.application_status.title'))) }}
                                             </p>
                                             @if ($notification->read_at === null)
                                                 <span class="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{{ __('notifications.unread') }}</span>

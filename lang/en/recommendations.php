@@ -15,4 +15,13 @@ return [
     'empty_hint' => 'Update your resume skills or check back later for new vacancies.',
     'browse_catalog' => 'Open the catalog',
     'view_all' => 'View all recommendations',
+    'reasons' => [
+        'skills' => 'Skills match',
+        'city' => 'City matches',
+        'title' => 'Matches your direction',
+        'academic_interests' => 'Matches your academic interests',
+        'study_program' => 'Matches your study program',
+        'language' => 'Language matches',
+        'remote' => 'Remote-friendly',
+    ],
 ];

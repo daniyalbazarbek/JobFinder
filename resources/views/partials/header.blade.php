@@ -1,20 +1,27 @@
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90" data-mobile-nav>
+    @php($activeVacancy = request()->route('vacancy'))
     <nav class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:h-[72px] sm:px-6 lg:gap-6">
         <a href="{{ route('home') }}" class="shrink-0 text-xl font-bold tracking-tight text-blue-600 sm:text-2xl">
             JobFinder
         </a>
 
-        <div class="hidden items-center gap-1 lg:flex" aria-label="{{ __('messages.navigation') }}">
-            <x-nav-link :href="route('vacancies.index')" :active="request()->routeIs('vacancies.*')">{{ __('vacancies.nav') }}</x-nav-link>
+        <div class="hidden items-center gap-1 xl:flex" aria-label="{{ __('messages.navigation') }}">
+            <x-nav-link :href="route('vacancies.index')" :active="request()->routeIs('vacancies.*') && ! ($activeVacancy?->isInternship())">{{ __('vacancies.nav') }}</x-nav-link>
+            <x-nav-link :href="route('internships.index')" :active="request()->routeIs('internships.*') || $activeVacancy?->isInternship()">{{ __('vacancies.internships_nav') }}</x-nav-link>
             <x-nav-link :href="route('companies.index')" :active="request()->routeIs('companies.*')">{{ __('companies.nav') }}</x-nav-link>
             <x-nav-link :href="route('employers.index')" :active="request()->routeIs('employers.*')">{{ __('employers.nav') }}</x-nav-link>
+            @auth('api')
+                @if (auth('api')->user()->isEmployer())
+                    <x-nav-link :href="route('students.index')" :active="request()->routeIs('students.*')">{{ __('students.nav') }}</x-nav-link>
+                @endif
+            @endauth
         </div>
 
-        <div class="ml-auto hidden items-center gap-1.5 lg:flex">
+        <div class="ml-auto hidden items-center gap-1.5 xl:flex">
             @auth('api')
                 @php($currentUser = auth('api')->user())
                 <a href="{{ $currentUser->isApplicant() ? route('resumes.create') : route('employer.vacancies.create') }}"
-                   class="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700">
+                   class="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
                     </svg>
@@ -42,7 +49,7 @@
             @endauth
         </div>
 
-        <div class="ml-auto flex items-center gap-1.5 lg:hidden">
+        <div class="ml-auto flex items-center gap-1.5 xl:hidden">
             <x-chat-link :unread-count="$unreadMessagesCount ?? 0" />
             <x-notification-bell :unread-count="$unreadNotificationsCount ?? 0" />
             <button type="button" data-mobile-nav-toggle aria-controls="mobile-navigation" aria-expanded="false"
@@ -58,7 +65,7 @@
         </div>
     </nav>
 
-    <div id="mobile-navigation" data-mobile-nav-menu class="hidden border-t border-slate-200 bg-white lg:hidden">
+    <div id="mobile-navigation" data-mobile-nav-menu class="hidden border-t border-slate-200 bg-white xl:hidden">
         <div class="mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6">
             @auth('api')
                 @php($mobileUser = auth('api')->user())
@@ -77,11 +84,21 @@
             <nav class="mt-4 grid gap-1" aria-label="{{ __('messages.navigation') }}">
                 @php($mobileNavClass = fn (bool $active) => $active ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-50')
                 <a href="{{ route('vacancies.index') }}"
-                   @if (request()->routeIs('vacancies.*')) aria-current="page" @endif
-                   class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('vacancies.*')) }}">{{ __('vacancies.nav') }}</a>
+                   @if (request()->routeIs('vacancies.*') && ! ($activeVacancy?->isInternship())) aria-current="page" @endif
+                   class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('vacancies.*') && ! ($activeVacancy?->isInternship())) }}">{{ __('vacancies.nav') }}</a>
+                <a href="{{ route('internships.index') }}"
+                   @if (request()->routeIs('internships.*') || $activeVacancy?->isInternship()) aria-current="page" @endif
+                   class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('internships.*') || $activeVacancy?->isInternship()) }}">{{ __('vacancies.internships_nav') }}</a>
                 <a href="{{ route('companies.index') }}"
                    @if (request()->routeIs('companies.*')) aria-current="page" @endif
                    class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('companies.*')) }}">{{ __('companies.nav') }}</a>
+                @auth('api')
+                    @if (auth('api')->user()->isEmployer())
+                        <a href="{{ route('students.index') }}"
+                           @if (request()->routeIs('students.*')) aria-current="page" @endif
+                           class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('students.*')) }}">{{ __('students.nav') }}</a>
+                    @endif
+                @endauth
                 <a href="{{ route('employers.index') }}"
                    @if (request()->routeIs('employers.*')) aria-current="page" @endif
                    class="rounded-xl px-3 py-3 text-sm font-medium {{ $mobileNavClass(request()->routeIs('employers.*')) }}">{{ __('employers.nav') }}</a>
@@ -98,6 +115,7 @@
                             <a href="{{ route('applicant.dashboard') }}#applications" class="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">{{ __('applications.mine') }}</a>
                         @else
                             <a href="{{ route('employer.applications.index') }}" class="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">{{ __('chat.employer_open') }}</a>
+                            <a href="{{ route('students.index') }}" class="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50">{{ __('students.nav') }}</a>
                         @endif
                     </div>
                 </div>

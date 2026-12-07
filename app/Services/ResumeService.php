@@ -42,6 +42,14 @@ class ResumeService extends BaseService
         return $this->repository->paginateActive($perPage);
     }
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    public function paginateOpenToOffers(array $filters = [], int $perPage = 12): LengthAwarePaginator
+    {
+        return $this->repository->paginateOpenToOffers($filters, $perPage);
+    }
+
     public function createResumeForUser(User $user, array $data): Resume
     {
         return DB::transaction(function () use ($user, $data) {
@@ -51,6 +59,9 @@ class ResumeService extends BaseService
 
             $data['user_id'] = $user->id;
             $data['skills'] = $this->normalizeSkills($data['skills'] ?? null);
+            $data['academic_interests'] = $this->normalizeList($data['academic_interests'] ?? null);
+            $data['languages'] = $this->normalizeList($data['languages'] ?? null);
+            $data['open_to_offers'] = (bool) ($data['open_to_offers'] ?? false);
             $data['experience_years'] = $data['experience_years'] ?? 0;
             $data['currency'] = $data['currency'] ?? 'KZT';
             $data['is_active'] = true;
@@ -74,6 +85,16 @@ class ResumeService extends BaseService
 
             if (array_key_exists('skills', $data)) {
                 $data['skills'] = $this->normalizeSkills($data['skills']);
+            }
+
+            foreach (['academic_interests', 'languages'] as $listField) {
+                if (array_key_exists($listField, $data)) {
+                    $data[$listField] = $this->normalizeList($data[$listField]);
+                }
+            }
+
+            if (array_key_exists('open_to_offers', $data)) {
+                $data['open_to_offers'] = (bool) $data['open_to_offers'];
             }
 
             $resume = $this->repository->update($resume, $data);
@@ -161,5 +182,26 @@ class ResumeService extends BaseService
             fn (string $skill) => trim($skill),
             explode(',', $skills),
         ))));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function normalizeList(mixed $value): array
+    {
+        if (is_array($value)) {
+            $items = $value;
+        } elseif (is_string($value)) {
+            $items = preg_split('/[,;\n]+/u', $value) ?: [];
+        } else {
+            $items = [];
+        }
+
+        return collect($items)
+            ->map(fn ($item): string => trim((string) $item))
+            ->filter()
+            ->unique(fn (string $item): string => mb_strtolower($item))
+            ->values()
+            ->all();
     }
 }

@@ -41,6 +41,8 @@
     :where(.dark) .bg-blue-50\/60 { background-color: rgb(23 37 84 / 0.6); }
     :where(.dark) .bg-blue-50\/70 { background-color: rgb(23 37 84 / 0.7); }
     :where(.dark) .bg-green-100 { @apply bg-green-950; }
+    :where(.dark) .bg-cyan-50 { @apply bg-cyan-950; }
+    :where(.dark) .bg-indigo-50 { @apply bg-indigo-950; }
     :where(.dark) .bg-emerald-50 { @apply bg-emerald-950; }
     :where(.dark) .bg-emerald-50\/60 { background-color: rgb(2 44 34 / 0.6); }
     :where(.dark) .bg-red-50 { @apply bg-red-950; }
@@ -48,6 +50,8 @@
     :where(.dark) .bg-purple-100 { @apply bg-purple-950; }
     :where(.dark) .bg-violet-50 { @apply bg-violet-950; }
     :where(.dark) .text-green-700 { @apply text-green-300; }
+    :where(.dark) .text-cyan-700 { @apply text-cyan-300; }
+    :where(.dark) .text-indigo-700 { @apply text-indigo-300; }
     :where(.dark) :is(.text-emerald-600, .text-emerald-700, .text-emerald-800) { @apply text-emerald-300; }
     :where(.dark) .text-emerald-900 { @apply text-emerald-300; }
     :where(.dark) :is(.text-red-600, .text-red-700, .text-red-800) { @apply text-red-300; }

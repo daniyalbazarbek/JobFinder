@@ -39,6 +39,53 @@
         </div>
     </section>
 
+    @if ($homeInternships->isNotEmpty())
+        <section id="internships" class="border-b border-slate-200 bg-white">
+            <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-wide text-cyan-700">{{ __('vacancies.internships_tab') }}</p>
+                        <h2 class="mt-2 text-3xl font-bold text-slate-900">{{ __('vacancies.internships_nav') }}</h2>
+                        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ __('students.intro') }}</p>
+                    </div>
+                    <a href="{{ route('internships.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('messages.view_all') }}</a>
+                </div>
+
+                <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($homeInternships as $vacancy)
+                        <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <div class="flex items-start gap-3">
+                                <x-company-avatar :company="$vacancy->company" size="sm" />
+                                <div class="min-w-0">
+                                    <h3 class="break-words text-lg font-bold text-slate-900">
+                                        <a href="{{ route('vacancies.show', $vacancy) }}" class="hover:text-blue-600">{{ $vacancy->title }}</a>
+                                    </h3>
+                                    <p class="mt-0.5 text-sm text-slate-500">{{ $vacancy->company->name }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                                @if ($vacancy->location)
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-1">{{ $vacancy->location }}</span>
+                                @endif
+                                @if ($vacancy->duration_months)
+                                    <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-700">{{ $vacancy->duration_months }} {{ trans_choice('vacancies.months_count', $vacancy->duration_months, ['count' => $vacancy->duration_months]) }}</span>
+                                @endif
+                                @if ($vacancy->application_deadline)
+                                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700">{{ __('vacancies.deadline_until', ['date' => $vacancy->application_deadline->format('d.m.Y')]) }}</span>
+                                @endif
+                            </div>
+
+                            <p class="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">{{ \Illuminate\Support\Str::limit(strip_tags($vacancy->description), 160) }}</p>
+
+                            <a href="{{ route('vacancies.show', $vacancy) }}" class="mt-auto pt-5 text-sm font-semibold text-blue-600 hover:text-blue-700">{{ __('vacancies.view') }} →</a>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <section id="vacancies" class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>

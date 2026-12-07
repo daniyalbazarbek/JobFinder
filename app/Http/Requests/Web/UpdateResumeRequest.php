@@ -28,6 +28,16 @@ class UpdateResumeRequest extends FormRequest
             'currency' => ['nullable', 'string', 'max:3'],
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'remove_file' => ['nullable', 'boolean'],
+            'university' => ['nullable', 'string', 'max:255'],
+            'faculty' => ['nullable', 'string', 'max:255'],
+            'study_program' => ['nullable', 'string', 'max:255'],
+            'study_year' => ['nullable', 'integer', 'min:1', 'max:6'],
+            'graduation_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'gpa' => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'academic_interests' => ['nullable', 'string', 'max:1000'],
+            'languages' => ['nullable', 'string', 'max:1000'],
+            'availability' => ['nullable', 'string', 'max:255'],
+            'open_to_offers' => ['sometimes', 'boolean'],
         ]);
     }
 }

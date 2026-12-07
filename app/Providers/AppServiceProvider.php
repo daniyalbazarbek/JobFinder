@@ -6,6 +6,7 @@ use App\Repositories\Eloquent\ApplicationRepository;
 use App\Repositories\Eloquent\CompanyRepository;
 use App\Repositories\Eloquent\ConversationRepository;
 use App\Repositories\Eloquent\FavoriteRepository;
+use App\Repositories\Eloquent\InvitationRepository;
 use App\Repositories\Eloquent\MessageRepository;
 use App\Repositories\Eloquent\NotificationRepository;
 use App\Repositories\Eloquent\PlatformRepository;
@@ -18,6 +19,7 @@ use App\Repositories\Interfaces\AuthRepositoryInterface;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
 use App\Repositories\Interfaces\ConversationRepositoryInterface;
 use App\Repositories\Interfaces\FavoriteRepositoryInterface;
+use App\Repositories\Interfaces\InvitationRepositoryInterface;
 use App\Repositories\Interfaces\MessageRepositoryInterface;
 use App\Repositories\Interfaces\NotificationRepositoryInterface;
 use App\Repositories\Interfaces\PlatformRepositoryInterface;
@@ -55,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(NotificationRepositoryInterface::class, NotificationRepository::class);
         $this->app->bind(ConversationRepositoryInterface::class, ConversationRepository::class);
         $this->app->bind(MessageRepositoryInterface::class, MessageRepository::class);
+        $this->app->bind(InvitationRepositoryInterface::class, InvitationRepository::class);
     }
 
     /**
@@ -67,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
         });
         View::composer('welcome', function ($view) {
             $view->with('homeVacancies', app(VacancyService::class)->getLatestVacancies(3));
+            $view->with('homeInternships', app(VacancyService::class)->getLatestInternships(3));
         });
         View::composer('layouts.app', function ($view) {
             $user = auth('api')->user();

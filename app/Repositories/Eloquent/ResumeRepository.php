@@ -39,4 +39,26 @@ class ResumeRepository extends BaseRepository implements ResumeRepositoryInterfa
             ->latest()
             ->paginate($perPage);
     }
+
+    public function paginateOpenToOffers(array $filters = [], int $perPage = 12): LengthAwarePaginator
+    {
+        $university = $filters['university'] ?? null;
+        $studyProgram = $filters['study_program'] ?? null;
+        $studyYear = $filters['study_year'] ?? null;
+        $city = $filters['city'] ?? null;
+        $skill = $filters['skill'] ?? null;
+
+        return $this->model
+            ->newQuery()
+            ->with(['user', 'experiences', 'educations'])
+            ->where('is_active', true)
+            ->where('open_to_offers', true)
+            ->when($university, fn ($query, string $value) => $query->whereLike('university', "%{$value}%"))
+            ->when($studyProgram, fn ($query, string $value) => $query->whereLike('study_program', "%{$value}%"))
+            ->when($studyYear, fn ($query, int $value) => $query->where('study_year', $value))
+            ->when($city, fn ($query, string $value) => $query->whereLike('city', "%{$value}%"))
+            ->when($skill, fn ($query, string $value) => $query->whereJsonContains('skills', $value))
+            ->latest()
+            ->paginate($perPage);
+    }
 }

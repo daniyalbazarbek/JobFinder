@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Vacancy;
 
 use App\Enums\EmploymentType;
+use App\Enums\OpportunityType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,6 +20,7 @@ class SearchVacanciesRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],
             'employment_type' => ['nullable', Rule::enum(EmploymentType::class)],
+            'opportunity_type' => ['nullable', Rule::enum(OpportunityType::class)],
             'salary_min' => ['nullable', 'integer', 'min:0'],
             'salary_max' => ['nullable', 'integer', 'min:0', Rule::when($this->filled('salary_min'), ['gte:salary_min'])],
         ];

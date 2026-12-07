@@ -36,8 +36,23 @@ class VacancyFactory extends Factory
             'salary_to' => $salaryTo,
             'currency' => 'KZT',
             'employment_type' => fake()->randomElement(EmploymentType::cases()),
+            'opportunity_type' => 'job',
             'location' => fake()->randomElement(['Алматы', 'Астана', 'Шымкент', 'Удалённо', 'Гибрид']),
             'is_active' => fake()->boolean(85),
         ];
+    }
+
+    public function internship(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'opportunity_type' => 'internship',
+            'duration_months' => fake()->numberBetween(1, 6),
+            'application_deadline' => now()->addMonth()->toDateString(),
+            'required_study_year' => fake()->numberBetween(1, 4),
+            'required_study_program' => fake()->randomElement(['Информационные технологии', 'Data Science', 'Финансы']),
+            'seats' => fake()->numberBetween(1, 10),
+            'is_remote' => fake()->boolean(30),
+            'language' => fake()->randomElement(['Русский', 'Казахский', 'Английский']),
+        ]);
     }
 }

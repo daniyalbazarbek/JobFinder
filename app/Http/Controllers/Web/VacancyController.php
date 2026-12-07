@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Web;
 
 use App\Enums\EmploymentType;
+use App\Enums\OpportunityType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vacancy\SearchVacanciesRequest;
 use App\Http\Requests\Web\StoreVacancyRequest;
@@ -32,7 +33,22 @@ class VacancyController extends Controller
 
     public function index(SearchVacanciesRequest $request): View
     {
+        return $this->catalog($request, $request->validated());
+    }
+
+    public function internships(SearchVacanciesRequest $request): View
+    {
         $filters = $request->validated();
+        $filters['opportunity_type'] = OpportunityType::Internship->value;
+
+        return $this->catalog($request, $filters);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    private function catalog(SearchVacanciesRequest $request, array $filters): View
+    {
         $user = $request->user('api');
 
         return view('vacancies.index', [
@@ -43,10 +59,12 @@ class VacancyController extends Controller
                 'q' => $filters['q'] ?? '',
                 'location' => $filters['location'] ?? '',
                 'employment_type' => $filters['employment_type'] ?? '',
+                'opportunity_type' => $filters['opportunity_type'] ?? '',
                 'salary_min' => $filters['salary_min'] ?? '',
                 'salary_max' => $filters['salary_max'] ?? '',
             ],
             'employmentTypes' => EmploymentType::cases(),
+            'isInternshipCatalog' => ($filters['opportunity_type'] ?? '') === OpportunityType::Internship->value,
             'favoriteVacancyIds' => $user !== null && $user->isApplicant()
                 ? $this->favoriteService->favoriteVacancyIds($user)
                 : [],

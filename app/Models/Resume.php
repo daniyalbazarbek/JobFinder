@@ -31,6 +31,16 @@ class Resume extends Model
         'expected_salary',
         'currency',
         'is_active',
+        'university',
+        'faculty',
+        'study_program',
+        'study_year',
+        'graduation_year',
+        'gpa',
+        'academic_interests',
+        'languages',
+        'availability',
+        'open_to_offers',
     ];
 
     protected static function booted(): void
@@ -47,6 +57,10 @@ class Resume extends Model
         return [
             'is_active' => 'boolean',
             'skills' => 'array',
+            'academic_interests' => 'array',
+            'languages' => 'array',
+            'open_to_offers' => 'boolean',
+            'gpa' => 'float',
         ];
     }
 
@@ -55,6 +69,9 @@ class Resume extends Model
         return Attribute::get(fn (): bool => filled($this->file_path));
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

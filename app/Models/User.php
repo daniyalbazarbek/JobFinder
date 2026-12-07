@@ -44,6 +44,9 @@ class User extends Authenticatable implements JWTSubject, MustVerifyEmail
         ];
     }
 
+    /**
+     * @return HasOne<Company, $this>
+     */
     public function company(): HasOne
     {
         return $this->hasOne(Company::class);
@@ -72,6 +75,16 @@ class User extends Authenticatable implements JWTSubject, MustVerifyEmail
     public function conversationsAsEmployer(): HasMany
     {
         return $this->hasMany(Conversation::class, 'employer_id');
+    }
+
+    public function invitationsReceived(): HasMany
+    {
+        return $this->hasMany(Invitation::class, 'student_id');
+    }
+
+    public function invitationsSent(): HasMany
+    {
+        return $this->hasMany(Invitation::class, 'head_hunter_id');
     }
 
     public function sendEmailVerificationNotification(): void

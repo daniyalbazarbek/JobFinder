@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/CleanDemoCatalog.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Vacancy\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/CleanDemoCatalog.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Resume\:\:\$has_file\.$#'
 			identifier: property.notFound
 			count: 1
@@ -29,6 +17,24 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/Api/VacancyController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ApplicationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$resume\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ApplicationController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$vacancy\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Web/ApplicationController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$company\.$#'
@@ -65,6 +71,18 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Web/ResumeController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Pagination\\LengthAwarePaginator\:\:getCollection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Web/StudentController.php
+
+		-
+			message: '#^Parameter \#2 \$vacancy of method App\\Services\\VacancyRecommendationService\:\:matchResume\(\) expects App\\Models\\Vacancy, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Web/StudentController.php
 
 		-
 			message: '#^Cannot access property \$value on string\.$#'
@@ -133,6 +151,18 @@ parameters:
 			path: app/Http/Resources/CompanyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$academic_interests\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$availability\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$city\.$#'
 			identifier: property.notFound
 			count: 1
@@ -181,7 +211,25 @@ parameters:
 			path: app/Http/Resources/ResumeResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$faculty\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$file_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$gpa\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$graduation_year\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ResumeResource.php
@@ -205,6 +253,18 @@ parameters:
 			path: app/Http/Resources/ResumeResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$languages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$open_to_offers\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$phone\.$#'
 			identifier: property.notFound
 			count: 1
@@ -217,6 +277,18 @@ parameters:
 			path: app/Http/Resources/ResumeResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$study_program\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$study_year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$summary\.$#'
 			identifier: property.notFound
 			count: 1
@@ -224,6 +296,12 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ResumeResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ResumeResource\:\:\$university\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/ResumeResource.php
@@ -295,6 +373,12 @@ parameters:
 			path: app/Http/Resources/UserResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$application_deadline\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$company_id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -319,6 +403,12 @@ parameters:
 			path: app/Http/Resources/VacancyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$duration_months\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$employment_type\.$#'
 			identifier: property.notFound
 			count: 2
@@ -337,7 +427,37 @@ parameters:
 			path: app/Http/Resources/VacancyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$is_remote\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$language\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$location\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$opportunity_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$required_study_program\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$required_study_year\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/VacancyResource.php
@@ -355,7 +475,19 @@ parameters:
 			path: app/Http/Resources/VacancyResource.php
 
 		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$seats\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/VacancyResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\VacancyResource\:\:\$stipend\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/VacancyResource.php
@@ -421,6 +553,18 @@ parameters:
 			path: app/Notifications/ApplicationStatusChanged.php
 
 		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/InvitationReceived.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>title" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Notifications/InvitationReceived.php
+
+		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$vacancy\.$#'
 			identifier: property.notFound
 			count: 2
@@ -437,12 +581,6 @@ parameters:
 			identifier: property.notFound
 			count: 4
 			path: app/Policies/ApplicationPolicy.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Policies/VacancyPolicy.php
 
 		-
 			message: '#^Method App\\Repositories\\Eloquent\\ApplicationRepository\:\:findForUserAndVacancy\(\) should return App\\Models\\Application\|null but returns Illuminate\\Database\\Eloquent\\Model\|null\.$#'
@@ -479,6 +617,12 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Repositories/Eloquent/FavoriteRepository.php
+
+		-
+			message: '#^Method App\\Repositories\\Eloquent\\InvitationRepository\:\:firstOrCreateFor\(\) should return App\\Models\\Invitation but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Repositories/Eloquent/InvitationRepository.php
 
 		-
 			message: '#^Method App\\Repositories\\Eloquent\\MessageRepository\:\:createInConversation\(\) should return App\\Models\\Message but returns Illuminate\\Database\\Eloquent\\Model\.$#'
@@ -577,12 +721,6 @@ parameters:
 			path: app/Services/ApplicationService.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Assistant/AssistantService.php
-
-		-
 			message: '#^Cannot call method label\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -596,12 +734,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Assistant/VacancyContextBuilder.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Assistant/VacancyContextBuilder.php
@@ -662,6 +794,12 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:paginateActive\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ResumeService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:paginateOpenToOffers\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Services/ResumeService.php
@@ -746,6 +884,12 @@ parameters:
 
 		-
 			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getActiveVacanciesForCompany\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/VacancyService.php
+
+		-
+			message: '#^Call to an undefined method App\\Repositories\\Interfaces\\BaseRepositoryInterface\:\:getLatestInternships\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Services/VacancyService.php

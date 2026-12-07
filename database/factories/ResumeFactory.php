@@ -52,7 +52,26 @@ class ResumeFactory extends Factory
             'expected_salary' => fake()->numberBetween(200000, 900000),
             'currency' => 'KZT',
             'is_active' => fake()->boolean(90),
+            'open_to_offers' => false,
+            'academic_interests' => [],
+            'languages' => [],
         ];
+    }
+
+    public function studentProfile(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'university' => fake()->randomElement(['КазНУ им. аль-Фараби', 'КБТУ', 'Назарбаев Университет', 'КИМЭП']),
+            'faculty' => fake()->randomElement(['Факультет ИТ', 'Школа инженерии', 'Экономический факультет']),
+            'study_program' => fake()->randomElement(['Информационные технологии', 'Data Science', 'Финансы', 'Computer Science']),
+            'study_year' => fake()->numberBetween(1, 4),
+            'graduation_year' => now()->addYears(fake()->numberBetween(0, 3))->year,
+            'gpa' => fake()->randomFloat(2, 2.5, 4.0),
+            'academic_interests' => fake()->randomElements(['машинное обучение', 'веб-разработка', 'финансы', 'робототехника'], 2),
+            'languages' => ['Русский', 'Английский'],
+            'availability' => '20 часов в неделю',
+            'open_to_offers' => true,
+        ]);
     }
 
     /**

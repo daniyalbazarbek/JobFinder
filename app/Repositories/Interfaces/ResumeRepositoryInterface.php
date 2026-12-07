@@ -13,4 +13,6 @@ interface ResumeRepositoryInterface extends BaseRepositoryInterface
     public function resumeExistsForUser(User $user): bool;
 
     public function paginateActive(int $perPage = 20): LengthAwarePaginator;
+
+    public function paginateOpenToOffers(array $filters = [], int $perPage = 12): LengthAwarePaginator;
 }

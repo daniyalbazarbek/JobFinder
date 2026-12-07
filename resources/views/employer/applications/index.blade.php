@@ -46,6 +46,10 @@
                                         <div class="flex flex-wrap items-center gap-2">
                                             <h2 class="break-words font-bold text-slate-950">{{ $application->user->name }}</h2>
                                             <x-application-status :status="$application->status" />
+                                            @php($match = ($matches ?? collect())->get($application->id))
+                                            @if ($match)
+                                                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">{{ __('students.match') }}: {{ $match->score }}%</span>
+                                            @endif
                                         </div>
                                         <p class="mt-1 break-words text-sm text-slate-500">
                                             {{ __('resumes.label') }}: <span class="font-medium text-slate-700">{{ $application->resume?->title }}</span>

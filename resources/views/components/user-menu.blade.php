@@ -60,6 +60,13 @@
                     </svg>
                     {{ __('chat.employer_open') }}
                 </a>
+                <a href="{{ route('students.index') }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
+                    <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="9" cy="8" r="3.5"/>
+                        <path stroke-linecap="round" d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8.5a3 3 0 0 1 0 6M19 20a6 6 0 0 0-2.2-4.6"/>
+                    </svg>
+                    {{ __('students.nav') }}
+                </a>
             @endif
         </div>
 

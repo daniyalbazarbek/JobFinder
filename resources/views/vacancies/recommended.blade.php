@@ -86,6 +86,13 @@
                                         <span class="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{{ $skill }}</span>
                                     @endforeach
                                 </div>
+                                @if (! empty($match->reasons))
+                                    <div class="mt-2 flex flex-wrap gap-1.5">
+                                        @foreach ($match->reasons as $reason)
+                                            <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">{{ __('recommendations.reasons.' . $reason) }}</span>
+                                        @endforeach
+                                    </div>
+                                @endif
                             </div>
 
                             <a href="{{ route('vacancies.show', $vacancy) }}"

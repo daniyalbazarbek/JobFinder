@@ -9,6 +9,7 @@ import './flash';
 import './notifications';
 import './forms';
 import './header';
+import './vacancy-form';
 
 const mobileNav = document.querySelector('[data-mobile-nav]');
 

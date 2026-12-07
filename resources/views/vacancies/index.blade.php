@@ -1,7 +1,7 @@
 @php use Illuminate\Support\Str; @endphp
 @extends('layouts.app')
 
-@section('title', __('vacancies.page_title'))
+@section('title', $isInternshipCatalog ? __('vacancies.internships_page_title') : __('vacancies.page_title'))
 
 @section('content')
     <div class="bg-slate-50">
@@ -10,15 +10,19 @@
             <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ __('vacancies.catalog') }}</p>
-                        <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">{{ __('vacancies.heading') }}</h1>
+                        <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-600">{{ $isInternshipCatalog ? __('vacancies.internships_catalog') : __('vacancies.catalog') }}</p>
+                        <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">{{ $isInternshipCatalog ? __('vacancies.internships_heading') : __('vacancies.heading') }}</h1>
                         <p class="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-                            {{ __('vacancies.intro') }}
+                            {{ $isInternshipCatalog ? __('vacancies.internships_intro') : __('vacancies.intro') }}
                         </p>
                     </div>
                     <div class="max-w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3 sm:w-fit">
                         <span class="block text-2xl font-bold text-slate-950">{{ $vacancies->total() }}</span>
-                        <span class="text-sm text-slate-500">{{ trans_choice('vacancies.active_count', $vacancies->total(), ['count' => $vacancies->total()]) }}</span>
+                        <span class="text-sm text-slate-500">
+                            {{ $isInternshipCatalog
+                                ? trans_choice('vacancies.internships_active_count', $vacancies->total(), ['count' => $vacancies->total()])
+                                : trans_choice('vacancies.active_count', $vacancies->total(), ['count' => $vacancies->total()]) }}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -26,10 +30,15 @@
 
         <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
             @php
-                $hasFilters = collect($filters)->contains(fn ($value) => filled($value));
-                $activeFilterCount = collect($filters)->filter(fn ($value) => filled($value))->count();
+                $hasFilters = collect($filters)->except('opportunity_type')->contains(fn ($value) => filled($value));
+                $activeFilterCount = collect($filters)->except('opportunity_type')->filter(fn ($value) => filled($value))->count();
+                $opportunityType = $filters['opportunity_type'] ?? '';
+                $tabBase = array_filter(request()->except(['opportunity_type', 'page']), fn ($value) => filled($value));
+                $tabUrl = fn (string $type) => $type === 'internship'
+                    ? route('internships.index', $tabBase)
+                    : route('vacancies.index', $type === 'job' ? array_merge($tabBase, ['opportunity_type' => 'job']) : $tabBase);
                 $filterUrl = fn (array $except) => route('vacancies.index', array_filter(
-                    request()->except($except),
+                    array_merge(request()->except(array_merge($except, ['opportunity_type'])), ['opportunity_type' => $opportunityType]),
                     fn ($value) => filled($value),
                 ));
 
@@ -46,6 +55,24 @@
                     };
                 }
             @endphp
+
+            <div class="mb-6 flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                <a href="{{ $tabUrl('') }}"
+                   @if ($opportunityType === '') aria-current="page" @endif
+                   class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ $opportunityType === '' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                    {{ __('vacancies.all_opportunities') }}
+                </a>
+                <a href="{{ $tabUrl('job') }}"
+                   @if ($opportunityType === 'job') aria-current="page" @endif
+                   class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ $opportunityType === 'job' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                    {{ __('vacancies.jobs_tab') }}
+                </a>
+                <a href="{{ $tabUrl('internship') }}"
+                   @if ($opportunityType === 'internship') aria-current="page" @endif
+                   class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ $opportunityType === 'internship' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                    {{ __('vacancies.internships_tab') }}
+                </a>
+            </div>
 
             <div class="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
                 <div class="flex items-center justify-between gap-3 lg:hidden">
@@ -68,6 +95,9 @@
                        class="fixed inset-y-0 right-0 z-50 hidden w-full max-w-sm overflow-y-auto bg-white p-4 shadow-2xl sm:p-5 lg:sticky lg:top-6 lg:z-auto lg:block lg:max-h-[calc(100dvh-3rem)] lg:w-auto lg:max-w-none lg:overflow-y-auto lg:bg-transparent lg:p-0 lg:shadow-none">
                     <form method="GET" action="{{ route('vacancies.index') }}"
                           class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                        @if ($opportunityType !== '')
+                            <input type="hidden" name="opportunity_type" value="{{ $opportunityType }}">
+                        @endif
                         <div class="flex items-center justify-between gap-3">
                             <h2 class="text-lg font-bold text-slate-950">{{ __('vacancies.filters_title') }}</h2>
                             <button type="button" data-filters-close aria-label="{{ __('vacancies.filters_close') }}"
@@ -209,12 +239,17 @@
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                                 <div class="min-w-0">
-                                                     <h2 class="break-words text-xl font-bold leading-snug text-slate-950 transition group-hover:text-blue-700 sm:text-2xl">
-                                                        <a href="{{ route('vacancies.show', $vacancy) }}"
-                                                           class="after:absolute after:inset-0">
-                                                            {{ $vacancy->title }}
-                                                        </a>
-                                                    </h2>
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h2 class="break-words text-xl font-bold leading-snug text-slate-950 transition group-hover:text-blue-700 sm:text-2xl">
+                                                            <a href="{{ route('vacancies.show', $vacancy) }}"
+                                                               class="after:absolute after:inset-0">
+                                                                {{ $vacancy->title }}
+                                                            </a>
+                                                        </h2>
+                                                        @if ($vacancy->isInternship())
+                                                            <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-[11px] font-bold text-cyan-700">{{ __('vacancies.internship_badge') }}</span>
+                                                        @endif
+                                                    </div>
                                                      <p class="mt-1.5 break-words font-medium text-slate-500">{{ $vacancy->company->name }}</p>
                                                 </div>
                                                 <div class="flex shrink-0 items-center gap-2">
@@ -262,6 +297,20 @@
                                                     </span>
                                                 @endif
                                             </div>
+
+                                            @if ($vacancy->isInternship())
+                                                <div class="mt-3 flex flex-wrap gap-2 text-xs font-medium text-slate-600">
+                                                    @if ($vacancy->duration_months)
+                                                        <span class="rounded-full bg-slate-100 px-2.5 py-1">{{ $vacancy->duration_months }} {{ trans_choice('vacancies.months_count', $vacancy->duration_months, ['count' => $vacancy->duration_months]) }}</span>
+                                                    @endif
+                                                    @if ($vacancy->stipend)
+                                                        <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-emerald-700">{{ number_format($vacancy->stipend, 0, '.', ' ') }} ₸</span>
+                                                    @endif
+                                                    @if ($vacancy->application_deadline)
+                                                        <span class="rounded-full bg-amber-50 px-2.5 py-1 text-amber-700">{{ __('vacancies.deadline_until', ['date' => $vacancy->application_deadline->format('d.m.Y')]) }}</span>
+                                                    @endif
+                                                </div>
+                                            @endif
 
                                             @if ($vacancy->description)
                                                 <p class="mt-4 hidden max-w-3xl break-words text-sm leading-6 text-slate-600 sm:block">

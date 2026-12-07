@@ -41,6 +41,18 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             ->get();
     }
 
+    public function getLatestInternships(int $limit): Collection
+    {
+        return $this->model
+            ->newQuery()
+            ->with('company')
+            ->where('is_active', true)
+            ->where('opportunity_type', 'internship')
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
     public function getVacanciesForCompany(Company $company): Collection
     {
         return $this->model
@@ -74,6 +86,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
         $search = $filters['q'] ?? null;
         $location = $filters['location'] ?? null;
         $employmentType = $filters['employment_type'] ?? null;
+        $opportunityType = $filters['opportunity_type'] ?? null;
         $salaryMin = $filters['salary_min'] ?? null;
         $salaryMax = $filters['salary_max'] ?? null;
 
@@ -93,6 +106,7 @@ class VacancyRepository extends BaseRepository implements VacancyRepositoryInter
             })
             ->when($location, fn (Builder $query, string $location) => $query->whereLike('location', "%{$location}%"))
             ->when($employmentType, fn (Builder $query, string $type) => $query->where('employment_type', $type))
+            ->when($opportunityType, fn (Builder $query, string $type) => $query->where('opportunity_type', $type))
             ->when($salaryMin !== null && $salaryMin !== '', function (Builder $query) use ($salaryMin) {
                 $query->where(function (Builder $query) use ($salaryMin) {
                     $query

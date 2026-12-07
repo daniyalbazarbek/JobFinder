@@ -27,6 +27,16 @@ class UpdateResumeRequest extends FormRequest
             // Must be sent as multipart/form-data: files are not accepted in JSON payloads.
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
             'remove_file' => ['nullable', 'boolean'],
+            'university' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'faculty' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'study_program' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'study_year' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:6'],
+            'graduation_year' => ['sometimes', 'nullable', 'integer', 'min:2000', 'max:2100'],
+            'gpa' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:5'],
+            'academic_interests' => ['sometimes', 'nullable'],
+            'languages' => ['sometimes', 'nullable'],
+            'availability' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'open_to_offers' => ['sometimes', 'boolean'],
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EmploymentType;
+use App\Enums\OpportunityType;
 use Database\Factories\VacancyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -47,6 +48,15 @@ class Vacancy extends Model
         'employment_type',
         'location',
         'is_active',
+        'opportunity_type',
+        'duration_months',
+        'stipend',
+        'application_deadline',
+        'required_study_year',
+        'required_study_program',
+        'seats',
+        'is_remote',
+        'language',
     ];
 
     protected function casts(): array
@@ -54,9 +64,20 @@ class Vacancy extends Model
         return [
             'is_active' => 'boolean',
             'employment_type' => EmploymentType::class,
+            'opportunity_type' => OpportunityType::class,
+            'application_deadline' => 'date',
+            'is_remote' => 'boolean',
         ];
     }
 
+    public function isInternship(): bool
+    {
+        return $this->opportunity_type === OpportunityType::Internship;
+    }
+
+    /**
+     * @return BelongsTo<Company, $this>
+     */
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class);
