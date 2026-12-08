@@ -9,7 +9,9 @@ Usage: python3 build_user_stories.py
 """
 from __future__ import annotations
 
+import re
 import subprocess
+import textwrap
 from datetime import datetime
 from pathlib import Path
 
@@ -520,6 +522,415 @@ EXTENSIONS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Code excerpts. Each entry is extracted from the current source at build time:
+#   method -> whole method body
+#   start/end -> lines between the markers (inclusive; end optional = EOF)
+# The build fails if a marker is missing or the fragment exceeds max_lines.
+# ---------------------------------------------------------------------------
+EXCERPTS: dict[int, list[dict]] = {
+    1: [
+        {
+            "path": "app/Services/AuthService.php",
+            "method": "register",
+            "caption": "AuthService::register()",
+            "note": "Registration is transactional: the user and the optional company are created together, then the JWT is issued. A failure rolls both writes back.",
+        },
+        {
+            "path": "app/Http/Requests/Web/RegisterRequest.php",
+            "method": "rules",
+            "caption": "RegisterRequest::rules()",
+            "note": "Role is required and must be a `UserRole` value; `company_name` becomes required only for employers, and the password needs at least eight characters.",
+        },
+    ],
+    2: [
+        {
+            "path": "app/Http/Middleware/EnsureUserHasRole.php",
+            "method": "handle",
+            "caption": "EnsureUserHasRole::handle()",
+            "note": "Role middleware reads the JWT identity and returns 403 for a wrong or missing role, so controllers never need to check roles themselves.",
+        },
+        {
+            "path": "app/Http/Middleware/RedirectToRoleDashboard.php",
+            "method": "handle",
+            "caption": "RedirectToRoleDashboard::handle()",
+            "note": "`/dashboard` is resolved with a `match` on the backed enum, which keeps the routing exhaustive when a new role is added.",
+        },
+    ],
+    3: [
+        {
+            "path": "app/Services/UserService.php",
+            "method": "updateProfile",
+            "caption": "UserService::updateProfile()",
+            "note": "The service whitelists editable fields, clears `email_verified_at` on an email change and sends a new verification link. Role and ownership are not editable.",
+        },
+        {
+            "path": "app/Http/Controllers/Web/ProfileController.php",
+            "method": "update",
+            "caption": "ProfileController::update()",
+            "note": "The controller compares the old and new email only to choose the flash message; the actual verification reset lives in the service.",
+        },
+    ],
+    4: [
+        {
+            "path": "app/Services/ResumeService.php",
+            "method": "updateResume",
+            "caption": "ResumeService::updateResume()",
+            "note": "The whole update runs in a transaction: profile fields, ordered sections, skills/lists normalisation and the private PDF are replaced together.",
+        },
+        {
+            "path": "app/Policies/ResumePolicy.php",
+            "method": "downloadFile",
+            "caption": "ResumePolicy::downloadFile()",
+            "note": "The PDF is private. An employer may download it only when an application links this resume to a vacancy of their company.",
+        },
+        {
+            "path": "app/Http/Requests/Resume/ValidatesResumeSections.php",
+            "method": "sectionRules",
+            "caption": "ValidatesResumeSections::sectionRules()",
+            "note": "Per-entry date rules: a current position cannot have an end date, and every end date must follow its start date.",
+        },
+    ],
+    5: [
+        {
+            "path": "app/Services/CompanyService.php",
+            "method": "createForUser",
+            "caption": "CompanyService::createForUser()",
+            "note": "`user_id` is removed from the payload and the relation is created through the owner, so a request can never attach a company to another account.",
+        },
+        {
+            "path": "app/Policies/CompanyPolicy.php",
+            "method": "update",
+            "caption": "CompanyPolicy::update()",
+            "note": "Ownership is the only rule: an employer edits their own company and nobody else's.",
+        },
+    ],
+    6: [
+        {
+            "path": "app/Services/VacancyService.php",
+            "method": "createVacancyForCompany",
+            "caption": "VacancyService::createVacancyForCompany()",
+            "note": "The company, currency and active flag are forced by the service. Switching the type to `job` clears every internship-only field instead of leaving stale data.",
+        },
+        {
+            "path": "app/Http/Requests/Vacancy/StoreVacancyRequest.php",
+            "method": "rules",
+            "caption": "StoreVacancyRequest::rules()",
+            "note": "Internship duration and deadline are required only when `opportunity_type` is `internship` (`Rule::requiredIf`), so one form serves both types.",
+        },
+    ],
+    7: [
+        {
+            "path": "app/Services/VacancyService.php",
+            "method": "deleteVacancy",
+            "caption": "VacancyService::deleteVacancy()",
+            "note": "A vacancy with applications cannot be deleted; the caller must archive it, which preserves the applicant's history.",
+        },
+        {
+            "path": "app/Http/Controllers/Web/VacancyController.php",
+            "method": "destroy",
+            "caption": "VacancyController::destroy()",
+            "note": "The policy check runs first; a blocked delete returns a flash error instead of a 500, and a successful delete keeps the soft-deleted record.",
+        },
+        {
+            "path": "app/Services/VacancyService.php",
+            "method": "setVacancyAvailability",
+            "caption": "VacancyService::setVacancyAvailability()",
+            "note": "Archive and reactivate are the same operation with a boolean, so there is no duplicate code path.",
+        },
+    ],
+    8: [
+        {
+            "path": "app/Http/Requests/Vacancy/SearchVacanciesRequest.php",
+            "method": "rules",
+            "caption": "SearchVacanciesRequest::rules()",
+            "note": "Every filter is optional and enum-backed; `salary_max` must be greater than or equal to `salary_min`, and text inputs are trimmed before validation.",
+        },
+        {
+            "path": "app/Repositories/Eloquent/VacancyRepository.php",
+            "start": "$search = $filters['q'] ?? null;",
+            "end": "->when($source",
+            "caption": "VacancyRepository::activeVacanciesQuery() — search, location, type and source filters",
+            "note": "The public catalogue always starts from `is_active = true`. The `salary_min`/`salary_max` clauses follow the same `->when()` pattern and handle open-ended ranges.",
+        },
+        {
+            "path": "app/Repositories/Eloquent/VacancyRepository.php",
+            "method": "paginateActiveVacancies",
+            "caption": "VacancyRepository::paginateActiveVacancies()",
+            "note": "Pagination lives in the repository, so the controller and the API receive the same filtered query.",
+        },
+    ],
+    9: [
+        {
+            "path": "app/Http/Controllers/Web/VacancyController.php",
+            "method": "show",
+            "caption": "VacancyController::show()",
+            "note": "Inactive vacancies are visible only to the owner or to an applicant who already applied; legacy `/vacancies/{slug}` links redirect permanently to `/jobs/{slug}`.",
+        },
+        {
+            "path": "app/Policies/VacancyPolicy.php",
+            "method": "view",
+            "caption": "VacancyPolicy::view()",
+            "note": "The policy expresses the same rule for every transport: active for everyone, inactive only for the owning company.",
+        },
+    ],
+    10: [
+        {
+            "path": "app/Services/ApplicationService.php",
+            "method": "submitApplication",
+            "caption": "ApplicationService::submitApplication()",
+            "note": "The service checks activity, resume presence and duplicates before writing. The unique index remains the final guard, and a concurrent duplicate is caught as `UniqueConstraintViolationException`.",
+        },
+        {
+            "path": "app/Http/Controllers/Web/ApplicationController.php",
+            "method": "store",
+            "caption": "Web\\ApplicationController::store()",
+            "note": "External hh.kz vacancies are rejected with 404, a missing resume redirects back with a message, and a duplicate never reaches the service.",
+        },
+    ],
+    11: [
+        {
+            "path": "app/Services/ApplicationService.php",
+            "method": "getApplicationsForEmployer",
+            "caption": "ApplicationService::getApplicationsForEmployer()",
+            "note": "An employer without a company receives an empty collection instead of an unscoped list.",
+        },
+        {
+            "path": "app/Repositories/Eloquent/ApplicationRepository.php",
+            "method": "getApplicationsForCompany",
+            "caption": "ApplicationRepository::getApplicationsForCompany()",
+            "note": "The company scope is applied in SQL with `whereHas('vacancy', ...)`, not filtered in PHP after loading everything.",
+        },
+        {
+            "path": "app/Policies/ApplicationPolicy.php",
+            "method": "view",
+            "caption": "ApplicationPolicy::view()",
+            "note": "The applicant and the owning employer are the only readers; the null-safe `company?->user_id` keeps external vacancies safe.",
+        },
+    ],
+    12: [
+        {
+            "path": "app/Services/ApplicationService.php",
+            "method": "updateApplicationStatus",
+            "caption": "ApplicationService::updateApplicationStatus()",
+            "note": "Saving the same status returns early, which suppresses duplicate notifications for a repeated click.",
+        },
+        {
+            "path": "app/Notifications/ApplicationStatusChanged.php",
+            "method": "via",
+            "caption": "ApplicationStatusChanged::via()",
+            "note": "In-app notifications are always written; email is added only when the user kept `email_notifications_enabled`.",
+        },
+    ],
+    13: [
+        {
+            "path": "app/Services/FavoriteService.php",
+            "method": "toggleFavorite",
+            "caption": "FavoriteService::toggleFavorite()",
+            "note": "The toggle returns the new state, which the controller uses to choose the \"added\" or \"removed\" flash message. The unique pair is enforced by the database.",
+        },
+        {
+            "path": "app/Repositories/Eloquent/NotificationRepository.php",
+            "method": "markAsRead",
+            "caption": "NotificationRepository::markAsRead()",
+            "note": "Read state is updated only for the current user's notification and only when it is still unread; another user's UUID cannot be marked.",
+        },
+        {
+            "path": "app/Http/Controllers/Web/NotificationController.php",
+            "method": "unreadCount",
+            "caption": "Web\\NotificationController::unreadCount()",
+            "note": "The header polls this JSON endpoint; the response is a single integer, so the cost stays constant as notifications grow.",
+        },
+    ],
+    14: [
+        {
+            "path": "app/Services/VacancyRecommendationService.php",
+            "method": "recommendForUser",
+            "caption": "VacancyRecommendationService::recommendForUser()",
+            "note": "Only vacancies with at least one matched skill are kept, then results are sorted by score with creation date as the tie-breaker. The dashboard passes a limit of five.",
+        },
+        {
+            "path": "app/Services/Recommendations/VacancyMatch.php",
+            "start": "readonly class VacancyMatch",
+            "caption": "Recommendations\\VacancyMatch",
+            "note": "A readonly value object: the score is never recalculated in the view, and `reasons` carries translation keys such as `skills`, `city` or `study_program`.",
+        },
+        {
+            "path": "resources/views/vacancies/recommended.blade.php",
+            "start": "@if (! empty($match->reasons))",
+            "end": "@endif",
+            "caption": "explanation chips",
+            "note": "Each reason key is translated, so the same match explanation works in Russian, Kazakh and English.",
+        },
+    ],
+}
+
+TEST_EXCERPTS: dict[int, dict] = {
+    10: {
+        "path": "tests/Feature/Api/ApplicationTest.php",
+        "method": "test_applicant_cannot_apply_twice_to_the_same_vacancy",
+        "caption": "ApplicationTest::test_applicant_cannot_apply_twice_to_the_same_vacancy()",
+        "note": "Two identical API calls: the first returns 201, the second 422, and the database still holds exactly one row.",
+    },
+    11: {
+        "path": "tests/Feature/Api/ApplicationTest.php",
+        "method": "test_employer_sees_only_their_company_applications",
+        "caption": "ApplicationTest::test_employer_sees_only_their_company_applications()",
+        "note": "Two employers, two applications: the response contains the employer's own application id and not the foreign one.",
+    },
+    12: {
+        "path": "tests/Feature/NotificationsTest.php",
+        "method": "test_status_change_creates_an_in_app_notification_and_renders_it",
+        "caption": "NotificationsTest::test_status_change_creates_an_in_app_notification_and_renders_it()",
+        "note": "The status update asserts a database notification for the applicant and checks that the notification centre renders the vacancy and the new status.",
+    },
+    14: {
+        "path": "tests/Feature/RecommendationsTest.php",
+        "method": "test_dashboard_limits_recommendations_to_five",
+        "caption": "RecommendationsTest::test_dashboard_limits_recommendations_to_five()",
+        "note": "Seven matching vacancies are created; the dashboard view receives exactly five, proving the limit is applied in the service.",
+    },
+}
+
+EXTENSION_EXCERPTS: dict[str, list[dict]] = {
+    "US15": [
+        {
+            "path": "app/Services/ConversationService.php",
+            "method": "sendMessage",
+            "caption": "ConversationService::sendMessage()",
+            "note": "Participation is asserted first, the message and the conversation timestamp are written in one transaction, and the counterpart is notified afterwards.",
+        },
+    ],
+    "US16": [
+        {
+            "path": "app/Services/VacancyRecommendationService.php",
+            "method": "studyProgramMatches",
+            "caption": "VacancyRecommendationService::studyProgramMatches()",
+            "note": "The study programme, faculty and university are compared with the internship's required programme or the vacancy text.",
+        },
+        {
+            "path": "app/Services/VacancyRecommendationService.php",
+            "method": "languageMatches",
+            "caption": "VacancyRecommendationService::languageMatches()",
+            "note": "A vacancy without a language requirement matches everyone; otherwise the resume languages are compared case-insensitively.",
+        },
+    ],
+    "US17": [
+        {
+            "path": "app/Http/Controllers/Web/StudentController.php",
+            "method": "invite",
+            "caption": "Web\\StudentController::invite()",
+            "note": "The invitation is allowed only for an active resume that opted in to offers and for a vacancy the head hunter owns.",
+        },
+        {
+            "path": "app/Services/InvitationService.php",
+            "method": "invite",
+            "caption": "InvitationService::invite()",
+            "note": "`firstOrCreate` makes the invitation idempotent; the student is notified only when a new row was actually created.",
+        },
+    ],
+    "US18": [
+        {
+            "path": "app/Services/Hh/HhRssVacancyImporter.php",
+            "method": "mapItem",
+            "caption": "HhRssVacancyImporter::mapItem()",
+            "note": "RSS fields are mapped to a local vacancy, internship detection is keyword-based, and the record is stored with `company_id = null`, `is_external = true` and the original URL.",
+        },
+    ],
+}
+
+
+def extract_code(spec: dict) -> str:
+    path = REPO / spec["path"]
+    lines = path.read_text().splitlines()
+
+    if "method" in spec:
+        name = spec["method"]
+        signature = re.compile(
+            r"^\s*(?:public|protected|private)?\s*(?:static\s+)?function\s+" + re.escape(name) + r"\b"
+        )
+        start = next((i for i, line in enumerate(lines) if signature.match(line)), None)
+        if start is None:
+            raise ValueError(f"{spec['path']}: method {name}() not found")
+
+        indent = len(lines[start]) - len(lines[start].lstrip())
+        end = len(lines)
+        for j in range(start + 1, len(lines)):
+            line = lines[j]
+            if not line.strip():
+                continue
+            current = len(line) - len(line.lstrip())
+            if current < indent:
+                end = j
+                break
+            if current == indent and (
+                re.match(r"\s*(?:public|protected|private)\s+(?:static\s+)?function\b", line)
+                or line.strip().startswith("/**")
+            ):
+                end = j
+                break
+        chunk = lines[start:end]
+    else:
+        start = next((i for i, line in enumerate(lines) if spec["start"] in line), None)
+        if start is None:
+            raise ValueError(f"{spec['path']}: start marker not found: {spec['start']!r}")
+        end_marker = spec.get("end")
+        if end_marker is None:
+            end = len(lines)
+        else:
+            end = next((j for j in range(start + 1, len(lines)) if end_marker in lines[j]), None)
+            if end is None:
+                raise ValueError(f"{spec['path']}: end marker not found: {end_marker!r}")
+            end += 1
+        chunk = lines[start:end]
+
+    while chunk and not chunk[0].strip():
+        chunk.pop(0)
+    while chunk and not chunk[-1].strip():
+        chunk.pop()
+
+    code = textwrap.dedent("\n".join(chunk))
+    line_count = len(code.splitlines())
+    limit = spec.get("max_lines", 45)
+    if line_count > limit:
+        raise ValueError(f"{spec['path']}: excerpt {spec.get('caption')} has {line_count} lines (limit {limit})")
+    return code
+
+
+def language_for(path: str) -> str:
+    if path.endswith(".blade.php"):
+        return "blade"
+    if path.endswith(".js"):
+        return "js"
+    return "php"
+
+
+def render_excerpts(add, specs: list[dict], heading: str = "### Code excerpts") -> None:
+    add(heading)
+    add("")
+    for spec in specs:
+        code = extract_code(spec)
+        add(f"**`{spec['path']}` — `{spec['caption']}`**")
+        add("")
+        add(f"```{language_for(spec['path'])}")
+        add(code)
+        add("```")
+        add("")
+        add(f"*{spec['note']}*")
+        add("")
+
+
+def validate_excerpts() -> None:
+    for specs in EXCERPTS.values():
+        for spec in specs:
+            extract_code(spec)
+    for spec in TEST_EXCERPTS.values():
+        extract_code(spec)
+    for specs in EXTENSION_EXCERPTS.values():
+        for spec in specs:
+            extract_code(spec)
+
+
 def git(*args: str) -> str:
     return subprocess.run(
         ["git", *args], cwd=REPO, check=True, capture_output=True, text=True
@@ -614,6 +1025,8 @@ def render() -> str:
     add("  stories; the description lists the relevant cases.")
     add("- **Commits** — the commits that introduced or substantially extended the story's code.")
     add("  Git history was consolidated during the project, so a commit can span several stories.")
+    add("- **Code excerpts** — extracted from the current source files when this document is")
+    add("  generated. Methods are shown in full unless a note says that a fragment is trimmed.")
     add("")
     add("## Summary")
     add("")
@@ -687,6 +1100,8 @@ def render() -> str:
             add(f"| {layer} | `{path}` | {note} |")
         add("")
 
+        render_excerpts(add, EXCERPTS[us])
+
         add("### Routes")
         add("")
         add("| Method | URI | Handler |")
@@ -702,6 +1117,9 @@ def render() -> str:
         for path, note in data["tests"]:
             add(f"| `{path}` | {note} |")
         add("")
+
+        if us in TEST_EXCERPTS:
+            render_excerpts(add, [TEST_EXCERPTS[us]], heading="### Representative test")
 
         add("### Commits")
         add("")
@@ -739,6 +1157,7 @@ def render() -> str:
         for path, note in ext["tests"]:
             add(f"| `{path}` | {note} |")
         add("")
+        render_excerpts(add, EXTENSION_EXCERPTS[ext["us"]])
         short, date, subject = commit_row(ext["commit"])
         add(f"**Introduced in:** `{short}` — {subject} ({date}).")
         add("")
@@ -766,5 +1185,6 @@ if __name__ == "__main__":
     missing = validate_paths()
     if missing:
         raise SystemExit("Missing paths:\n" + "\n".join(sorted(set(missing))))
+    validate_excerpts()
     OUTPUT.write_text(render())
     print(f"Wrote {OUTPUT} ({OUTPUT.stat().st_size} bytes)")

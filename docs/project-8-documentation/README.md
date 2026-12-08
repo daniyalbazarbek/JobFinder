@@ -15,8 +15,8 @@ repository's other documentation.
 | `documentation_template.html` | Editable HTML/CSS template with the narrative and layout. |
 | `build_docs.py` | Injects the user stories, sprints, QA criteria and traceability matrix from the PM workbook into the template and writes `documentation.html`. |
 | `build_diagrams.py` | Generates `assets/architecture.svg` and `assets/er.svg`. |
-| `USER_STORIES_IMPLEMENTATION.md` | Per-story implementation log: US1–US14 with QA criteria, code artifacts, routes, tests and commits, plus US15–US18 extensions. |
-| `build_user_stories.py` | Regenerates the implementation log from the PM workbook and the repository. |
+| `USER_STORIES_IMPLEMENTATION.md` | Per-story implementation log: US1–US14 with QA criteria, code artifacts, code excerpts, routes, tests and commits, plus US15–US18 extensions. |
+| `build_user_stories.py` | Regenerates the implementation log from the PM workbook and extracts the code excerpts from the repository. |
 | `assets/pm-sheet.xlsx` | Snapshot of the public PM workbook used for stories, sprints and QA sheets. |
 | `assets/ui/*.jpg` | 16 UI screenshots used as mock-ups in section 5. |
 | `VIDEO_SCRIPT.md` | Storyboard, narration plan and recording checklist for the 30% video presentation. |
