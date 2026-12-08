@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use Database\Factories\ApplicationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Application extends Model
 {
-    /** @use HasFactory<\Database\Factories\ApplicationFactory> */
+    /** @use HasFactory<ApplicationFactory> */
     use HasFactory;
 
     protected $fillable = [
@@ -29,7 +31,7 @@ class Application extends Model
 
     public function vacancy(): BelongsTo
     {
-        return $this->belongsTo(Vacancy::class);
+        return $this->belongsTo(Vacancy::class)->withTrashed();
     }
 
     public function user(): BelongsTo
@@ -40,5 +42,10 @@ class Application extends Model
     public function resume(): BelongsTo
     {
         return $this->belongsTo(Resume::class);
+    }
+
+    public function conversation(): HasOne
+    {
+        return $this->hasOne(Conversation::class);
     }
 }

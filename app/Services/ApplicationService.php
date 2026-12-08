@@ -6,8 +6,10 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
+use App\Notifications\ApplicationStatusChanged;
 use App\Repositories\Interfaces\ApplicationRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 class ApplicationService extends BaseService
 {
@@ -23,6 +25,10 @@ class ApplicationService extends BaseService
 
     public function submitApplication(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
     {
+        if (! $vacancy->is_active) {
+            return null;
+        }
+
         $resume = $user->resumes()->first();
 
         if ($resume === null) {
@@ -33,13 +39,18 @@ class ApplicationService extends BaseService
             return null;
         }
 
-        return $this->repository->create([
-            'vacancy_id' => $vacancy->id,
-            'user_id' => $user->id,
-            'resume_id' => $resume->id,
-            'cover_letter' => $coverLetter,
-            'status' => ApplicationStatus::Pending,
-        ]);
+        try {
+            return $this->repository->create([
+                'vacancy_id' => $vacancy->id,
+                'user_id' => $user->id,
+                'resume_id' => $resume->id,
+                'cover_letter' => $coverLetter,
+                'status' => ApplicationStatus::Pending,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // A concurrent request already created the same application.
+            return null;
+        }
     }
 
     public function getApplicationsForApplicant(User $user): Collection
@@ -52,6 +63,11 @@ class ApplicationService extends BaseService
         return $this->repository->applicationExistsForUserAndVacancy($user, $vacancy);
     }
 
+    public function findApplicationForUserAndVacancy(User $user, Vacancy $vacancy): ?Application
+    {
+        return $this->repository->findForUserAndVacancy($user, $vacancy);
+    }
+
     public function getApplicationsForEmployer(User $user): Collection
     {
         return $user->company
@@ -61,6 +77,15 @@ class ApplicationService extends BaseService
 
     public function updateApplicationStatus(Application $application, ApplicationStatus $status): Application
     {
-        return $this->repository->update($application, ['status' => $status]);
+        if ($application->status === $status) {
+            return $application;
+        }
+
+        $updated = $this->repository->update($application, ['status' => $status]);
+
+        $updated->loadMissing('vacancy.company');
+        $updated->user->notify(new ApplicationStatusChanged($updated));
+
+        return $updated;
     }
 }

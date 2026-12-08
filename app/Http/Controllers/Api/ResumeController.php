@@ -11,6 +11,7 @@ use App\Models\Resume;
 use App\Services\ResumeService;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ResumeController extends Controller
 {
@@ -21,7 +22,7 @@ class ResumeController extends Controller
      */
     public function index(): ResumeCollection
     {
-        return new ResumeCollection($this->resumeService->all());
+        return new ResumeCollection($this->resumeService->paginateActiveResumes());
     }
 
     /**
@@ -31,7 +32,7 @@ class ResumeController extends Controller
     {
         $resume = $this->resumeService->findResumeForUser($request->user());
 
-        abort_if($resume, Response::HTTP_UNPROCESSABLE_CONTENT, trans('resumes.already_exists'));
+        abort_if($resume, Response::HTTP_UNPROCESSABLE_ENTITY, trans('resumes.already_exists'));
 
         return new ResumeResource(
             $this->resumeService->createResumeForUser($request->user(), $request->validated())
@@ -43,6 +44,8 @@ class ResumeController extends Controller
      */
     public function show(Resume $resume): ResumeResource
     {
+        abort_unless($resume->is_active, Response::HTTP_NOT_FOUND);
+
         return new ResumeResource($this->resumeService->getResumeDetails($resume));
     }
 
@@ -53,7 +56,19 @@ class ResumeController extends Controller
     {
         $this->authorize('update', $resume);
 
-        return new ResumeResource($this->resumeService->update($resume, $request->validated()));
+        return new ResumeResource($this->resumeService->updateResume($resume, $request->validated()));
+    }
+
+    /**
+     * Download the stored resume PDF (owner or employer).
+     */
+    public function downloadFile(Resume $resume): StreamedResponse
+    {
+        $this->authorize('downloadFile', $resume);
+
+        abort_unless($resume->has_file, Response::HTTP_NOT_FOUND, trans('resumes.file_missing'));
+
+        return $this->resumeService->downloadResumeFile($resume);
     }
 
     /**

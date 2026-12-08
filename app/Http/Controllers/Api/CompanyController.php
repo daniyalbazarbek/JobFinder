@@ -10,6 +10,7 @@ use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use App\Services\CompanyService;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class CompanyController extends Controller
 {
@@ -20,14 +21,21 @@ class CompanyController extends Controller
      */
     public function index(): CompanyCollection
     {
-        return new CompanyCollection($this->companyService->all());
+        return new CompanyCollection($this->companyService->paginateCompaniesWithVacancyCounts());
     }
 
     /**
      * Create a company.
      */
-    public function store(StoreCompanyRequest $request): CompanyResource
+    public function store(StoreCompanyRequest $request): CompanyResource|JsonResponse
     {
+        if ($this->companyService->findCompanyForUser($request->user()) !== null) {
+            return response()->json(
+                ['message' => trans('companies.already_exists')],
+                Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
+
         return new CompanyResource(
             $this->companyService->createForUser($request->user(), $request->validated())
         );
@@ -48,7 +56,7 @@ class CompanyController extends Controller
     {
         $this->authorize('update', $company);
 
-        return new CompanyResource($this->companyService->update($company, $request->validated()));
+        return new CompanyResource($this->companyService->updateCompanyDetails($company, $request->validated()));
     }
 
     /**

@@ -16,10 +16,16 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'email' => ['sometimes', 'email', Rule::unique('users,email')->ignore($this->user())],
-            'password' => ['sometimes', 'string', 'min:8'],
+            'email' => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($this->user())],
+            'password' => ['sometimes', 'required', 'string', 'min:8', 'confirmed'],
+            'current_password' => ['required_with:password', 'current_password:api'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:20'],
-            'avatar_url' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'avatar_url' => ['sometimes', 'nullable', 'url:http,https', 'max:255'],
         ];
+    }
+
+    public function attributes(): array
+    {
+        return ['current_password' => __('profile.current_password')];
     }
 }

@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project 8 documentation - practice group 13-P</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #111827; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1; }
+  h1 { font-size: 18pt; margin: 0 0 7pt; page-break-after: avoid; }
+  h2 { font-size: 14pt; margin: 12pt 0 4pt; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 10pt 0 3pt; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin: 8pt 0 2pt; page-break-after: avoid; }
+  p, li { margin: 0 0 4pt; }
+  ul, ol { margin: 0 0 6pt 16pt; padding: 0; }
+  .section { page-break-before: always; }
+  .cover { height: 247mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover .university { font-size: 16pt; font-weight: bold; letter-spacing: 1pt; }
+  .cover .line { width: 70%; margin: 10pt auto; border-top: 1px solid #111; }
+  .cover .project { font-size: 30pt; font-weight: bold; margin: 18pt 0 8pt; }
+  .cover .subtitle { font-size: 16pt; margin-bottom: 6pt; }
+  .cover .doc-type { font-size: 14pt; margin-bottom: 24pt; }
+  .cover table { width: 80%; margin: 0 auto 10pt; font-size: 10.5pt; }
+  .cover td { border: none; padding: 2pt 4pt; text-align: left; }
+  .cover .meta { font-size: 11pt; margin-top: 12pt; }
+  .toc { page-break-after: always; }
+  .toc h1 { margin-bottom: 10pt; }
+  .toc ol { margin-left: 18pt; }
+  .toc li { margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9pt; line-height: 1.05; }
+  th, td { border: 1px solid #6b7280; padding: 3pt 4pt; vertical-align: top; text-align: left; }
+  th { background: #e5e7eb; font-weight: bold; }
+  tr { page-break-inside: avoid; }
+  table.compact { font-size: 9pt; }
+  table.qa { font-size: 9pt; }
+  table.qa td:first-child { width: 25%; font-weight: bold; }
+  .figure { margin: 7pt 0 9pt; page-break-inside: avoid; }
+  .figure img { width: 100%; border: 1px solid #9ca3af; }
+  .figure.mobile img { width: 68mm; display: block; margin: 0 auto; }
+  figcaption { margin-top: 3pt; font-size: 9pt; line-height: 1.1; }
+  .code { background: #f3f4f6; border: 1px solid #9ca3af; padding: 6pt; font-family: "Courier New", monospace; font-size: 8.5pt; line-height: 1.1; white-space: pre-wrap; page-break-inside: avoid; }
+  .note { border-left: 3px solid #2563eb; background: #eff6ff; padding: 5pt 7pt; margin: 6pt 0; font-size: 10pt; }
+  .muted { color: #4b5563; }
+  .small { font-size: 9pt; line-height: 1.1; }
+  .keep { page-break-inside: avoid; }
+  .callout { font-weight: bold; }
+  .two-col { columns: 2; column-gap: 16pt; }
+  .two-col .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div class="university">SDU UNIVERSITY</div>
+  <div class="line"></div>
+  <div class="project">Project 8</div>
+  <div class="subtitle">JobFinder — Smart Internship and Career Matching Platform</div>
+  <div class="doc-type">Project Documentation</div>
+  <table>
+    <tr><td><strong>Practice group:</strong></td><td>13-P</td></tr>
+    <tr><td><strong>Team:</strong></td><td>Saktaganov Kadyr — Product Manager<br>Mailyabai Bexultan — Data Analyst<br>Bazarbek Daniyal — Full-stack Developer<br>Rakhat Berdibekov — Frontend Developer<br>Sabit Nurasyl — Business Analyst</td></tr>
+    <tr><td><strong>Deadline:</strong></td><td>7 December 2026</td></tr>
+    <tr><td><strong>Working system:</strong></td><td>https://sduapp.pp.ua</td></tr>
+    <tr><td><strong>Project management:</strong></td><td>https://pm.sduapp.pp.ua</td></tr>
+    <tr><td><strong>Source code:</strong></td><td>https://github.com/daniyalbazarbek/JobFinder</td></tr>
+  </table>
+  <div class="meta">Documentation version 1.0 · 7 December 2026</div>
+</div>
+
+<!-- ================= TOC ================= -->
+<div class="toc">
+  <h1>Table of Contents</h1>
+  <ol>
+    <li>Project Requirements Specification</li>
+    <li>Project Main Functions (Annotated Task List)</li>
+    <li>Project System Architecture</li>
+    <li>Project Data Modeling</li>
+    <li>Project UI Design</li>
+    <li>Project Software Development Code</li>
+    <li>Project Software Testing</li>
+    <li>Project Software Maintenance</li>
+    <li>Appendix A — User Stories and Sprint Plan</li>
+    <li>Appendix B — QA Acceptance Criteria</li>
+    <li>Appendix C — Deployment and Configuration</li>
+    <li>Appendix D — Links and Evidence</li>
+    <li>Appendix E — Assessment Criteria Mapping</li>
+  </ol>
+</div>
+
+<!-- ================= 1 ================= -->
+<section class="section">
+  <h1>1. Project Requirements Specification</h1>
+
+  <h2>1.1 Purpose and scope</h2>
+  <p>JobFinder is a web platform that connects university students with internships, regular vacancies and employers/head hunters. The system combines a public opportunity catalogue, applicant profiles and resumes, employer company profiles, applications, notifications, two-sided matching and a chat that becomes available after an application.</p>
+  <p>The scope of this release includes:</p>
+  <ul>
+    <li>student and employer registration with JWT authentication and role-based access;</li>
+    <li>resume management with work experience, education, skills and an optional academic profile;</li>
+    <li>company profiles and vacancy/internship publishing;</li>
+    <li>search, filtering, opportunity details, applications and status tracking;</li>
+    <li>favourites, recommendations, notifications and post-application chat;</li>
+    <li>a head hunter student directory with invitations;</li>
+    <li>read-only import of public hh.kz vacancies through RSS;</li>
+    <li>Russian, Kazakh and English localisation, REST API and Docker deployment.</li>
+  </ul>
+  <p class="muted">The initial 14 user stories and QA scenarios were maintained in the public PM sheet at https://pm.sduapp.pp.ua. The documentation keeps those identifiers and adds US15–US18 for features delivered after the initial sprint plan.</p>
+
+  <h2>1.2 Stakeholders and user roles</h2>
+  <table>
+    <thead><tr><th>Stakeholder</th><th>Role in the system</th><th>Main needs</th></tr></thead>
+    <tbody>
+      <tr><td>Visitor</td><td>Unauthenticated user</td><td>Browse active vacancies/internships, companies and public company pages; register or sign in.</td></tr>
+      <tr><td>Student / Job Seeker</td><td><code>applicant</code></td><td>Create a resume and academic profile, search opportunities, apply, save favourites, receive recommendations and chat after applying.</td></tr>
+      <tr><td>Employer / Head Hunter</td><td><code>employer</code></td><td>Maintain a company profile, publish vacancies/internships, review applications, update statuses, search open student profiles and send invitations.</td></tr>
+      <tr><td>University / Project assessor</td><td>External reviewer</td><td>Verify requirements, architecture, data model, UI, code, testing and maintenance evidence.</td></tr>
+      <tr><td>System services</td><td>Queue, scheduler, mail, HH RSS</td><td>Deliver notifications, import public opportunities hourly and keep external vacancies read-only.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.3 User requirements (user stories)</h2>
+  <table class="compact">
+<thead><tr>
+<th>#</th>
+<th>Story</th>
+<th>User story</th>
+<th>Role</th>
+<th>Est.</th>
+<th>Sprint</th>
+<th>Deadline</th>
+<th>Status</th>
+<th>Owners</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>User Registration</td><td>As a user, I want to register an account so that I can use the platform.</td><td>Job Seeker / Employer</td><td>4</td><td>1</td><td>27.09.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>2</td><td>User Login &amp; Roles</td><td>As a user, I want to log in and access features according to my role.</td><td>Job Seeker / Employer</td><td>5</td><td>1</td><td>27.09.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>3</td><td>Job Seeker Profile</td><td>As a Job Seeker, I want to create and edit my profile so that employers can learn about me.</td><td>Job Seeker</td><td>5</td><td>2</td><td>04.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>4</td><td>Resume Management</td><td>As a Job Seeker, I want to add my skills, education and experience so that I can create a complete resume.</td><td>Job Seeker</td><td>7</td><td>2</td><td>04.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>5</td><td>Company Profile</td><td>As an Employer, I want to create a company profile so that candidates can learn about my company.</td><td>Employer</td><td>5</td><td>3</td><td>11.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>6</td><td>Create Job Vacancy</td><td>As an Employer, I want to create a job vacancy so that I can attract candidates.</td><td>Employer</td><td>8</td><td>3</td><td>11.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>7</td><td>Manage Job Vacancies</td><td>As an Employer, I want to edit and delete my vacancies so that job information remains up to date.</td><td>Employer</td><td>6</td><td>4</td><td>18.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>8</td><td>Job Search &amp; Filters</td><td>As a Job Seeker, I want to search and filter vacancies so that I can quickly find suitable jobs.</td><td>Job Seeker</td><td>7</td><td>4</td><td>18.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>9</td><td>View Job Details</td><td>As a Job Seeker, I want to view detailed information about a vacancy so that I can decide whether to apply.</td><td>Job Seeker</td><td>4</td><td>5</td><td>25.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Kadyr S. (PM)</td></tr>
+<tr><td>10</td><td>Apply for Job</td><td>As a Job Seeker, I want to apply for a vacancy using my resume so that I can become a candidate.</td><td>Job Seeker</td><td>8</td><td>5</td><td>25.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>11</td><td>View Applications</td><td>As an Employer, I want to view received applications so that I can review candidates.</td><td>Employer</td><td>7</td><td>6</td><td>01.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>12</td><td>Update Application Status</td><td>As an Employer, I want to update the status of an application so that candidates can know the result of the hiring process.</td><td>Employer</td><td>6</td><td>6</td><td>01.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>13</td><td>Favorites &amp; Notifications</td><td>As a Job Seeker, I want to save vacancies and receive notifications about application updates.</td><td>Job Seeker</td><td>6</td><td>7</td><td>08.11.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>14</td><td>Job Recommendations &amp; Matching</td><td>As a Job Seeker, I want to receive recommended vacancies based on my skills and experience so that I can find relevant jobs faster.</td><td>Job Seeker</td><td>8</td><td>7</td><td>08.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Bexultan (Data Analyst) + Kadyr S. (PM)</td></tr>
+</tbody></table>
+  <p class="small">Additional stories delivered after the initial PM plan:</p>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>User story</th><th>Role</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>US15</td><td>As a student and employer, I want a chat per application so that we can discuss the opportunity after applying.</td><td>Student / Employer</td><td>Clarify expectations without exposing contact details before an application.</td></tr>
+      <tr><td>US16</td><td>As a student, I want internships and an academic profile so that I can find opportunities that fit my study programme and interests.</td><td>Student</td><td>Better internship matching than a generic job feed.</td></tr>
+      <tr><td>US17</td><td>As a head hunter, I want a directory of students open to offers and an invitation action so that I can reach suitable candidates.</td><td>Head Hunter</td><td>Faster candidate discovery with explicit consent.</td></tr>
+      <tr><td>US18</td><td>As a visitor, I want to see public hh.kz vacancies with a link to the original so that the catalogue is useful from the first visit.</td><td>Visitor</td><td>Read-only demo content with source attribution and no fake applications.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.4 Functional requirements</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Requirement</th><th>Related stories</th></tr></thead>
+    <tbody>
+      <tr><td>FR-01</td><td>Users can register, sign in, sign out and receive a JWT; Web uses an HttpOnly cookie and the API uses a Bearer token.</td><td>US1, US2</td></tr>
+      <tr><td>FR-02</td><td>The system supports role selection (<code>applicant</code>/<code>employer</code>), role-based dashboards and role middleware.</td><td>US1, US2</td></tr>
+      <tr><td>FR-03</td><td>Email verification can be requested, resent and completed from a signed link; email changes require re-verification.</td><td>US1</td></tr>
+      <tr><td>FR-04</td><td>Students can create and edit one resume with title, contacts, experience, education, skills, expected salary and optional academic profile.</td><td>US3, US4, US16</td></tr>
+      <tr><td>FR-05</td><td>A private PDF resume can be uploaded, replaced, removed and downloaded only by the owner or an employer with an application from that applicant.</td><td>US4</td></tr>
+      <tr><td>FR-06</td><td>Employers can create and update one company profile and a public company page.</td><td>US5</td></tr>
+      <tr><td>FR-07</td><td>Employers can publish, edit, archive, reactivate and delete their own vacancies/internships; vacancies with applications cannot be deleted.</td><td>US6, US7</td></tr>
+      <tr><td>FR-08</td><td>The public catalogue supports text search, location, employment type, opportunity type, source and salary filters with pagination.</td><td>US8, US16, US18</td></tr>
+      <tr><td>FR-09</td><td>An opportunity page shows company, salary/stipend, location, employment type, internship details and an apply action for eligible applicants.</td><td>US9, US16</td></tr>
+      <tr><td>FR-10</td><td>An applicant can apply once per vacancy with their resume and an optional cover letter; external hh.kz vacancies cannot accept local applications.</td><td>US10, US18</td></tr>
+      <tr><td>FR-11</td><td>Employers can view only applications to their company's vacancies and update their status.</td><td>US11, US12</td></tr>
+      <tr><td>FR-12</td><td>Applicants can save favourites and see them in a private list.</td><td>US13</td></tr>
+      <tr><td>FR-13</td><td>The system sends in-app and optional email notifications for application status changes, new chat messages and invitations.</td><td>US12, US13, US15, US17</td></tr>
+      <tr><td>FR-14</td><td>Applicants receive personalised recommendations with a match score, matched skills and explainable reasons; internships use academic profile criteria.</td><td>US14, US16</td></tr>
+      <tr><td>FR-15</td><td>A conversation is unique per application and is accessible only to the applicant and employer; messages support unread tracking and AJAX polling.</td><td>US15</td></tr>
+      <tr><td>FR-16</td><td>Employers can browse open student profiles, see match scores against an opportunity and send an invitation; invitations are unique per vacancy/student.</td><td>US17</td></tr>
+      <tr><td>FR-17</td><td>A scheduler imports public hh.kz RSS opportunities, deduplicates by external ID and keeps imported records read-only with source attribution.</td><td>US18</td></tr>
+      <tr><td>FR-18</td><td>The system exposes Web and JSON API delivery layers over shared services and supports ru/kk/en localisation.</td><td>All</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.5 Non-functional requirements</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Category</th><th>Requirement and evidence</th></tr></thead>
+    <tbody>
+      <tr><td>NFR-01</td><td>Security</td><td>Passwords are hashed; JWT tokens are used; Web tokens are stored in HttpOnly cookies with SameSite=Lax; CSRF is enabled on Web forms; login and registration are rate-limited; ownership is enforced by policies.</td></tr>
+      <tr><td>NFR-02</td><td>Access control</td><td>Three layers: <code>auth:api</code>, role middleware and model policies. API application endpoints are scoped to the employer's company; external vacancies cannot be managed locally.</td></tr>
+      <tr><td>NFR-03</td><td>Performance</td><td>Public catalogues are paginated; relevant indexes exist; chat polling is limited; notifications and emails use a queue; the scheduler runs imports asynchronously from web requests.</td></tr>
+      <tr><td>NFR-04</td><td>Reliability</td><td>Applications, invitations and favourites have unique constraints; writes that touch multiple records use transactions; migrations and backups are part of deployment; queue retries are configured.</td></tr>
+      <tr><td>NFR-05</td><td>Usability</td><td>Responsive Blade UI; clear flash messages; password visibility toggle; consistent error states; English/Russian/Kazakh; usability rating 4/5 from five participants.</td></tr>
+      <tr><td>NFR-06</td><td>Maintainability</td><td>Controller → service → repository boundaries; backed enums; 222 automated tests; Pint, PHPStan and Composer audit in CI; documented deployment.</td></tr>
+      <tr><td>NFR-07</td><td>Portability</td><td>Docker Compose runs PHP 8.3, nginx and MySQL 8; tests use SQLite in memory; assets build through Vite; the application works in modern browsers.</td></tr>
+      <tr><td>NFR-08</td><td>Availability</td><td>Production runs under restart policies with a queue worker and scheduler. The target is continuous availability; no formal SLA is claimed for this educational deployment.</td></tr>
+      <tr><td>NFR-09</td><td>Integrity</td><td>One application per vacancy/user, one conversation per application, one invitation per vacancy/student and one favourite per user/vacancy. External data is read-only.</td></tr>
+      <tr><td>NFR-10</td><td>Privacy</td><td>Resume PDFs are private; employers may download only resumes connected to their applications; student directory entries require <code>open_to_offers</code>.</td></tr>
+      <tr><td>NFR-11</td><td>Localisation</td><td>All user-facing strings are provided in ru, kk and en; API responses follow the request language.</td></tr>
+      <tr><td>NFR-12</td><td>Operability</td><td>Logs, health checks, queue worker, scheduler, backup script and rollback instructions are documented; deployment is reproducible through <code>deploy/setup.sh</code> and <code>deploy/update.sh</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.6 Implementation and transition requirements</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>IT-01</td><td>Run Laravel 12 on PHP 8.3 with nginx, MySQL 8 and Docker Compose.</td></tr>
+      <tr><td>IT-02</td><td>Provide <code>.env.example</code> and <code>.env.production.example</code>; production uses <code>APP_DEBUG=false</code> and an HTTPS <code>APP_URL</code>.</td></tr>
+      <tr><td>IT-03</td><td>Run migrations and demo seeders on first deployment; never run demo seeding on a live database without intent.</td></tr>
+      <tr><td>IT-04</td><td>Build Vite assets and verify <code>public/build/manifest.json</code>; rebuild after frontend changes.</td></tr>
+      <tr><td>IT-05</td><td>Run a queue worker and scheduler; the scheduler imports HH RSS hourly when enabled.</td></tr>
+      <tr><td>IT-06</td><td>Serve over HTTPS; TLS certificates are mounted into nginx and <code>fastcgi_param HTTPS on;</code> is set.</td></tr>
+      <tr><td>IT-07</td><td>Back up MySQL before migrations; verify containers, application HTTP and API/database access after deployment.</td></tr>
+      <tr><td>IT-08</td><td>Document rollback with Git and database restore; keep previous releases identifiable by commit.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.7 Assumptions and constraints</h2>
+  <ul>
+    <li>The system is an educational project; production data is demonstration data.</li>
+    <li>The HH import uses a public RSS feed without an API token; it returns about 20 records per query and not full descriptions. A token-based HH API import is a future enhancement.</li>
+    <li>External hh.kz vacancies are read-only and link to the original source; the platform does not submit applications to hh.kz.</li>
+    <li>There is no separate administrator role or moderation dashboard in this release.</li>
+    <li>Email delivery in production depends on the configured SMTP provider; local development uses the log mailer.</li>
+  </ul>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="section">
+  <h1>2. Project Main Functions (Annotated Task List)</h1>
+
+  <h2>2.1 Work area: Job Seeker / Student</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Brief definition</th><th>Problem addressed</th></tr></thead>
+    <tbody>
+      <tr><td>US1</td><td>User registration</td><td>New users need a single entry point with role selection and verified contact details.</td></tr>
+      <tr><td>US2</td><td>Login and role access</td><td>Students and employers must see different capabilities without cross-role data leakage.</td></tr>
+      <tr><td>US3</td><td>Profile management</td><td>Employers need structured candidate context instead of scattered contact information.</td></tr>
+      <tr><td>US4</td><td>Resume management</td><td>Unstructured CVs make matching and review slow; sections and skills make them comparable.</td></tr>
+      <tr><td>US8</td><td>Search and filters</td><td>A large catalogue is unusable without text, city, type, source and salary filters.</td></tr>
+      <tr><td>US9</td><td>Opportunity details</td><td>Applicants need complete conditions before spending time on an application.</td></tr>
+      <tr><td>US10</td><td>Apply for opportunity</td><td>There is no structured application trail or duplicate protection.</td></tr>
+      <tr><td>US13</td><td>Favourites and notifications</td><td>Users lose interesting opportunities and miss status updates.</td></tr>
+      <tr><td>US14</td><td>Recommendations</td><td>Relevant opportunities are hard to find without personalised ranking.</td></tr>
+      <tr><td>US15</td><td>Chat after application</td><td>Applicants and employers need clarification after the application without exposing contact details.</td></tr>
+      <tr><td>US16</td><td>Internships and academic profile</td><td>Generic job feeds do not account for study programme, year, interests or availability.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.2 Work area: Employer / Head Hunter</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Brief definition</th><th>Problem addressed</th></tr></thead>
+    <tbody>
+      <tr><td>US5</td><td>Company profile</td><td>Candidates cannot evaluate an employer without a public company page.</td></tr>
+      <tr><td>US6</td><td>Create vacancy/internship</td><td>Employers need to publish structured opportunities and internship conditions.</td></tr>
+      <tr><td>US7</td><td>Manage opportunities</td><td>Outdated or filled opportunities must be archived without destroying application history.</td></tr>
+      <tr><td>US11</td><td>Review applications</td><td>Employers need a focused list of candidates for their own vacancies only.</td></tr>
+      <tr><td>US12</td><td>Update application status</td><td>Candidates need feedback and the hiring pipeline must be visible.</td></tr>
+      <tr><td>US15</td><td>Chat with applicant</td><td>Employers need a safe communication channel after applying.</td></tr>
+      <tr><td>US17</td><td>Student directory and invitations</td><td>Head hunters need a consented talent pool rather than guessing candidate IDs.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.3 Work area: Visitor and system</h2>
+  <table class="compact">
+    <thead><tr><th>ID</th><th>Brief definition</th><th>Problem addressed</th></tr></thead>
+    <tbody>
+      <tr><td>US8–US9</td><td>Browse catalogue and details</td><td>Visitors need a useful catalogue before creating an account.</td></tr>
+      <tr><td>US13</td><td>Notifications</td><td>In-app and email updates keep users informed after they leave the site.</td></tr>
+      <tr><td>US18</td><td>HH RSS import</td><td>An empty demo catalogue is not convincing; read-only imported records provide useful content without fake local employers.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2.4 Sprint plan</h2>
+  <table class="compact">
+<thead><tr>
+<th>Sprint</th>
+<th>Stories</th>
+<th>Deadline</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>US1, US2</td><td>27.09.2026</td><td>Completed</td></tr>
+<tr><td>2</td><td>US3, US4</td><td>04.10.2026</td><td>Completed</td></tr>
+<tr><td>3</td><td>US5, US6</td><td>11.10.2026</td><td>Completed</td></tr>
+<tr><td>4</td><td>US7, US8</td><td>18.10.2026</td><td>Completed</td></tr>
+<tr><td>5</td><td>US9, US10</td><td>25.10.2026</td><td>Completed</td></tr>
+<tr><td>6</td><td>US11, US12</td><td>01.11.2026</td><td>Completed</td></tr>
+<tr><td>7</td><td>US13, US14</td><td>08.11.2026</td><td>Completed</td></tr>
+</tbody></table>
+  <p class="small">The plan follows the public PM sheet. All 14 initial stories are marked complete. The team used seven one-week sprints from 27 September to 8 November 2026.</p>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="section">
+  <h1>3. Project System Architecture</h1>
+  <div class="figure">
+    <img src="assets/architecture.svg" alt="JobFinder system architecture">
+    <figcaption><strong>Figure 3.1.</strong> Runtime architecture. Browsers reach nginx over HTTPS; Laravel transport layers delegate to domain services and repositories; MySQL stores state; queue worker, scheduler, mail and private storage are asynchronous/supporting services; hh.kz RSS feeds read-only external vacancies.</figcaption>
+  </div>
+
+  <h2>3.1 Architectural style</h2>
+  <p>The application uses a layered monolith with two delivery layers (Web Blade and JSON API) over shared domain services. This keeps business rules in one place while allowing both transports to behave consistently.</p>
+  <table class="compact">
+    <thead><tr><th>Layer</th><th>Responsibility</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Transport</td><td>HTTP input, validation, policies, redirects, resources and views.</td><td><code>app/Http/Controllers</code>, <code>app/Http/Requests</code>, <code>app/Policies</code></td></tr>
+      <tr><td>Domain services</td><td>Business use cases, ownership/default rules, transactions and orchestration.</td><td><code>ApplicationService</code>, <code>ConversationService</code>, <code>VacancyRecommendationService</code>, <code>HhRssVacancyImporter</code></td></tr>
+      <tr><td>Repositories</td><td>Eloquent query construction and persistence details.</td><td><code>ApplicationRepository</code>, <code>ConversationRepository</code>, <code>ResumeRepository</code></td></tr>
+      <tr><td>Models and enums</td><td>Relationships, casts, domain values and persistence mapping.</td><td><code>Vacancy</code>, <code>Resume</code>, <code>Conversation</code>, <code>OpportunityType</code>, <code>VacancySource</code></td></tr>
+      <tr><td>Asynchronous</td><td>Queued notifications, hourly import, email and file storage.</td><td><code>queue:work</code>, <code>schedule:work</code>, SMTP, local/S3 disk</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.2 Key request flows</h2>
+  <h3>Application submission</h3>
+  <ol>
+    <li>Applicant opens an active local vacancy and submits the application form.</li>
+    <li>The controller validates input and authorises access through the application policy.</li>
+    <li><code>ApplicationService::submitApplication</code> checks the applicant has a resume and has not applied; the unique database constraint protects concurrent requests.</li>
+    <li>The application is stored with the resume and an optional cover letter.</li>
+  </ol>
+  <h3>Post-application chat</h3>
+  <ol>
+    <li>The applicant or employer opens <code>/applications/{application}/chat</code>.</li>
+    <li>The service creates or reuses one conversation per application and assigns both participants.</li>
+    <li>Sending a message writes the message, updates the conversation's last activity and notifies the other participant through the queue.</li>
+    <li>Both sides read new messages through authenticated JSON polling; read state is stored per recipient through <code>messages.read_at</code>.</li>
+  </ol>
+  <h3>HH RSS import</h3>
+  <ol>
+    <li>The scheduler runs <code>vacancies:import-hh-rss</code> hourly.</li>
+    <li>The RSS client fetches configured queries (country/cities/keywords) without a token.</li>
+    <li>The importer maps title, company, region, salary and source metadata; it deduplicates by <code>(source, external_id)</code>.</li>
+    <li>Imported records are active but read-only: no local company, no applications, no chat, link to the original hh.kz page.</li>
+  </ol>
+
+  <h2>3.3 Security boundaries</h2>
+  <ul>
+    <li>JWT authentication with the <code>api</code> guard; Web requests copy the JWT cookie into the Authorization header.</li>
+    <li>Role middleware separates employer and applicant routes; policies enforce ownership and conversation participation.</li>
+    <li>API application listing is scoped to the authenticated employer's company.</li>
+    <li>External opportunities are excluded from application, chat and employer-management paths.</li>
+    <li>Rate limits exist for login, registration, resume autofill, assistant and chat posting; email verification is throttled.</li>
+  </ul>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="section">
+  <h1>4. Project Data Modeling</h1>
+  <div class="figure">
+    <img src="assets/er.svg" alt="JobFinder entity relationship model">
+    <figcaption><strong>Figure 4.1.</strong> Core entity relationship model. The model separates identity (users), employer organisation (companies), candidate documents (resumes and sections), opportunity data (vacancies), workflow (applications, conversations, messages, invitations), discovery (favourites) and communication (notifications).</figcaption>
+  </div>
+
+  <h2>4.1 Entity notes</h2>
+  <table class="compact">
+    <thead><tr><th>Entity</th><th>Purpose and non-trivial rules</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>Single identity for students and employers. <code>role</code> is an enum; email is unique; password is hashed; <code>email_notifications_enabled</code> controls optional mail notifications.</td></tr>
+      <tr><td><code>companies</code></td><td>One company per employer (<code>user_id</code> unique). The public company page is derived from this record.</td></tr>
+      <tr><td><code>resumes</code></td><td>One resume per applicant. Stores skills, education, expected salary, private PDF metadata and optional academic fields: university, faculty, programme, study year, graduation year, GPA, interests, languages, availability and <code>open_to_offers</code>.</td></tr>
+      <tr><td><code>resume_experiences</code>, <code>resume_educations</code></td><td>Ordered child sections. Date ranges are validated; current experience uses a nullable end date.</td></tr>
+      <tr><td><code>vacancies</code></td><td>Stores regular jobs and internships via <code>opportunity_type</code>; internship fields cover duration, stipend, deadline, study year/programme, seats, remote and language. Soft deletes preserve history. External rows have nullable <code>company_id</code>, <code>source=hh</code>, <code>external_*</code> fields and <code>is_external=true</code>.</td></tr>
+      <tr><td><code>applications</code></td><td>Unique <code>(vacancy_id, user_id)</code> prevents duplicate applications. The row references the submitted resume and an application status enum.</td></tr>
+      <tr><td><code>conversations</code></td><td>Unique <code>application_id</code>. Stores applicant, employer and last message timestamp. Access is restricted to those two participants.</td></tr>
+      <tr><td><code>messages</code></td><td>Belongs to a conversation and a sender. <code>read_at</code> allows unread counts per recipient; body is limited to 2000 characters at the request layer.</td></tr>
+      <tr><td><code>invitations</code></td><td>Created by a head hunter for an open student profile and a specific opportunity. Unique <code>(vacancy_id, student_id)</code> prevents duplicate invitations; status supports a future accept/decline flow.</td></tr>
+      <tr><td><code>favorites</code></td><td>Private saved opportunities, unique per user and vacancy.</td></tr>
+      <tr><td><code>notifications</code></td><td>Laravel database notifications (UUID, polymorphic recipient, JSON payload, read timestamp) for status changes, chat messages and invitations.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.2 Relationships and cardinality</h2>
+  <table class="compact">
+    <thead><tr><th>Parent</th><th>Child</th><th>Cardinality</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td><code>companies</code></td><td>1 : 0..1</td><td>One company per employer account; <code>user_id</code> is unique.</td></tr>
+      <tr><td><code>users</code></td><td><code>resumes</code></td><td>1 : 0..1</td><td>One resume per applicant; <code>user_id</code> is unique.</td></tr>
+      <tr><td><code>resumes</code></td><td><code>resume_experiences</code>, <code>resume_educations</code></td><td>1 : N</td><td>Ordered child sections; cascade on resume deletion.</td></tr>
+      <tr><td><code>companies</code></td><td><code>vacancies</code></td><td>1 : N</td><td>Nullable for imported external vacancies; soft delete keeps history.</td></tr>
+      <tr><td><code>vacancies</code></td><td><code>applications</code></td><td>1 : N</td><td>Unique pair (<code>vacancy_id</code>, <code>user_id</code>) prevents duplicates.</td></tr>
+      <tr><td><code>users</code></td><td><code>applications</code></td><td>1 : N</td><td>Applicant may apply once per vacancy; the submitted resume is recorded.</td></tr>
+      <tr><td><code>applications</code></td><td><code>conversations</code></td><td>1 : 0..1</td><td><code>application_id</code> is unique; only the two participants can read it.</td></tr>
+      <tr><td><code>conversations</code></td><td><code>messages</code></td><td>1 : N</td><td>Each message stores its sender and per-recipient <code>read_at</code>.</td></tr>
+      <tr><td><code>vacancies</code></td><td><code>invitations</code></td><td>1 : N</td><td>Unique pair (<code>vacancy_id</code>, <code>student_id</code>); only open profiles are eligible.</td></tr>
+      <tr><td><code>users</code></td><td><code>favorites</code></td><td>1 : N</td><td>Unique pair (<code>user_id</code>, <code>vacancy_id</code>); private to the owner.</td></tr>
+      <tr><td><code>users</code></td><td><code>notifications</code></td><td>1 : N</td><td>Polymorphic recipient through <code>notifiable_type</code>/<code>notifiable_id</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4.3 Integrity and indexing</h2>
+  <ul>
+    <li>Foreign keys cascade on deletion for dependent workflow rows; one-to-one constraints protect company-per-user, resume-per-user and conversation-per-application.</li>
+    <li>Unique pairs protect duplicate applications, favourites and invitations.</li>
+    <li>Indexes support the public catalogue by activity, opportunity type and creation time; additional indexes support resume visibility and recent messages.</li>
+    <li>JSON columns (`skills`, `academic_interests`, `languages`, notification data) are cast to arrays by Eloquent.</li>
+    <li>External opportunities deliberately have no local company owner; UI helpers use <code>displayCompanyName()</code> and fall back to <code>external_company_name</code>.</li>
+  </ul>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="section">
+  <h1>5. Project UI Design</h1>
+  <p>The UI uses a responsive Tailwind design with a public dark hero, white surfaces, blue primary actions and consistent cards. The system supports light and dark themes, mobile navigation below 1280 px and English/Russian/Kazakh copy. Screenshots below are the implemented interface, not separate wireframes.</p>
+  <p><strong>Public mock-up repository:</strong> https://github.com/daniyalbazarbek/JobFinder/tree/dev/docs/project-8-documentation/assets/ui</p>
+
+  <div class="figure"><img src="assets/ui/01-home.jpg" alt="Home page"><figcaption><strong>Figure 5.1 — Home.</strong> Tasks: T1 browse the platform; T2 search by position/company/skill; T3 open latest internships or vacancies; T4 register or sign in.</figcaption></div>
+  <div class="figure"><img src="assets/ui/02-vacancies.jpg" alt="Vacancy catalogue"><figcaption><strong>Figure 5.2 — Opportunity catalogue.</strong> Tasks: T5 filter by search, city, employment, opportunity type, source and salary; T6 switch between all/jobs/internships; T7 open a card.</figcaption></div>
+  <div class="figure"><img src="assets/ui/03-internships.jpg" alt="Internship catalogue"><figcaption><strong>Figure 5.3 — Internships.</strong> Tasks: T8 browse only internships; T9 see duration, stipend and deadline; T10 open internship details.</figcaption></div>
+  <div class="figure"><img src="assets/ui/04-internship-detail.jpg" alt="Internship details"><figcaption><strong>Figure 5.4 — Internship detail.</strong> Tasks: T11 review conditions and eligibility; T12 apply locally; T13 open the original source for external records.</figcaption></div>
+  <div class="figure"><img src="assets/ui/05-login.jpg" alt="Login"><figcaption><strong>Figure 5.5 — Login.</strong> Tasks: T14 authenticate; T15 use password visibility; T16 request a reset link.</figcaption></div>
+  <div class="figure"><img src="assets/ui/06-register.jpg" alt="Registration"><figcaption><strong>Figure 5.6 — Registration.</strong> Tasks: T17 choose student/employer role; T18 enter company name for employers; T19 accept terms and submit.</figcaption></div>
+  <div class="figure"><img src="assets/ui/07-student-dashboard.jpg" alt="Student dashboard"><figcaption><strong>Figure 5.7 — Student dashboard.</strong> Tasks: T20 review applications; T21 see recommendations; T22 start or edit a resume.</figcaption></div>
+  <div class="figure"><img src="assets/ui/08-academic-profile.jpg" alt="Academic profile"><figcaption><strong>Figure 5.8 — Academic profile.</strong> Tasks: T23 add university/programme/year/GPA; T24 add interests and languages; T25 opt in to head hunter offers.</figcaption></div>
+  <div class="figure"><img src="assets/ui/09-recommendations.jpg" alt="Recommendations"><figcaption><strong>Figure 5.9 — Recommendations.</strong> Tasks: T26 inspect match score; T27 read matched skills and reasons; T28 open a recommended opportunity.</figcaption></div>
+  <div class="figure"><img src="assets/ui/10-chat.jpg" alt="Chat"><figcaption><strong>Figure 5.10 — Application chat.</strong> Tasks: T29 read messages; T30 send a message; T31 load earlier history.</figcaption></div>
+  <div class="figure"><img src="assets/ui/11-notifications.jpg" alt="Notifications"><figcaption><strong>Figure 5.11 — Notifications.</strong> Tasks: T32 filter all/unread; T33 open the related item; T34 mark read or mark all read.</figcaption></div>
+  <div class="figure"><img src="assets/ui/12-employer-dashboard.jpg" alt="Employer dashboard"><figcaption><strong>Figure 5.12 — Employer dashboard.</strong> Tasks: T35 monitor opportunity metrics; T36 review recent applications; T37 publish a vacancy/internship.</figcaption></div>
+  <div class="figure"><img src="assets/ui/13-employer-applications.jpg" alt="Employer applications"><figcaption><strong>Figure 5.13 — Employer applications.</strong> Tasks: T38 review candidate and resume; T39 see match score; T40 update status; T41 open chat.</figcaption></div>
+  <div class="figure"><img src="assets/ui/14-student-directory.jpg" alt="Student directory"><figcaption><strong>Figure 5.14 — Student directory.</strong> Tasks: T42 filter by programme/year/city/skill; T43 inspect match score; T44 invite a student to apply.</figcaption></div>
+  <div class="figure"><img src="assets/ui/15-create-internship.jpg" alt="Create internship"><figcaption><strong>Figure 5.15 — Create internship.</strong> Tasks: T45 choose opportunity type; T46 add duration, stipend, deadline, study year/programme and seats; T47 publish.</figcaption></div>
+  <div class="figure mobile"><img src="assets/ui/16-mobile-home.jpg" alt="Mobile home"><figcaption><strong>Figure 5.16 — Mobile home.</strong> Tasks: T48 browse on a phone; T49 open the mobile menu; T50 access chat and notifications.</figcaption></div>
+
+  <h2>5.1 UI principles</h2>
+  <ul>
+    <li>One primary action per screen; destructive actions are separated and confirmed.</li>
+    <li>Persistent notification and chat icons expose unread counts; forms use visible labels, error messages and focus states.</li>
+    <li>Empty states explain the next action instead of showing a blank page.</li>
+    <li>Mobile navigation collapses secondary actions but keeps chat, notifications and the mobile menu visible.</li>
+    <li>External hh.kz opportunities are visually marked and always point to the original page.</li>
+  </ul>
+</section>
+
+<!-- ================= 6 ================= -->
+<section class="section">
+  <h1>6. Project Software Development Code</h1>
+
+  <h2>6.1 Tools, platform and environment</h2>
+  <table class="compact">
+    <thead><tr><th>Area</th><th>Technology</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>PHP 8.2+ (Docker PHP 8.3), Laravel 12, Eloquent ORM, JWT (`tymon/jwt-auth`)</td></tr>
+      <tr><td>Web UI</td><td>Blade, Tailwind CSS 3, Vite 6, JavaScript modules</td></tr>
+      <tr><td>Database</td><td>MySQL 8 in Docker; SQLite in-memory for automated tests</td></tr>
+      <tr><td>Quality</td><td>PHPUnit 11, Laravel Pint, Larastan/PHPStan, Composer audit, GitLab CI</td></tr>
+      <tr><td>Runtime</td><td>Docker Compose: app, nginx, MySQL, queue worker, scheduler, node tool profile</td></tr>
+      <tr><td>System link</td><td>https://sduapp.pp.ua</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.2 Repository layout</h2>
+  <table class="compact">
+    <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>app/Http/Controllers</code></td><td>Web and API transport controllers</td></tr>
+      <tr><td><code>app/Http/Requests</code></td><td>Validation rules and input preparation</td></tr>
+      <tr><td><code>app/Policies</code></td><td>Ownership and participant authorisation</td></tr>
+      <tr><td><code>app/Services</code></td><td>Business use cases and transactions</td></tr>
+      <tr><td><code>app/Repositories</code></td><td>Repository interfaces and Eloquent implementations</td></tr>
+      <tr><td><code>app/Models</code></td><td>Eloquent models, relations and casts</td></tr>
+      <tr><td><code>app/Enums</code></td><td>Roles, statuses, employment/opportunity types and sources</td></tr>
+      <tr><td><code>resources/views</code></td><td>Blade UI and reusable components</td></tr>
+      <tr><td><code>resources/js</code></td><td>Chat polling, notifications, header menus, forms, theme</td></tr>
+      <tr><td><code>database/migrations</code></td><td>Schema, constraints, indexes and backfills</td></tr>
+      <tr><td><code>tests</code></td><td>Feature and API tests</td></tr>
+      <tr><td><code>deploy</code>, <code>docker</code></td><td>Production setup and runtime configuration</td></tr>
+    </tbody>
+  </table>
+
+  <h2>6.3 Important code elements</h2>
+  <h3>Application submission — US10</h3>
+  <p><code>app/Services/ApplicationService.php</code> enforces resume ownership, duplicate protection and the initial status. The database unique pair is the final guard for concurrent requests.</p>
+  <div class="code">public function submitApplication(User $user, Vacancy $vacancy, ?string $coverLetter): ?Application
+{
+    if (! $vacancy->is_active) {
+        return null;
+    }
+
+    $resume = $user->resumes()->first();
+    if ($resume === null) {
+        return null;
+    }
+
+    if ($this->repository->applicationExistsForUserAndVacancy($user, $vacancy)) {
+        return null;
+    }
+
+    try {
+        return $this->repository->create([
+            'vacancy_id' => $vacancy->id,
+            'user_id' => $user->id,
+            'resume_id' => $resume->id,
+            'cover_letter' => $coverLetter,
+            'status' => ApplicationStatus::Pending,
+        ]);
+    } catch (UniqueConstraintViolationException) {
+        return null;
+    }
+}</div>
+
+  <h3>Explainable matching — US14, US16</h3>
+  <p><code>app/Services/VacancyRecommendationService.php</code> scores skills, academic interests, study programme, city/remote and language for internships. It returns matched skills and reason keys so the UI can explain the score.</p>
+  <div class="code">if ($vacancy->isInternship()) {
+    $score = (int) min(100, round(
+        (40 * count($matchedSkills) / count($skills))
+        + ($academicInterestMatches ? 20 : 0)
+        + ($studyProgramMatches ? 15 : 0)
+        + (($cityMatches || $vacancy->is_remote) ? 10 : 0)
+        + ($languageMatches ? 15 : 0),
+    ));
+}
+
+return new VacancyMatch($vacancy, $score, $matchedSkills, $cityMatches, $reasons);</div>
+
+  <h3>Chat transaction — US15</h3>
+  <p><code>app/Services/ConversationService.php</code> authorises the participant, writes the message and updates the conversation timestamp in a transaction, then queues a notification for the counterpart.</p>
+  <div class="code">$message = DB::transaction(function () use ($conversation, $sender, $body): Message {
+    $message = $this->messages->createInConversation($conversation, $sender, $body);
+    $conversation->forceFill(['last_message_at' => now()])->save();
+    return $message;
+});
+
+$recipient = $conversation->counterpartFor($sender);
+$recipient?->notify(new NewChatMessage($conversation, $message, $sender));</div>
+
+  <h3>Consented student invitations — US17</h3>
+  <p><code>app/Http/Controllers/Web/StudentController.php</code> limits invitations to active, open student profiles and a vacancy owned by the head hunter. <code>InvitationService</code> uses a unique pair and notifies only on first creation.</p>
+  <div class="code">abort_unless($resume->is_active && $resume->open_to_offers, 404);
+$vacancy = Vacancy::query()->findOrFail($request->integer('vacancy_id'));
+abort_unless($vacancy->is_active && $resume->user->isApplicant(), 404);
+$this->authorize('update', $vacancy);
+
+$this->invitations->invite(
+    $vacancy,
+    $resume->user,
+    $request->user(),
+    $request->validated('message'),
+);</div>
+
+  <h3>Read-only HH RSS import — US18</h3>
+  <p><code>app/Services/Hh/HhRssVacancyImporter.php</code> maps public RSS fields, detects internships, parses salary/region/company text and stores the source ID. External records have no local company and are excluded from application flows.</p>
+  <div class="code">$vacancy = Vacancy::query()->updateOrCreate(
+    ['source' => VacancySource::Hh->value, 'external_id' => $externalId],
+    $this->mapItem($item),
+);
+
+return [
+    'company_id' => null,
+    'is_external' => true,
+    'external_url' => $item['link'],
+    'external_company_name' => $company,
+    'source_published_at' => $this->publishedAt($item['pubDate']),
+];</div>
+
+  <h2>6.4 Configuration and launch details</h2>
+  <ul>
+    <li>Copy <code>.env.example</code> for local work or <code>.env.production.example</code> for production.</li>
+    <li>Set <code>APP_KEY</code>, <code>JWT_SECRET</code>, MySQL credentials, <code>APP_URL</code>, mail settings and optional HH RSS variables.</li>
+    <li>Run <code>make setup</code> or <code>./setup.sh</code>; production uses <code>docker compose -f docker-compose.prod.yml</code> and <code>deploy/update.sh</code>.</li>
+    <li>Build assets with <code>npm run build</code> or <code>make npm-build</code>; verify <code>public/build/manifest.json</code>.</li>
+    <li>Start the queue worker and scheduler for email notifications and hourly RSS import.</li>
+    <li>Working system: https://sduapp.pp.ua; demo credentials: <code>user@hh.kz</code> / <code>password</code> and <code>admin@hh.kz</code> / <code>password</code>.</li>
+  </ul>
+</section>
+
+<!-- ================= 7 ================= -->
+<section class="section">
+  <h1>7. Project Software Testing</h1>
+
+  <h2>7.1 Testing tools and environment</h2>
+  <table class="compact">
+    <thead><tr><th>Tool / environment</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>PHPUnit 11</td><td>Unit and feature tests; HTTP assertions through Laravel's test client</td></tr>
+      <tr><td>SQLite in-memory</td><td>Isolated test database, no MySQL dependency</td></tr>
+      <tr><td>Laravel factories</td><td>Reproducible users, companies, vacancies, resumes and applications</td></tr>
+      <tr><td>Laravel Pint</td><td>PHP code style verification</td></tr>
+      <tr><td>Larastan / PHPStan</td><td>Static analysis with a checked baseline</td></tr>
+      <tr><td>GitLab CI</td><td>Tests, Pint, PHPStan, Composer audit and frontend build</td></tr>
+      <tr><td>Manual usability test</td><td>Five students performing core tasks on the implemented UI</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7.2 Automated test coverage</h2>
+  <p>The current suite contains <strong>222 tests and 1042 assertions</strong> across 31 test files. It covers authentication, role access, profiles, resumes, vacancy management, search, applications, chat, notifications, recommendations, student invitations, RSS import, localisation, theme, release readiness and API behaviour.</p>
+  <table class="compact">
+    <thead><tr><th>Area</th><th>Representative test files</th></tr></thead>
+    <tbody>
+      <tr><td>Authentication and access</td><td>AuthRateLimitTest, EmailVerificationTest, PasswordResetTest, Feature/Api/ProfileTest</td></tr>
+      <tr><td>Profiles and resumes</td><td>ProfileTest, ResumeSectionsTest, ResumeFileUploadTest, AcademicProfileTest, ResumeAutofillTest</td></tr>
+      <tr><td>Vacancies and internships</td><td>EmployerVacancyManagementTest, VacancySearchTest, OpportunityCatalogTest, ReleaseReadinessTest</td></tr>
+      <tr><td>Applications and chat</td><td>ChatTest, Feature/Api/ApplicationTest, NotificationsTest</td></tr>
+      <tr><td>Discovery and matching</td><td>FavoritesTest, RecommendationsTest, StudentDirectoryTest, AssistantTest</td></tr>
+      <tr><td>External content and UI</td><td>HhRssImportTest, HeaderTest, ThemeTest, LocalizationTest, ErrorPageTest</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Commands: <code>php artisan test</code>, <code>vendor/bin/pint --test</code>, <code>composer analyse</code>, <code>composer audit</code>. The CI pipeline runs the same checks and builds the Vite assets.</p>
+
+  <h2>7.3 Acceptance criteria traceability</h2>
+  <table class="compact">
+<thead><tr>
+<th>User story</th>
+<th>Title</th>
+<th>QA sheet</th>
+<th>Automated coverage</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr><td>US1</td><td>User Registration</td><td>US1QATest</td><td>AuthRateLimitTest, EmailVerificationTest, ProfileTest</td><td>Completed</td></tr>
+<tr><td>US2</td><td>User Login &amp; Roles</td><td>US2QATest</td><td>AuthRateLimitTest, HeaderTest, Feature/Api/ProfileTest</td><td>Completed</td></tr>
+<tr><td>US3</td><td>Job Seeker Profile</td><td>US3QATest</td><td>ProfileTest, AcademicProfileTest, HeaderTest</td><td>Completed</td></tr>
+<tr><td>US4</td><td>Resume Management</td><td>US4QATest</td><td>ResumeSectionsTest, ResumeFileUploadTest, AcademicProfileTest</td><td>Completed</td></tr>
+<tr><td>US5</td><td>Company Profile</td><td>US5QATest</td><td>Feature/Api/CompanyTest, ProfileTest</td><td>Completed</td></tr>
+<tr><td>US6</td><td>Create Job Vacancy</td><td>US6QATest</td><td>EmployerVacancyManagementTest, OpportunityCatalogTest</td><td>Completed</td></tr>
+<tr><td>US7</td><td>Manage Job Vacancies</td><td>US7QATest</td><td>EmployerVacancyManagementTest, ReleaseReadinessTest</td><td>Completed</td></tr>
+<tr><td>US8</td><td>Job Search &amp; Filters</td><td>US8QATest</td><td>VacancySearchTest, OpportunityCatalogTest</td><td>Completed</td></tr>
+<tr><td>US9</td><td>View Job Details</td><td>US9QATest</td><td>VacancySearchTest, ReleaseReadinessTest</td><td>Completed</td></tr>
+<tr><td>US10</td><td>Apply for Job</td><td>US10QATest</td><td>Feature/Api/ApplicationTest, ChatTest</td><td>Completed</td></tr>
+<tr><td>US11</td><td>View Applications</td><td>US11QATest</td><td>Feature/Api/ApplicationTest, NotificationsTest</td><td>Completed</td></tr>
+<tr><td>US12</td><td>Update Application Status</td><td>US12QATest</td><td>NotificationsTest, ChatTest</td><td>Completed</td></tr>
+<tr><td>US13</td><td>Favorites &amp; Notifications</td><td>US13QATest</td><td>FavoritesTest, NotificationsTest, HeaderTest</td><td>Completed</td></tr>
+<tr><td>US14</td><td>Job Recommendations &amp; Matching</td><td>US14QATest</td><td>RecommendationsTest, AssistantTest</td><td>Completed</td></tr>
+</tbody></table>
+
+  <h2>7.4 Usability testing</h2>
+  <table class="compact">
+    <thead><tr><th>Item</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Participants</td><td>Five university students.</td></tr>
+      <tr><td>Roles in sessions</td><td>Students acted as job seekers and as potential employers.</td></tr>
+      <tr><td>Facilitators</td><td>Kadyr and Nurasyl.</td></tr>
+      <tr><td>Task 1</td><td>Register and log in.</td></tr>
+      <tr><td>Task 2</td><td>Search for a job using filters.</td></tr>
+      <tr><td>Task 3</td><td>Open vacancy details.</td></tr>
+      <tr><td>Task 4</td><td>Apply for a vacancy.</td></tr>
+      <tr><td>Task 5</td><td>Review applications as an employer.</td></tr>
+      <tr><td>Findings</td><td>Some users had difficulty finding the job search filters; the application process was not immediately clear; several buttons and interface elements needed clearer labels.</td></tr>
+      <tr><td>Improvements</td><td>Improved button labels, clarified navigation and made the application process easier to understand.</td></tr>
+      <tr><td>Average rating</td><td><strong>4 / 5</strong></td></tr>
+    </tbody>
+  </table>
+  <p><strong>Analysis.</strong> The sessions confirmed that the core browse-and-apply flow is usable, while discoverability of filters and the meaning of some actions were the main friction points. The fixes were applied to navigation, labels and application guidance. The 4/5 average indicates good usability with room for further improvement, especially onboarding and empty-state guidance.</p>
+
+  <h2>7.5 Adequacy of testing</h2>
+  <ul>
+    <li>Automated tests cover the critical permission and data-integrity rules introduced by the layered architecture.</li>
+    <li>API tests verify that employers cannot read another company's applications and that status updates trigger notifications.</li>
+    <li>Usability testing covers the primary end-to-end user journey; it does not replace accessibility or performance testing.</li>
+    <li>Known gaps: no formal load testing, no screen-reader audit, and no automated browser E2E suite. These are listed as maintenance/next-release work.</li>
+  </ul>
+</section>
+
+<!-- ================= 8 ================= -->
+<section class="section">
+  <h1>8. Project Software Maintenance</h1>
+
+  <h2>8.1 Maintenance plan</h2>
+  <table class="compact">
+    <thead><tr><th>Activity</th><th>Frequency</th><th>Responsible</th><th>Procedure</th></tr></thead>
+    <tbody>
+      <tr><td>Dependency and security updates</td><td>Monthly / before release</td><td>Daniyal</td><td>Run <code>composer update</code>, <code>composer audit</code>, automated tests, Pint and PHPStan; review changelogs; deploy through the standard update script.</td></tr>
+      <tr><td>Data backup and restore drill</td><td>Daily backup; quarterly restore drill</td><td>Daniyal / Kadyr</td><td>Run the MySQL backup script, copy off-server, verify archive size, restore into a staging database and confirm row counts.</td></tr>
+      <tr><td>Monitoring and incident response</td><td>Continuous / weekly review</td><td>Daniyal / Kadyr</td><td>Check container status, application logs, queue failures and scheduler output; investigate 5xx errors; roll back to the last known good commit if needed.</td></tr>
+      <tr><td>RSS import health</td><td>Weekly</td><td>Bexultan</td><td>Verify that the scheduler runs, external record counts change, no duplicate IDs appear and source links still resolve.</td></tr>
+      <tr><td>Content and UX review</td><td>Each release</td><td>Nurasyl / Rakhat</td><td>Review new screens with the user stories, check translations in ru/kk/en and update the UI evidence.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.2 Next releases</h2>
+  <table class="compact">
+    <thead><tr><th>Release</th><th>Scope</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>R1 — Recruitment workflow</td><td>Invitation accept/decline, shortlists, interview scheduling and application withdrawal.</td><td>Completes the head hunter workflow beyond a notification.</td></tr>
+      <tr><td>R2 — Smarter matching</td><td>Canonical skill taxonomy, semantic embeddings, skill-gap analysis and AI explanations.</td><td>Improves recommendation quality and differentiation.</td></tr>
+      <tr><td>R3 — Research opportunities</td><td>Research opportunity type, laboratories, supervisors, grants and eligibility.</td><td>Extends the platform beyond internships and jobs.</td></tr>
+      <tr><td>R4 — Operations</td><td>Admin moderation, analytics, accessibility audit, browser E2E tests and load testing.</td><td>Improves safety, quality and operational confidence.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.3 Support and rollback</h2>
+  <ul>
+    <li>Repository: https://github.com/daniyalbazarbek/JobFinder; production: https://sduapp.pp.ua.</li>
+    <li>Deploy with <code>git pull</code> and <code>./deploy/update.sh</code>; use <code>--import-hh</code> when external content must be refreshed.</li>
+    <li>Before migrations, back up MySQL; after deployment verify containers, the homepage, API/database access and the scheduler.</li>
+    <li>Rollback by checking out the previous commit and running <code>./deploy/update.sh --no-pull</code>; restore the database from the latest backup if a migration cannot be reversed.</li>
+  </ul>
+</section>
+
+<!-- ================= A ================= -->
+<section class="section">
+  <h1>Appendix A — User Stories and Sprint Plan</h1>
+  <p>Source: public PM sheet at https://pm.sduapp.pp.ua (redirects to the Google Sheet used by the team). The table below is generated from the maintained sheet.</p>
+  <h2>A.1 User stories</h2>
+  <table class="compact">
+<thead><tr>
+<th>#</th>
+<th>Story</th>
+<th>User story</th>
+<th>Role</th>
+<th>Est.</th>
+<th>Sprint</th>
+<th>Deadline</th>
+<th>Status</th>
+<th>Owners</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>User Registration</td><td>As a user, I want to register an account so that I can use the platform.</td><td>Job Seeker / Employer</td><td>4</td><td>1</td><td>27.09.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>2</td><td>User Login &amp; Roles</td><td>As a user, I want to log in and access features according to my role.</td><td>Job Seeker / Employer</td><td>5</td><td>1</td><td>27.09.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>3</td><td>Job Seeker Profile</td><td>As a Job Seeker, I want to create and edit my profile so that employers can learn about me.</td><td>Job Seeker</td><td>5</td><td>2</td><td>04.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>4</td><td>Resume Management</td><td>As a Job Seeker, I want to add my skills, education and experience so that I can create a complete resume.</td><td>Job Seeker</td><td>7</td><td>2</td><td>04.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>5</td><td>Company Profile</td><td>As an Employer, I want to create a company profile so that candidates can learn about my company.</td><td>Employer</td><td>5</td><td>3</td><td>11.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>6</td><td>Create Job Vacancy</td><td>As an Employer, I want to create a job vacancy so that I can attract candidates.</td><td>Employer</td><td>8</td><td>3</td><td>11.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>7</td><td>Manage Job Vacancies</td><td>As an Employer, I want to edit and delete my vacancies so that job information remains up to date.</td><td>Employer</td><td>6</td><td>4</td><td>18.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>8</td><td>Job Search &amp; Filters</td><td>As a Job Seeker, I want to search and filter vacancies so that I can quickly find suitable jobs.</td><td>Job Seeker</td><td>7</td><td>4</td><td>18.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>9</td><td>View Job Details</td><td>As a Job Seeker, I want to view detailed information about a vacancy so that I can decide whether to apply.</td><td>Job Seeker</td><td>4</td><td>5</td><td>25.10.2026</td><td>Completed</td><td>Rakhat (Frontend) + Kadyr S. (PM)</td></tr>
+<tr><td>10</td><td>Apply for Job</td><td>As a Job Seeker, I want to apply for a vacancy using my resume so that I can become a candidate.</td><td>Job Seeker</td><td>8</td><td>5</td><td>25.10.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>11</td><td>View Applications</td><td>As an Employer, I want to view received applications so that I can review candidates.</td><td>Employer</td><td>7</td><td>6</td><td>01.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>12</td><td>Update Application Status</td><td>As an Employer, I want to update the status of an application so that candidates can know the result of the hiring process.</td><td>Employer</td><td>6</td><td>6</td><td>01.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Kadyr S. (PM) + Nurasyl (BA)</td></tr>
+<tr><td>13</td><td>Favorites &amp; Notifications</td><td>As a Job Seeker, I want to save vacancies and receive notifications about application updates.</td><td>Job Seeker</td><td>6</td><td>7</td><td>08.11.2026</td><td>Completed</td><td>Rakhat (Frontend) + Daniyal B. (Dev) + Kadyr S. (PM)</td></tr>
+<tr><td>14</td><td>Job Recommendations &amp; Matching</td><td>As a Job Seeker, I want to receive recommended vacancies based on my skills and experience so that I can find relevant jobs faster.</td><td>Job Seeker</td><td>8</td><td>7</td><td>08.11.2026</td><td>Completed</td><td>Daniyal B. (Dev) + Bexultan (Data Analyst) + Kadyr S. (PM)</td></tr>
+</tbody></table>
+  <h2>A.2 Sprint plan</h2>
+  <table class="compact">
+<thead><tr>
+<th>Sprint</th>
+<th>Stories</th>
+<th>Deadline</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>US1, US2</td><td>27.09.2026</td><td>Completed</td></tr>
+<tr><td>2</td><td>US3, US4</td><td>04.10.2026</td><td>Completed</td></tr>
+<tr><td>3</td><td>US5, US6</td><td>11.10.2026</td><td>Completed</td></tr>
+<tr><td>4</td><td>US7, US8</td><td>18.10.2026</td><td>Completed</td></tr>
+<tr><td>5</td><td>US9, US10</td><td>25.10.2026</td><td>Completed</td></tr>
+<tr><td>6</td><td>US11, US12</td><td>01.11.2026</td><td>Completed</td></tr>
+<tr><td>7</td><td>US13, US14</td><td>08.11.2026</td><td>Completed</td></tr>
+</tbody></table>
+  <p class="small">Additional US15–US18 cover the features delivered after the initial 14-story plan: post-application chat, internships with academic profiles, the head hunter student directory and read-only HH RSS import.</p>
+</section>
+
+<!-- ================= B ================= -->
+<section class="section">
+  <h1>Appendix B — QA Acceptance Criteria</h1>
+  <p>The following Given/When/Then criteria are reproduced from the QA sheets in the PM workbook. They are the acceptance basis for the corresponding user stories.</p>
+  <h3>US1 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US1QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 1: User Registration</td></tr>
+<tr><td>Description</td><td>As a user, I want to register an account so that I can use the platform.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Successful registration</td></tr>
+<tr><td>Given</td><td>User is on registration page</td></tr>
+<tr><td>When</td><td>Fills valid data and clicks Register</td></tr>
+<tr><td>Then</td><td>Account is created and user is redirected</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Password minimum 8 characters.</td></tr>
+<tr><td>Rule</td><td>Role selection is mandatory.</td></tr>
+</tbody></table>
+<h3>US2 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US2QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 2: User Login &amp; Roles</td></tr>
+<tr><td>Description</td><td>As a user, I want to log in and access features according to my role.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Role-based login</td></tr>
+<tr><td>Given</td><td>User on login page</td></tr>
+<tr><td>When</td><td>Enters valid credentials</td></tr>
+<tr><td>Then</td><td>Redirected to specific role dashboard</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Access restricted for unauthenticated users.</td></tr>
+</tbody></table>
+<h3>US3 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US3QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 3: Job Seeker Profile</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to create and edit my profile so that employers can learn about me.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Update profile</td></tr>
+<tr><td>Given</td><td>Job seeker on profile page</td></tr>
+<tr><td>When</td><td>Updates data and saves</td></tr>
+<tr><td>Then</td><td>Profile info is updated in DB</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Only owner can edit.</td></tr>
+</tbody></table>
+<h3>US4 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US4QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 4: Resume Management</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to add my skills, education and experience so that I can create a complete resume.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Adding work experience</td></tr>
+<tr><td>Given</td><td>User on resume page</td></tr>
+<tr><td>When</td><td>Fills experience details and saves</td></tr>
+<tr><td>Then</td><td>Experience is added to the resume list</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Skills must be selectable from a predefined taxonomy or added as custom tags.</td></tr>
+</tbody></table>
+<h3>US5 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US5QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 5: Company Profile</td></tr>
+<tr><td>Description</td><td>As an Employer, I want to create a company profile so that candidates can learn about my company.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Create company profile</td></tr>
+<tr><td>Given</td><td>Employer on company setup page</td></tr>
+<tr><td>When</td><td>Submits valid company details</td></tr>
+<tr><td>Then</td><td>Company profile goes live</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Website URL must have a valid format.</td></tr>
+</tbody></table>
+<h3>US6 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US6QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 6: Create Job Vacancy</td></tr>
+<tr><td>Description</td><td>As an Employer, I want to create a job vacancy so that I can attract candidates.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Publishing a job</td></tr>
+<tr><td>Given</td><td>Employer has a company profile</td></tr>
+<tr><td>When</td><td>Fills vacancy details and clicks Publish</td></tr>
+<tr><td>Then</td><td>Job vacancy is live and searchable</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Salary range is optional but must be numerical if provided.</td></tr>
+</tbody></table>
+<h3>US7 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US7QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 7: Manage Job Vacancies</td></tr>
+<tr><td>Description</td><td>As an Employer, I want to edit and delete my vacancies so that job information remains up to date.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Archiving a job</td></tr>
+<tr><td>Given</td><td>Employer on dashboard</td></tr>
+<tr><td>When</td><td>Clicks archive on a vacancy</td></tr>
+<tr><td>Then</td><td>Vacancy is removed from public search but kept in records</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Archived jobs remain accessible to already applied candidates.</td></tr>
+</tbody></table>
+<h3>US8 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US8QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 8: Job Search &amp; Filters</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to search and filter vacancies so that I can quickly find suitable jobs.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Filtering by job type</td></tr>
+<tr><td>Given</td><td>User on job search page</td></tr>
+<tr><td>When</td><td>Selects &#x27;Internship&#x27; filter</td></tr>
+<tr><td>Then</td><td>Only internship roles are displayed</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Default sorting is by newest first.</td></tr>
+</tbody></table>
+<h3>US9 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US9QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 9: View Job Details</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to view detailed information about a vacancy so that I can decide whether to apply.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Viewing active job</td></tr>
+<tr><td>Given</td><td>User clicks on a job card</td></tr>
+<tr><td>When</td><td>Page loads</td></tr>
+<tr><td>Then</td><td>Full details and active apply button are visible</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>URL should be SEO friendly (e.g., /jobs/software-engineer).</td></tr>
+</tbody></table>
+<h3>US10 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US10QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 10: Apply for Job</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to apply for a vacancy using my resume so that I can become a candidate.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Successful application</td></tr>
+<tr><td>Given</td><td>Job seeker with a complete profile is on job details</td></tr>
+<tr><td>When</td><td>Clicks apply and confirms</td></tr>
+<tr><td>Then</td><td>Application is sent to employer and confirmation email is triggered</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Application status defaults to &#x27;Pending&#x27;.</td></tr>
+</tbody></table>
+<h3>US11 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US11QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 11: View Applications</td></tr>
+<tr><td>Description</td><td>As an Employer, I want to view received applications so that I can review candidates.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Reviewing applicants</td></tr>
+<tr><td>Given</td><td>Employer navigates to vacancy applicants</td></tr>
+<tr><td>When</td><td>Page loads</td></tr>
+<tr><td>Then</td><td>List of candidates and their resumes are displayed</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>List should be sortable by application date or match score.</td></tr>
+</tbody></table>
+<h3>US12 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US12QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 12: Update Application Status</td></tr>
+<tr><td>Description</td><td>As an Employer, I want to update the status of an application so that candidates can know the result.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Rejecting a candidate</td></tr>
+<tr><td>Given</td><td>Employer is viewing candidate details</td></tr>
+<tr><td>When</td><td>Changes status to &#x27;Rejected&#x27;</td></tr>
+<tr><td>Then</td><td>Candidate is updated and receives a polite rejection email</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Once &#x27;Hired&#x27;, the vacancy can prompt to automatically close.</td></tr>
+</tbody></table>
+<h3>US13 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US13QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 13: Favorites &amp; Notifications</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to save vacancies and receive notifications about application updates.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Saving a job</td></tr>
+<tr><td>Given</td><td>User views job details</td></tr>
+<tr><td>When</td><td>Clicks the bookmark icon</td></tr>
+<tr><td>Then</td><td>Job is added to the user&#x27;s saved list</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Notifications can be marked as read.</td></tr>
+</tbody></table>
+<h3>US14 — Acceptance criteria</h3>
+<table class="compact qa"><thead><tr><th>Item</th><th>Specification</th></tr></thead><tbody>
+<tr><td colspan="2"><strong>US14QATest — Given/When/Then Acceptance Criteria</strong></td></tr>
+<tr><td>User Story</td><td>User Story 14: Job Recommendations</td></tr>
+<tr><td>Description</td><td>As a Job Seeker, I want to receive recommended vacancies based on my skills and experience.</td></tr>
+<tr><td colspan="2"><strong>Scenario-oriented acceptance criteria</strong></td></tr>
+<tr><td>Scenario</td><td>Scenario 1: Viewing recommendations</td></tr>
+<tr><td>Given</td><td>User has a complete skill profile and logs in</td></tr>
+<tr><td>When</td><td>Views the dashboard</td></tr>
+<tr><td>Then</td><td>Top 5 matching jobs are displayed based on skill overlap</td></tr>
+<tr><td colspan="2"><strong>Rule-oriented acceptance criteria</strong></td></tr>
+<tr><td>Rule</td><td>Match score percentage should be visible to the user.</td></tr>
+</tbody></table>
+</section>
+
+<!-- ================= C ================= -->
+<section class="section">
+  <h1>Appendix C — Deployment and Configuration</h1>
+  <h2>C.1 Runtime services</h2>
+  <table class="compact">
+    <thead><tr><th>Service</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>app</code></td><td>PHP 8.3 FPM; Laravel code and Artisan</td></tr>
+      <tr><td><code>nginx</code></td><td>HTTP/HTTPS reverse proxy and static assets</td></tr>
+      <tr><td><code>mysql</code></td><td>MySQL 8 primary database (not publicly exposed in production)</td></tr>
+      <tr><td><code>worker</code></td><td><code>php artisan queue:work</code> for notifications and email</td></tr>
+      <tr><td><code>scheduler</code></td><td><code>php artisan schedule:work</code> for hourly HH RSS import</td></tr>
+      <tr><td><code>node</code></td><td>Vite asset build (tools profile)</td></tr>
+    </tbody>
+  </table>
+  <h2>C.2 Required environment groups</h2>
+  <ul>
+    <li>Application: <code>APP_NAME</code>, <code>APP_ENV=production</code>, <code>APP_KEY</code>, <code>APP_DEBUG=false</code>, <code>APP_URL</code>.</li>
+    <li>Database: <code>DB_CONNECTION=mysql</code>, <code>DB_HOST=mysql</code>, <code>DB_DATABASE</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code>, <code>DB_ROOT_PASSWORD</code>.</li>
+    <li>Auth: <code>JWT_SECRET</code>; Web token is stored in an HttpOnly cookie.</li>
+    <li>Queue/session/cache: database drivers; queue worker and scheduler required.</li>
+    <li>Mail: SMTP credentials or a log mailer for development.</li>
+    <li>HH RSS: <code>HH_RSS_ENABLED</code>, <code>HH_RSS_URL</code>, <code>HH_USER_AGENT</code>, <code>HH_RSS_IMPORT_LIMIT</code>, <code>HH_RSS_QUERIES</code>.</li>
+    <li>TLS: certificate paths under <code>/etc/letsencrypt/live/sduapp.pp.ua</code> are mounted into nginx.</li>
+  </ul>
+  <h2>C.3 Standard deployment procedure</h2>
+  <ol>
+    <li>Back up MySQL.</li>
+    <li><code>git pull --ff-only</code>.</li>
+    <li><code>./deploy/update.sh</code>; add <code>--import-hh</code> when a fresh external feed is required.</li>
+    <li>Verify <code>docker compose -f docker-compose.prod.yml ps</code>; app, nginx, mysql, worker and scheduler must be running.</li>
+    <li>Check the homepage, <code>/vacancies</code>, <code>/internships</code>, API/database access and the scheduler log.</li>
+  </ol>
+  <p class="note">The server's <code>.env</code> must remain readable by PHP-FPM (<code>chmod 644</code>) and <code>APP_DEBUG</code> must be <code>false</code>. Do not run destructive demo seeding on a live database.</p>
+</section>
+
+<!-- ================= D ================= -->
+<section class="section">
+  <h1>Appendix D — Links and Evidence</h1>
+  <table class="compact">
+    <thead><tr><th>Artifact</th><th>Location</th></tr></thead>
+    <tbody>
+      <tr><td>Working system</td><td>https://sduapp.pp.ua</td></tr>
+      <tr><td>Source code</td><td>https://github.com/daniyalbazarbek/JobFinder</td></tr>
+      <tr><td>PM sheet / user stories / QA</td><td>https://pm.sduapp.pp.ua</td></tr>
+      <tr><td>UI screenshots / mock-up repository</td><td>https://github.com/daniyalbazarbek/JobFinder/tree/dev/docs/project-8-documentation/assets/ui</td></tr>
+      <tr><td>Architecture diagram</td><td><code>assets/architecture.svg</code></td></tr>
+      <tr><td>ER diagram</td><td><code>assets/er.svg</code></td></tr>
+      <tr><td>Documentation source</td><td><code>documentation.html</code>, <code>documentation_template.html</code>, <code>build_docs.py</code></td></tr>
+      <tr><td>Demo accounts</td><td><code>user@hh.kz</code> / <code>password</code> (student); <code>admin@hh.kz</code> / <code>password</code> (head hunter)</td></tr>
+    </tbody>
+  </table>
+  <p class="small">The PM sheet is a public read-only artifact for the assessment team. The application and documentation are maintained in the Git repository; the production deployment is the live evidence for the working system.</p>
+</section>
+
+<!-- ================= E ================= -->
+<section class="section">
+  <h1>Appendix E — Assessment Criteria Mapping</h1>
+  <table class="compact">
+    <thead><tr><th>Criterion</th><th>How this project addresses it</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Accuracy — 50%</td><td>Requirements are traced to user stories, QA sheets and automated tests; delivery rules, statuses and permissions are enforced in code and database constraints.</td><td>Sections 1, 2, 7; Appendix B; 222 automated tests; PM sheet.</td></tr>
+      <tr><td>Attractiveness — 20%</td><td>Consistent public and authenticated UI, responsive mobile navigation, dark theme, clear cards and feedback; the presentation video covers the end-to-end journey.</td><td>Section 5 screenshots; video plan.</td></tr>
+      <tr><td>Innovativeness — 15%</td><td>AI assistant, AI resume autofill, explainable matching, internships with academic profiles, student directory invitations and source-aware external content.</td><td>Sections 3, 6; US14–US18; code excerpts.</td></tr>
+      <tr><td>Complexity — 10%</td><td>Layered architecture, JWT Web/API parity, two-sided workflow, chat with unread tracking, queued notifications, scheduler, external RSS adapter and Docker deployment.</td><td>Sections 3, 4, 6; architecture and ER diagrams.</td></tr>
+      <tr><td>Prospective — 5%</td><td>Roadmap: invitation lifecycle, shortlists, semantic matching, research opportunities, admin moderation, accessibility and load testing.</td><td>Section 8 maintenance and next releases.</td></tr>
+    </tbody>
+  </table>
+  <h2>E.1 Presentation video plan (30%)</h2>
+  <table class="compact">
+    <thead><tr><th>Part</th><th>Speaker</th><th>Content</th></tr></thead>
+    <tbody>
+      <tr><td>1. Introduction</td><td>Daniyal</td><td>Problem, target users, project goal and team roles (30–45 s).</td></tr>
+      <tr><td>2. Architecture</td><td>Daniyal</td><td>Web/API, services, repositories, MySQL, queue, scheduler, RSS import (60–90 s).</td></tr>
+      <tr><td>3. Student demo</td><td>Bexultan</td><td>Registration, resume/academic profile, search, recommendations, apply, chat (90–120 s).</td></tr>
+      <tr><td>4. Employer demo</td><td>Rakhat</td><td>Company, internship creation, applications, status, student directory, invitation (90–120 s).</td></tr>
+      <tr><td>5. Process and QA</td><td>Kadyr + Nurasyl</td><td>Sprints, user stories, QA approach, usability findings and fixes (45–60 s).</td></tr>
+      <tr><td>6. Conclusion</td><td>Daniyal</td><td>Results, limitations and next releases (30–45 s).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

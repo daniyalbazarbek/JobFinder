@@ -23,11 +23,11 @@
 
                 <div class="mt-10 grid grid-cols-2 gap-4">
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
-                        <p class="text-3xl font-bold text-blue-600">1 200+</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ number_format($platformStats['vacancies'], 0, '.', ' ') }}</p>
                         <p class="mt-1 text-sm text-slate-600">{{ __('vacancies.active_count_label') }}</p>
                     </div>
                     <div class="rounded-2xl border border-white bg-white/70 p-5 shadow-sm backdrop-blur">
-                        <p class="text-3xl font-bold text-blue-600">350+</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ number_format($platformStats['companies'], 0, '.', ' ') }}</p>
                         <p class="mt-1 text-sm text-slate-600">{{ __('companies.verified_count') }}</p>
                     </div>
                 </div>
@@ -40,7 +40,7 @@
                     <p class="mt-2 text-sm text-slate-500">{{ __('auth.login_page.instructions') }}</p>
                 </div>
 
-                <form action="{{ route('login.store') }}" method="POST" class="mt-8 space-y-5">
+                <form action="{{ route('login.store') }}" method="POST" class="mt-8 space-y-5" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
 
                     @if ($errors->any())
@@ -65,11 +65,16 @@
                                 type="email"
                                 autocomplete="email"
                                 required
+                                autofocus
                                 value="{{ old('email') }}"
                                 placeholder="{{ __('auth.email_placeholder') }}"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                @error('email') aria-invalid="true" @enderror
+                                class="w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('email') border-red-300 @else border-slate-200 @enderror"
                             >
                         </div>
+                        @error('email')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
@@ -93,9 +98,14 @@
                                 autocomplete="current-password"
                                 required
                                 placeholder="{{ __('auth.password_placeholder') }}"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                @error('password') aria-invalid="true" @enderror
+                                class="w-full rounded-xl border bg-slate-50 py-3.5 pl-12 pr-12 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('password') border-red-300 @else border-slate-200 @enderror"
                             >
+                            <x-password-toggle target="password" />
                         </div>
+                        @error('password')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <label class="flex w-fit cursor-pointer items-center gap-3 text-sm text-slate-600">

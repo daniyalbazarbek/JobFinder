@@ -14,4 +14,10 @@ return [
     'accept_terms_before' => 'I accept the', 'terms' => 'terms of use', 'accept_terms_after' => 'and privacy policy.', 'create_account' => 'Create account', 'has_account' => 'Already have an account?',
     'login_page' => ['badge' => 'Your next career step', 'welcome' => 'Welcome back to', 'description' => 'Sign in to continue your job search, track applications, and receive new offers.', 'instructions' => 'Enter the details you provided during registration.'],
     'register_page' => ['badge' => 'Join for free', 'heading_before' => 'Opportunities begin with', 'heading_highlight' => 'one profile', 'description' => 'Find the right job or strong professionals faster with JobFinder.', 'benefit_access' => 'Access current vacancies and candidates', 'benefit_management' => 'Convenient application and offer management', 'benefit_profile' => 'One profile for growing your career or team', 'instructions' => 'Choose a role and enter your registration details.'],
+    'new_password' => 'New password',
+    'reset_password_title' => 'New password — JobFinder',
+    'reset_password_heading' => 'Choose a new password',
+    'reset_password_description' => 'Enter a new password for your account. This link expires after a limited time.',
+    'reset_password_action' => 'Save new password',
+    'request_new_reset_link' => 'Request a new link',
 ];

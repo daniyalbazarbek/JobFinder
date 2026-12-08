@@ -1,11 +1,51 @@
 .PHONY: setup up down build rebuild restart ps logs shell artisan migrate \
-        migrate-fresh seed tinker test composer npm-install npm-build key db clean
+        migrate-fresh seed import-hh tinker test composer npm-install npm-build key db clean \
+        up-prod down-prod restart-prod ps-prod logs-prod shell-prod migrate-prod \
+        seed-prod import-hh-prod db-prod
 
 DOCKER = docker compose
-EXEC   = docker compose exec app
-EXEC_T = docker compose exec -T app
+EXEC   = docker compose exec
+EXEC_T = docker compose exec -T
 COMPOSER = docker compose exec -T --user "$$(id -u):$$(id -g)" -e COMPOSER_HOME=/tmp/composer app composer
 NODE   = docker compose run --rm --user "$$(id -u):$$(id -g)" node
+
+# ============================================
+#  Production (docker-compose.prod.yml)
+# ============================================
+PROD     = docker compose -f docker-compose.prod.yml
+PROD_EXEC = $(PROD) exec
+PROD_T   = $(PROD) exec -T
+
+up-prod:
+	$(PROD) up -d
+
+down-prod:
+	$(PROD) down
+
+restart-prod:
+	$(PROD) restart
+
+ps-prod:
+	$(PROD) ps
+
+logs-prod:
+	$(PROD) logs -f
+
+shell-prod:
+	$(PROD_EXEC) app zsh
+
+migrate-prod:
+	$(PROD_T) app php artisan migrate --force
+
+seed-prod:
+	$(PROD_T) app php artisan db:seed --force
+
+import-hh-prod:
+	$(PROD_T) app php artisan vacancies:import-hh-rss --limit=200
+
+db-prod:
+	$(PROD) exec mysql sh -c 'mysql -u$$MYSQL_USER -p$$MYSQL_PASSWORD $$MYSQL_DATABASE'
+
 
 # ============================================
 #  Полная установка
@@ -29,16 +69,16 @@ setup:
 	@$(DOCKER) exec -T app chmod -R a+rwX storage bootstrap/cache
 	@APP_KEY=$$(grep ^APP_KEY= .env | cut -d= -f2); \
 	if [ -z "$$APP_KEY" ]; then \
-		$(EXEC_T) php artisan key:generate --force; \
+		$(EXEC_T) app php artisan key:generate --force; \
 		echo "[INFO] APP_KEY generated"; \
 	else \
 		echo "[INFO] APP_KEY already set"; \
 	fi
-	@$(EXEC_T) php artisan migrate --force
-	@$(EXEC_T) php artisan db:seed --force
+	@$(EXEC_T) app php artisan migrate --force
+	@$(EXEC_T) app php artisan db:seed --force
 	@if [ ! -f config/jwt.php ]; then \
 		echo "[INFO] Publishing JWT config..."; \
-		$(EXEC_T) php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
+		$(EXEC_T) app php artisan vendor:publish --provider="Tymon\JWTAuth\Providers\LaravelServiceProvider"; \
 		echo "[INFO] JWT config published"; \
 	else \
 		echo "[INFO] JWT config already published"; \
@@ -46,7 +86,7 @@ setup:
 	@JWT_SECRET=$$(grep ^JWT_SECRET= .env | cut -d= -f2 || true); \
 	if [ -z "$$JWT_SECRET" ]; then \
 		echo "[INFO] Generating JWT secret..."; \
-		$(EXEC_T) php artisan jwt:secret --force; \
+		$(EXEC_T) app php artisan jwt:secret --force; \
 		echo "[INFO] JWT secret generated"; \
 	else \
 		echo "[INFO] JWT secret already set"; \
@@ -56,7 +96,7 @@ setup:
 	@$(NODE) npm run build
 	@echo "[INFO] Frontend assets built"
 	@echo "[INFO] Clearing config cache..."; \
-	$(EXEC_T) php artisan config:clear; \
+	$(EXEC_T) app php artisan config:clear; \
 	echo "[INFO] Config cache cleared"
 	@echo "[INFO] Restarting application container..."
 	@$(DOCKER) restart app
@@ -97,25 +137,28 @@ logs:
 #  Внутри контейнера app
 # ============================================
 shell:
-	$(EXEC) zsh
+	$(EXEC) app zsh
 
 artisan:
-	$(EXEC) php artisan
+	$(EXEC) app php artisan
 
 migrate:
-	$(EXEC_T) php artisan migrate --force
+	$(EXEC_T) app php artisan migrate --force
 
 migrate-fresh:
-	$(EXEC_T) php artisan migrate:fresh --seed
+	$(EXEC_T) app php artisan migrate:fresh --seed
 
 seed:
-	$(EXEC_T) php artisan db:seed --class=UsersSeeder --force
+	$(EXEC_T) app php artisan db:seed --class=UsersSeeder --force
+
+import-hh:
+	$(EXEC_T) app php artisan vacancies:import-hh-rss --limit=200
 
 tinker:
-	$(EXEC) php artisan tinker
+	$(EXEC) app php artisan tinker
 
 test:
-	$(EXEC_T) php artisan test
+	$(EXEC_T) app php artisan test
 
 composer:
 	$(COMPOSER)
@@ -127,7 +170,7 @@ npm-build:
 	$(NODE) npm run build
 
 key:
-	$(EXEC_T) php artisan key:generate --force
+	$(EXEC_T) app php artisan key:generate --force
 
 # ============================================
 #  MySQL

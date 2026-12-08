@@ -55,7 +55,7 @@
                     <p class="mt-2 text-sm text-slate-500">{{ __('auth.register_page.instructions') }}</p>
                 </div>
 
-                <form action="{{ route('register.store') }}" method="POST" class="mt-8 space-y-5">
+                <form action="{{ route('register.store') }}" method="POST" class="mt-8 space-y-5" data-submit-loading data-loading-text="{{ __('messages.sending') }}">
                     @csrf
 
                     @if ($errors->any())
@@ -102,6 +102,7 @@
                             </label>
                         </div>
                     </fieldset>
+                    @error('role')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
 
                     <div id="company-name-field" class="hidden">
                         <label for="company_name" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('companies.name') }}</label>
@@ -115,6 +116,7 @@
                             class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         >
                         <p class="mt-2 text-xs text-slate-500">{{ __('companies.account_note') }}</p>
+                        @error('company_name')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -127,8 +129,9 @@
                             required
                             value="{{ old('name') }}"
                             placeholder="{{ __('users.name_placeholder') }}"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                            class="w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('name') border-red-300 @else border-slate-200 @enderror"
                         >
+                        @error('name')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
@@ -141,44 +144,53 @@
                             required
                             value="{{ old('email') }}"
                             placeholder="{{ __('auth.email_placeholder') }}"
-                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                            class="w-full rounded-xl border bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('email') border-red-300 @else border-slate-200 @enderror"
                         >
+                        @error('email')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.password_label') }}</label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                autocomplete="new-password"
-                                required
-                                minlength="8"
-                                placeholder="{{ __('auth.password_min') }}"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                            >
+                            <div class="relative">
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                    minlength="8"
+                                    placeholder="{{ __('auth.password_min') }}"
+                                    class="w-full rounded-xl border bg-slate-50 px-4 py-3.5 pr-12 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 @error('password') border-red-300 @else border-slate-200 @enderror"
+                                >
+                                <x-password-toggle target="password" />
+                            </div>
+                            @error('password')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
 
                         <div>
                             <label for="password_confirmation" class="mb-2 block text-sm font-semibold text-slate-700">{{ __('auth.confirm_password') }}</label>
-                            <input
-                                id="password_confirmation"
-                                name="password_confirmation"
-                                type="password"
-                                autocomplete="new-password"
-                                required
-                                minlength="8"
-                                placeholder="{{ __('auth.repeat_password') }}"
-                                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                            >
+                            <div class="relative">
+                                <input
+                                    id="password_confirmation"
+                                    name="password_confirmation"
+                                    type="password"
+                                    autocomplete="new-password"
+                                    required
+                                    minlength="8"
+                                    placeholder="{{ __('auth.repeat_password') }}"
+                                    class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 pr-12 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                                >
+                                <x-password-toggle target="password_confirmation" />
+                            </div>
                         </div>
                     </div>
 
                     <label class="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-600">
                         <input required name="terms" type="checkbox" class="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-                        <span>{{ __('auth.accept_terms_before') }} <a href="#" class="font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.terms') }}</a> {{ __('auth.accept_terms_after') }}</span>
+                        <span>{{ __('auth.accept_terms_before') }} <a href="{{ route('terms') }}" target="_blank" rel="noopener" class="font-semibold text-blue-600 hover:text-blue-700">{{ __('auth.terms') }}</a> {{ __('auth.accept_terms_after') }}</span>
                     </label>
+                    @error('terms')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
 
                     <button type="submit" class="w-full rounded-xl bg-blue-600 px-5 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200">
                         {{ __('auth.create_account') }}

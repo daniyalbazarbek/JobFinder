@@ -40,9 +40,19 @@
 - отдельные роли работодателя и соискателя;
 - компании и вакансии работодателей;
 - поиск вакансий по тексту и местоположению;
-- резюме соискателя и расчет процента заполненности;
+- резюме соискателя с динамическими опытом работы и образованием;
+- избранные вакансии и персональные рекомендации с процентом совпадения;
+- стажировки и обычные вакансии в едином каталоге;
+- академический профиль студента и матчинг по нему;
+- каталог студентов и приглашения от head hunter;
+- импорт публичных вакансий hh.kz из RSS (read-only, со ссылкой на оригинал);
 - отклики с сопроводительным письмом;
+- чат соискателя и работодателя по каждому отклику;
+- уведомления о смене статуса отклика и новых сообщениях в кабинете и по email;
+- подтверждение email;
 - обработка откликов работодателем;
+- архивирование вакансий и защита от удаления вакансий с откликами;
+- публичные страницы компаний;
 - Web UI на Blade и REST API;
 - интерфейс и API на русском, казахском и английском языках;
 - Docker-окружение для локальной разработки;
@@ -90,6 +100,11 @@ API-регистрация принимает только поля пользо
 - Web-форма принимает навыки строкой через запятую; сервис удаляет пробелы, пустые и повторяющиеся значения.
 - Для нового резюме сервер устанавливает `experience_years = 0`, `currency = KZT` и `is_active = true`, если применим соответствующий Web-сценарий.
 - Заполненность рассчитывается по описанию, телефону, городу, опыту, образованию, навыкам и ожидаемой зарплате.
+- К резюме можно прикрепить один PDF-файл: он сохраняется на диске из `FILESYSTEM_DISK` (по умолчанию приватный `local`), путь кладётся в `file_path`, исходное имя — в `file_name`. Оба поля не входят в `$fillable`: их записывает только `ResumeService`.
+- Новая загрузка заменяет предыдущий файл, старый удаляется с диска; флажок `remove_file` удаляет файл без загрузки нового; удаление резюме тоже удаляет файл (событие `deleting` в модели).
+- Скачивание идёт только через контроллер (`resumes.file.download` / `api.resumes.file.download`): сначала `auth:api`, затем `role:applicant,employer`, затем политика `ResumePolicy::downloadFile`, которая пускает владельца и любого работодателя. Публичная ссылка и `php artisan storage:link` не используются.
+- Ограничения файла: только PDF, до 5 МБ (`mimes:pdf|max:5120`). Чтобы запрос прошёл, `client_max_body_size` в nginx и `upload_max_filesize`/`post_max_size` в PHP должны быть не меньше.
+- Файлы нельзя передать в JSON: Web-форма отправляется как `multipart/form-data`, API-клиент тоже должен слать multipart и заголовок `Accept: application/json`, иначе ошибки валидации вернутся редиректом, а не `422`.
 
 ### Публикация вакансии
 
@@ -140,12 +155,44 @@ API-регистрация принимает только поля пользо
 
 Работодатель должен видеть и изменять только отклики на вакансии своей компании. Проверка владения выполняется policy для отклика.
 
+### Чат по отклику
+
+На каждый отклик создаётся один диалог между соискателем и владельцем компании. Создание диалога идёт через `GET /applications/{application}/chat`: сервер сам определяет участников по отклику и не принимает `applicant_id` или `employer_id` от клиента.
+
+- писать можно сразу после отклика, независимо от его статуса;
+- доступ к диалогу имеют только его два участника (`ConversationPolicy`);
+- список диалогов и непрочитанные сообщения показываются в разделе «Сообщения»;
+- новые сообщения подгружаются AJAX-опросом `GET /messages/{conversation}/feed` каждые 7 секунд, без WebSocket;
+- история переписки загружается страницами по 50 сообщений через `GET /messages/{conversation}/history`;
+- отправка сообщения работает и без JavaScript: обычный `POST` с редиректом;
+- на новое сообщение получателю отправляется уведомление в кабинет и email (если включено в профиле); уведомление ставится в очередь;
+- сообщение хранит `read_at`, поэтому непрочитанные считаются отдельно для каждого получателя;
+- текст сообщения ограничен 2000 символами и выводится с экранированием.
+
+### Стажировки и матчинг студентов
+
+- В `vacancies` есть `opportunity_type`: `job` или `internship`.
+- Для стажировок хранятся длительность, стипендия, дедлайн, требования к курсу и специальности, количество мест, формат и язык.
+- Студент может заполнить академический профиль в резюме: вуз, факультет, специальность, курс, год выпуска, GPA, интересы, языки и доступность.
+- Флаг `open_to_offers` открывает профиль студента для каталога head hunter.
+- Рекомендации стажировок учитывают навыки, академические интересы, специальность, город/формат и язык.
+- Head hunter может открыть каталог студентов, увидеть процент совпадения и отправить приглашение откликнуться. Чат по-прежнему открывается только после отклика.
+
+### Импорт вакансий hh.kz
+
+- Публичный RSS hh.kz не требует токена: `https://hh.kz/search/vacancy/rss?area=40`.
+- Команда `php artisan vacancies:import-hh-rss --limit=200` собирает несколько RSS-запросов, дедуплицирует по `external_id` и сохраняет вакансии с `source=hh`, `is_external=true`.
+- Внешние вакансии read-only: показываются в каталоге с бейджем `hh.kz`, ведут на оригинал, не принимают локальные отклики и не открывают чат.
+- Scheduler запускает импорт ежечасно через `php artisan schedule:work` (контейнер `scheduler`).
+- Настройки: `HH_RSS_ENABLED`, `HH_RSS_URL`, `HH_RSS_QUERIES`, `HH_RSS_IMPORT_LIMIT`, `HH_USER_AGENT`.
+- Для production лучше использовать официальный HH API с токеном; RSS остаётся fallback для демо.
+
 ## Технологический стек
 
 ### Backend
 
 - PHP 8.2 или новее;
-- Laravel 11;
+- Laravel 12;
 - Eloquent ORM;
 - `tymon/jwt-auth` для JWT;
 - Laravel Sanctum установлен как зависимость, но не используется как основной механизм аутентификации;
@@ -240,7 +287,7 @@ app/
     Interfaces/             контракты доступа к данным
     Eloquent/               запросы Eloquent
     Jwt/                    адаптер JWT guard
-  Services/                 бизнес-сценарии
+  Services/                 бизнес-сценарии (`ResumeService`, `ResumeFileService` — хранение PDF)
 bootstrap/app.php           маршрутизация, middleware и API-ошибки
 config/                     конфигурация Laravel и JWT
 database/
@@ -269,6 +316,9 @@ erDiagram
     COMPANY ||--o{ VACANCY : publishes
     VACANCY ||--o{ APPLICATION : receives
     RESUME ||--o{ APPLICATION : attached_to
+    APPLICATION ||--o| CONVERSATION : starts
+    CONVERSATION ||--o{ MESSAGE : contains
+    USER ||--o{ MESSAGE : sends
 
     USER {
         bigint id PK
@@ -303,6 +353,8 @@ erDiagram
     RESUME {
         bigint id PK
         bigint user_id FK, UK
+        string file_path
+        string file_name
         string title
         text summary
         string phone
@@ -321,6 +373,20 @@ erDiagram
         bigint resume_id FK
         text cover_letter
         string status
+    }
+    CONVERSATION {
+        bigint id PK
+        bigint application_id FK, UK
+        bigint applicant_id FK
+        bigint employer_id FK
+        timestamp last_message_at
+    }
+    MESSAGE {
+        bigint id PK
+        bigint conversation_id FK
+        bigint sender_id FK
+        text body
+        timestamp read_at
     }
 ```
 
@@ -361,7 +427,10 @@ erDiagram
 - содержит контакты, опыт, образование, навыки и зарплатные ожидания;
 - навыки хранятся как JSON-массив;
 - уникальность `user_id` ограничивает пользователя одним резюме;
-- может использоваться в нескольких откликах.
+- может использоваться в нескольких откликах;
+- `has_file` — виртуальный атрибут: есть ли прикреплённый PDF;
+- поля `file_path` и `file_name` не входят в `$fillable` и заполняются только сервисом;
+- скачать PDF может только владелец резюме или работодатель, получивший отклик от этого соискателя.
 
 ### Application
 
@@ -373,6 +442,24 @@ erDiagram
 - уникальная пара `vacancy_id + user_id` запрещает повторный отклик;
 - внешние ключи настроены на каскадное удаление.
 
+### Conversation
+
+Модель: `app/Models/Conversation.php`.
+
+- принадлежит отклику, уникальность `application_id` гарантирует один диалог на отклик;
+- хранит `applicant_id` и `employer_id`, назначенных сервером;
+- `last_message_at` используется для сортировки списка диалогов;
+- участник определяется методом `isParticipant()`, собеседник — `counterpartFor()`.
+
+### Message
+
+Модель: `app/Models/Message.php`.
+
+- принадлежит диалогу и пользователю-отправителю;
+- `body` — текст сообщения, ограничен 2000 символами на уровне FormRequest;
+- `read_at` заполняется, когда получатель открывает диалог или загружает новые сообщения;
+- при удалении диалога сообщения удаляются каскадно.
+
 ## Web-интерфейс
 
 ### Публичные маршруты
@@ -382,9 +469,11 @@ erDiagram
 | `GET` | `/` | Главная страница |
 | `POST` | `/locale/{locale}` | Смена языка |
 | `GET` | `/vacancies` | Каталог и поиск вакансий |
-| `GET` | `/vacancies/{vacancy}` | Карточка активной вакансии |
+| `GET` | `/internships` | Каталог стажировок для студентов |
+| `GET` | `/vacancies/{vacancy}` | Карточка активной вакансии или стажировки |
 | `GET` | `/companies` | Каталог компаний |
 | `GET` | `/employers` | Информационная страница для работодателей |
+| `GET` | `/help`, `/contacts`, `/terms` | Информационные страницы |
 
 ### Маршруты для гостей
 
@@ -404,6 +493,21 @@ erDiagram
 |---|---|---|
 | `POST` | `/logout` | Выход и удаление JWT-cookie |
 | `GET` | `/dashboard` | Перенаправление в кабинет по роли |
+| `GET` | `/messages` | Список диалогов пользователя |
+| `GET` | `/messages/unread-count` | Количество непрочитанных сообщений |
+| `GET` | `/messages/{conversation}` | Диалог по отклику |
+| `POST` | `/messages/{conversation}` | Отправка сообщения |
+| `GET` | `/messages/{conversation}/feed` | Новые сообщения для AJAX-опроса |
+| `GET` | `/messages/{conversation}/history` | Более ранние сообщения |
+| `GET` | `/applications/{application}/chat` | Начать или открыть чат по отклику |
+| `GET` | `/notifications` | Центр уведомлений (`?filter=unread`) |
+| `GET` | `/notifications/recent` | Последние уведомления для колокольчика |
+| `GET` | `/notifications/unread-count` | Счётчик непрочитанных |
+| `GET` | `/notifications/{notification}/open` | Отметить прочитанным и перейти по ссылке |
+| `PATCH` | `/notifications/{notification}/read` | Отметить уведомление прочитанным |
+| `POST` | `/notifications/read-all` | Прочитать все уведомления |
+| `GET` | `/email/verify` | Страница подтверждения email |
+| `POST` | `/email/verification-notification` | Повторно отправить письмо подтверждения |
 
 ### Маршруты работодателя
 
@@ -414,6 +518,8 @@ erDiagram
 | `POST` | `/employer/vacancies` | Создание вакансии |
 | `GET` | `/employer/applications` | Отклики на вакансии компании |
 | `PATCH` | `/employer/applications/{application}/status` | Изменение статуса отклика |
+| `GET` | `/employer/students` | Каталог студентов, открытых к предложениям |
+| `POST` | `/employer/students/{resume}/invite` | Пригласить студента откликнуться |
 
 ### Маршруты соискателя
 
@@ -425,6 +531,7 @@ erDiagram
 | `POST` | `/resume/create` | Создание резюме |
 | `GET` | `/resume/{resume}/edit` | Редактирование своего резюме |
 | `PUT` | `/resume/{resume}` | Сохранение своего резюме |
+| `GET` | `/resume/{resume}/file` | Скачивание прикреплённого PDF (владелец или работодатель) |
 
 ## REST API
 
@@ -481,6 +588,9 @@ Content-Type: application/json
 | `GET` | `/api/applications/{application}` | Отклик |
 | `PATCH` | `/api/applications/{application}` | Изменить отклик |
 | `DELETE` | `/api/applications/{application}` | Удалить отклик |
+| `GET` | `/api/resumes/{resume}/file` | Скачать PDF резюме (для своей роли; доступ определяет политика) |
+
+`GET /api/resumes/{resume}/file` вынесен из групп по ролям: маршрут требует только JWT и роль `applicant` или `employer`, а право на конкретное резюме проверяет `ResumePolicy::downloadFile`. Ответ — бинарный файл, а не JSON.
 
 ### Endpoints соискателя
 
@@ -492,6 +602,18 @@ Content-Type: application/json
 | `PATCH` | `/api/resumes/{resume}` | Изменить свое резюме |
 | `DELETE` | `/api/resumes/{resume}` | Удалить свое резюме |
 | `POST` | `/api/applications` | Откликнуться на вакансию |
+
+Загрузка файла в `POST /api/resumes` и `PATCH /api/resumes/{resume}` выполняется в `multipart/form-data` (JSON не подойдет) и должна сопровождаться заголовком `Accept: application/json`, иначе ошибка валидации вернется как редирект вместо `422`:
+
+```bash
+curl -X POST http://localhost:8000/api/resumes \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -F "title=Backend Developer" \
+  -F "file=@cv.pdf;type=application/pdf"
+```
+
+Флаг `remove_file=1` удаляет прикрепленный файл. В ответе `ResumeResource` появляются `has_file`, `file_name` и `file_url`.
 
 ### Регистрация через API
 
@@ -838,13 +960,15 @@ QUEUE_CONNECTION=database
 
 ### Redis и Memcached
 
-Стандартные переменные присутствуют, но соответствующих сервисов в `docker-compose.yml` нет. Текущая конфигурация использует MySQL для cache, session и queue.
+Стандартные переменные присутствуют. Текущая конфигурация использует MySQL для cache, session и queue. Сервис `worker` в `docker-compose.yml` запускает `php artisan queue:work`, поэтому уведомления чата, поставленные в очередь, отправляются автоматически.
 
 ## Docker-инфраструктура
 
 | Сервис | Образ | Назначение | Порт |
 |---|---|---|---|
 | `app` | Собственный PHP 8.3 FPM | Laravel, Artisan, Composer | Внутренний FPM |
+| `worker` | Собственный PHP 8.3 FPM | `php artisan queue:work` для писем и очередей | Нет |
+| `scheduler` | Собственный PHP 8.3 FPM | `php artisan schedule:work` для импорта hh.kz | Нет |
 | `nginx` | `nginx:alpine` | HTTP server | `8000:80` |
 | `mysql` | `mysql:8.0` | Основная БД | `3306:3306` |
 | `node` | `node:22-alpine` | npm и Vite, профиль `tools` | Нет |
@@ -863,7 +987,15 @@ PHP-образ устанавливает расширения `pdo_mysql`, `mbs
 - `create_companies_table` — компании;
 - `create_vacancies_table` — вакансии;
 - `create_resumes_table` — резюме;
+- `add_file_to_resumes_table` — `file_path` и `file_name` для прикрепленного PDF;
 - `create_applications_table` — отклики;
+- `create_favorites_table` — избранные вакансии;
+- `create_notifications_table` — уведомления в кабинете;
+- `create_conversations_table` — диалоги по откликам;
+- `create_messages_table` — сообщения чата;
+- `add_email_notifications_enabled_to_users_table` — настройка email-уведомлений;
+- `create_resume_sections` — записи опыта работы и образования;
+- `add_slug_to_vacancies` — ЧПУ-ссылки вида `/jobs/backend-developer-12`;
 - стандартные таблицы cache, queue и failed jobs;
 - personal access tokens Laravel Sanctum.
 
@@ -882,14 +1014,15 @@ PHP-образ устанавливает расширения `pdo_mysql`, `mbs
 
 ### DatabaseSeeder
 
-Дополнительно создает:
+Дополнительно вызывает `DemoCatalogSeeder`, который создает детерминированный демонстрационный каталог:
 
-- 5 работодателей с компаниями;
-- от 3 до 8 вакансий для каждой компании;
-- 15 соискателей с резюме;
-- случайные отклики на вакансии.
+- 3 компании с реалистичными названиями и городами;
+- 8 вакансий с описаниями навыков для проверки рекомендаций;
+- повторный запуск идемпотентен и не создает дубликаты.
 
-Фабрики из `database/factories` сохраняют корректные связи владения и используются как сидерами, так и тестами.
+Для очистки уже существующих тестовых объявлений используйте `php artisan demo:cleanup`: по умолчанию команда только показывает найденные записи, а с флагом `--apply` архивирует их, не удаляя пользователей, компании и отклики.
+
+Фабрики из `database/factories` сохраняют корректные связи владения и используются как сидерами, так и тестами. Состояние `Resume::factory()->withPdfFile()` кладет на диск небольшой placeholder-PDF, чтобы демо-данные и тесты проверяли сценарий скачивания.
 
 ## Frontend
 
@@ -900,7 +1033,7 @@ Vite entrypoints:
 
 Blade-шаблоны находятся в `resources/views`. Общий layout — `resources/views/layouts/app.blade.php`. Отдельные кабинеты расположены в `resources/views/employer` и `resources/views/applicant`.
 
-Tailwind сканирует Blade- и JavaScript-файлы согласно `tailwind.config.js`. JavaScript минимален: Axios подключается через `resources/js/bootstrap.js`, а часть небольших взаимодействий реализована непосредственно в Blade-шаблонах.
+Tailwind сканирует Blade- и JavaScript-файлы согласно `tailwind.config.js`. JavaScript минимален: Axios подключается через `resources/js/bootstrap.js`, динамические секции опыта и образования вынесены в `resources/js/resume-sections.js`, а часть небольших взаимодействий реализована непосредственно в Blade-шаблонах.
 
 Команды:
 
@@ -952,6 +1085,16 @@ docker compose exec -T app php artisan test tests/Feature/Api/ApplicationTest.ph
 ```
 
 `make test` не перенаправляет дополнительные аргументы, поэтому для одного файла или фильтра используйте `docker compose exec`.
+
+Дополнительные проверки:
+
+```bash
+vendor/bin/pint --test          # стиль кода
+vendor/bin/phpstan analyse      # статический анализ (Larastan, с baseline)
+composer audit                  # уязвимости зависимостей
+```
+
+В GitLab CI (`.gitlab-ci.yml`) автоматически запускаются тесты, Pint, PHPStan, `composer audit` и сборка frontend-ассетов.
 
 ### Текущее покрытие
 
@@ -1057,6 +1200,8 @@ vendor/bin/pint --test <измененные-файлы>
 | `make key` | Перегенерировать `APP_KEY` |
 | `make db` | Открыть MySQL CLI |
 | `make clean` | Удалить контейнеры и volumes, включая данные MySQL |
+| `php artisan demo:cleanup` | Показать известные тестовые вакансии и дубли компаний без изменений |
+| `php artisan demo:cleanup --apply` | Архивировать найденные тестовые вакансии, сохранив отклики |
 
 ## Связанные файлы
 

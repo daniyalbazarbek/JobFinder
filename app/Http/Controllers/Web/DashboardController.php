@@ -7,7 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ApplicationService;
 use App\Services\CompanyService;
+use App\Services\ConversationService;
+use App\Services\FavoriteService;
 use App\Services\ResumeService;
+use App\Services\VacancyRecommendationService;
 use App\Services\VacancyService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,6 +22,9 @@ class DashboardController extends Controller
         protected VacancyService $vacancyService,
         protected ResumeService $resumeService,
         protected CompanyService $companyService,
+        protected VacancyRecommendationService $recommendationService,
+        protected FavoriteService $favoriteService,
+        protected ConversationService $conversationService,
     ) {}
 
     public function applicant(Request $request): View
@@ -28,7 +34,6 @@ class DashboardController extends Controller
 
         $resume = $this->resumeService->findResumeForUser($user);
         $applications = $this->applicationService->getApplicationsForApplicant($user);
-        $latestVacancies = $this->vacancyService->getLatestVacancies(2);
 
         return view('applicant.dashboard', [
             'resume' => $resume,
@@ -37,7 +42,9 @@ class DashboardController extends Controller
             'pendingCount' => $applications->where('status', ApplicationStatus::Pending)->count(),
             'acceptedCount' => $applications->where('status', ApplicationStatus::Accepted)->count(),
             'rejectedCount' => $applications->where('status', ApplicationStatus::Rejected)->count(),
-            'latestVacancies' => $latestVacancies,
+            'recommendations' => $this->recommendationService->recommendForUser($user, 5),
+            'favoriteVacancyIds' => $this->favoriteService->favoriteVacancyIds($user),
+            'conversations' => $this->conversationService->getConversationsFor($user)->keyBy('application_id'),
         ]);
     }
 
@@ -51,6 +58,7 @@ class DashboardController extends Controller
 
         return view('employer.dashboard', [
             'company' => $company,
+            'companyCompletion' => $company ? $this->companyService->calculateProfileCompletion($company) : 0,
             'vacancies' => $company ? $this->vacancyService->getVacanciesForCompany($company) : collect(),
             'applications' => $applications,
             'applicationsCount' => $applications->count(),

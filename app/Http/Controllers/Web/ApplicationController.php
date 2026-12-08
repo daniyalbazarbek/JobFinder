@@ -10,7 +10,9 @@ use App\Models\Application;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\ApplicationService;
+use App\Services\ConversationService;
 use App\Services\ResumeService;
+use App\Services\VacancyRecommendationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,10 +22,13 @@ class ApplicationController extends Controller
     public function __construct(
         protected ApplicationService $applicationService,
         protected ResumeService $resumeService,
+        protected ConversationService $conversationService,
+        protected VacancyRecommendationService $recommendationService,
     ) {}
 
     public function store(StoreApplicationRequest $request, Vacancy $vacancy): RedirectResponse
     {
+        abort_if($vacancy->isExternal(), 404);
         abort_unless($vacancy->is_active, 404);
 
         /** @var User $user */
@@ -52,8 +57,19 @@ class ApplicationController extends Controller
 
     public function index(Request $request): View
     {
+        /** @var User $user */
+        $user = $request->user();
+
+        $applications = $this->applicationService->getApplicationsForEmployer($user);
+
         return view('employer.applications.index', [
-            'applications' => $this->applicationService->getApplicationsForEmployer($request->user()),
+            'applications' => $applications,
+            'conversations' => $this->conversationService->getConversationsFor($user)->keyBy('application_id'),
+            'matches' => $applications->mapWithKeys(fn ($application) => [
+                $application->id => $application->resume && $application->vacancy
+                    ? $this->recommendationService->matchResume($application->resume, $application->vacancy)
+                    : null,
+            ]),
         ]);
     }
 

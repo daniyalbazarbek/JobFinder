@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\User;
 use App\Repositories\Interfaces\CompanyRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 class CompanyService extends BaseService
 {
@@ -19,9 +21,21 @@ class CompanyService extends BaseService
         return $company;
     }
 
+    public function calculateProfileCompletion(Company $company): int
+    {
+        return (int) round(collect([
+            $company->name, $company->location, $company->description, $company->website, $company->logo_url,
+        ])->filter()->count() / 5 * 100);
+    }
+
     public function getCompaniesWithVacancyCounts(): Collection
     {
         return $this->repository->getCompaniesWithVacancyCounts();
+    }
+
+    public function paginateCompaniesWithVacancyCounts(int $perPage = 20): LengthAwarePaginator
+    {
+        return $this->repository->paginateWithVacancyCounts($perPage);
     }
 
     public function findCompanyForUser(User $user): ?Company
@@ -31,8 +45,15 @@ class CompanyService extends BaseService
 
     public function createForUser(User $user, array $data): Company
     {
-        $data['user_id'] = $user->id;
+        unset($data['user_id']);
 
-        return $this->repository->create($data);
+        return $this->repository->firstOrCreateForUser($user, $data);
+    }
+
+    public function updateCompanyDetails(Company $company, array $data): Company
+    {
+        return $this->repository->update($company, Arr::only($data, [
+            'name', 'description', 'website', 'logo_url', 'location',
+        ]));
     }
 }

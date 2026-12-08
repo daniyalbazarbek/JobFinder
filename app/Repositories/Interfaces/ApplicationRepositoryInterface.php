@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Interfaces;
 
+use App\Models\Application;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -14,4 +15,6 @@ interface ApplicationRepositoryInterface extends BaseRepositoryInterface
     public function getApplicationsForCompany(Company $company): Collection;
 
     public function applicationExistsForUserAndVacancy(User $user, Vacancy $vacancy): bool;
+
+    public function findForUserAndVacancy(User $user, Vacancy $vacancy): ?Application;
 }

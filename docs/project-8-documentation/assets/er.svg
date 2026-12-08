@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+    <path d="M0,0 L0,6 L8,3 z" fill="#334155"/>
+  </marker>
+  <style>
+    .title { font-family: Arial, Helvetica, sans-serif; font-size: 21px; font-weight: 700; fill: #0f172a; }
+    .box-title { font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+    .box-text { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #334155; }
+    .small { font-family: Arial, Helvetica, sans-serif; font-size: 11px; fill: #475569; }
+    .label { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; fill: #1d4ed8; }
+    .arrow { stroke: #334155; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+    .line { stroke: #64748b; stroke-width: 1.3; fill: none; }
+  </style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="34" class="title">JobFinder — Entity Relationship Model</text>
+
+<rect x="30" y="64" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="64" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="94" width="250" height="10" fill="#e2e8f0"/>
+<text x="40" y="90" class="box-title">users</text>
+<text x="40" y="126" class="box-text">id PK</text>
+<text x="40" y="148" class="box-text">email UK</text>
+<text x="40" y="170" class="box-text">role</text>
+<text x="40" y="192" class="box-text">email_verified_at</text>
+<line x1="30" y1="104" x2="280" y2="104" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="228" width="250" height="112" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="228" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="258" width="250" height="10" fill="#e2e8f0"/>
+<text x="40" y="254" class="box-title">companies</text>
+<text x="40" y="290" class="box-text">id PK</text>
+<text x="40" y="312" class="box-text">user_id FK, UK</text>
+<text x="40" y="334" class="box-text">name, location</text>
+<line x1="30" y1="268" x2="280" y2="268" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="370" width="250" height="156" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="370" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="400" width="250" height="10" fill="#e2e8f0"/>
+<text x="40" y="396" class="box-title">vacancies</text>
+<text x="40" y="432" class="box-text">id PK</text>
+<text x="40" y="454" class="box-text">company_id FK, nullable</text>
+<text x="40" y="476" class="box-text">opportunity_type</text>
+<text x="40" y="498" class="box-text">source, external_id</text>
+<text x="40" y="520" class="box-text">is_active, deleted_at</text>
+<line x1="30" y1="410" x2="280" y2="410" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="556" width="250" height="178" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="556" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="586" width="250" height="10" fill="#e2e8f0"/>
+<text x="40" y="582" class="box-title">applications</text>
+<text x="40" y="618" class="box-text">id PK</text>
+<text x="40" y="640" class="box-text">vacancy_id FK</text>
+<text x="40" y="662" class="box-text">user_id FK</text>
+<text x="40" y="684" class="box-text">resume_id FK</text>
+<text x="40" y="706" class="box-text">status</text>
+<text x="40" y="728" class="box-text">UK: vacancy + user</text>
+<line x1="30" y1="596" x2="280" y2="596" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="64" width="250" height="156" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="64" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="94" width="250" height="10" fill="#e2e8f0"/>
+<text x="330" y="90" class="box-title">resumes</text>
+<text x="330" y="126" class="box-text">id PK</text>
+<text x="330" y="148" class="box-text">user_id FK, UK</text>
+<text x="330" y="170" class="box-text">study_program</text>
+<text x="330" y="192" class="box-text">open_to_offers</text>
+<text x="330" y="214" class="box-text">is_active</text>
+<line x1="320" y1="104" x2="570" y2="104" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="250" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="250" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="280" width="250" height="10" fill="#e2e8f0"/>
+<text x="330" y="276" class="box-title">resume_experiences</text>
+<text x="330" y="312" class="box-text">id PK</text>
+<text x="330" y="334" class="box-text">resume_id FK</text>
+<text x="330" y="356" class="box-text">company, position</text>
+<text x="330" y="378" class="box-text">start_date, end_date</text>
+<line x1="320" y1="290" x2="570" y2="290" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="414" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="414" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="444" width="250" height="10" fill="#e2e8f0"/>
+<text x="330" y="440" class="box-title">resume_educations</text>
+<text x="330" y="476" class="box-text">id PK</text>
+<text x="330" y="498" class="box-text">resume_id FK</text>
+<text x="330" y="520" class="box-text">institution, degree</text>
+<text x="330" y="542" class="box-text">field_of_study</text>
+<line x1="320" y1="454" x2="570" y2="454" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="578" width="250" height="156" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="578" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="608" width="250" height="10" fill="#e2e8f0"/>
+<text x="330" y="604" class="box-title">conversations</text>
+<text x="330" y="640" class="box-text">id PK</text>
+<text x="330" y="662" class="box-text">application_id FK, UK</text>
+<text x="330" y="684" class="box-text">applicant_id FK</text>
+<text x="330" y="706" class="box-text">employer_id FK</text>
+<text x="330" y="728" class="box-text">last_message_at</text>
+<line x1="320" y1="618" x2="570" y2="618" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="764" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="764" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="320" y="794" width="250" height="10" fill="#e2e8f0"/>
+<text x="330" y="790" class="box-title">messages</text>
+<text x="330" y="826" class="box-text">id PK</text>
+<text x="330" y="848" class="box-text">conversation_id FK</text>
+<text x="330" y="870" class="box-text">sender_id FK</text>
+<text x="330" y="892" class="box-text">body, read_at</text>
+<line x1="320" y1="804" x2="570" y2="804" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="64" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="64" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="94" width="250" height="10" fill="#e2e8f0"/>
+<text x="620" y="90" class="box-title">notifications</text>
+<text x="620" y="126" class="box-text">id PK, UUID</text>
+<text x="620" y="148" class="box-text">notifiable_type, id</text>
+<text x="620" y="170" class="box-text">type, data JSON</text>
+<text x="620" y="192" class="box-text">read_at</text>
+<line x1="610" y1="104" x2="860" y2="104" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="228" width="250" height="156" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="228" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="258" width="250" height="10" fill="#e2e8f0"/>
+<text x="620" y="254" class="box-title">invitations</text>
+<text x="620" y="290" class="box-text">id PK</text>
+<text x="620" y="312" class="box-text">vacancy_id FK</text>
+<text x="620" y="334" class="box-text">student_id FK</text>
+<text x="620" y="356" class="box-text">head_hunter_id FK</text>
+<text x="620" y="378" class="box-text">UK: vacancy + student</text>
+<line x1="610" y1="268" x2="860" y2="268" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="414" width="250" height="134" rx="7" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="414" width="250" height="40" rx="7" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>
+<rect x="610" y="444" width="250" height="10" fill="#e2e8f0"/>
+<text x="620" y="440" class="box-title">favorites</text>
+<text x="620" y="476" class="box-text">id PK</text>
+<text x="620" y="498" class="box-text">user_id FK</text>
+<text x="620" y="520" class="box-text">vacancy_id FK</text>
+<text x="620" y="542" class="box-text">UK: user + vacancy</text>
+<line x1="610" y1="454" x2="860" y2="454" stroke="#475569" stroke-width="1.4"/>
+<path d="M155,198 L155,228" class="line"/>
+<text x="162" y="218" class="label" text-anchor="start">1 : 1 owns</text>
+<path d="M155,340 L155,370" class="line"/>
+<text x="162" y="360" class="label" text-anchor="start">1 : N publishes</text>
+<path d="M155,526 L155,556" class="line"/>
+<text x="162" y="546" class="label" text-anchor="start">1 : N receives</text>
+<path d="M280,120 L320,120" class="line"/>
+<text x="300" y="112" class="label" text-anchor="middle">1 : 1</text>
+<path d="M445,220 L445,250" class="line"/>
+<text x="455" y="240" class="label" text-anchor="start">1 : N sections</text>
+<path d="M280,645 L320,645" class="line"/>
+<text x="300" y="637" class="label" text-anchor="middle">1:1</text>
+<path d="M445,734 L445,764" class="line"/>
+<text x="455" y="754" class="label" text-anchor="start">1 : N messages</text>
+<path d="M570,160 L592,160 L592,481 L570,481" class="line"/>
+<text x="591" y="300" class="label" text-anchor="middle">1:N</text>
+<path d="M155,64 L155,44 L735,44 L735,64" class="line"/>
+<text x="610" y="38" class="label" text-anchor="middle">1 : N</text>
+<text x="30" y="946" class="small">Users own one company or one resume; companies publish vacancies; an application links a vacancy, an applicant and the submitted resume and owns one conversation.</text>
+<text x="30" y="964" class="small">External hh.kz vacancies use a nullable company_id with source=hh and external_id; invitations and favourites enforce unique pairs; notifications are polymorphic.</text>
+</svg>

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Repositories\Interfaces\AuthRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +26,8 @@ class AuthService
 
             return $user;
         });
+
+        event(new Registered($user));
 
         return [
             'user' => $user,

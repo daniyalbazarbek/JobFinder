@@ -3,7 +3,7 @@
 @section('title', __('dashboards.employer.title'))
 
 @section('content')
-    <div class="bg-[#f4f6f8]">
+    <div class="bg-slate-50">
         <section class="relative overflow-hidden border-b border-slate-800 bg-slate-950 text-white">
             <div class="absolute inset-y-0 right-0 hidden w-1/3 opacity-20 lg:block"
                  style="background-image: linear-gradient(rgba(96, 165, 250, .28) 1px, transparent 1px), linear-gradient(90deg, rgba(96, 165, 250, .28) 1px, transparent 1px); background-size: 32px 32px;"></div>
@@ -38,13 +38,43 @@
         </section>
 
         <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+            @php
+                $onboardingItems = [
+                    [
+                        'done' => auth('api')->user()->hasVerifiedEmail(),
+                        'label' => __('onboarding.verify_email'),
+                        'hint' => __('onboarding.verify_email_hint'),
+                        'url' => route('verification.notice'),
+                    ],
+                    [
+                        'done' => $company !== null && $companyCompletion >= 100,
+                        'label' => __('onboarding.company'),
+                        'hint' => __('onboarding.company_hint'),
+                        'url' => route('profile.edit').'#company',
+                    ],
+                    [
+                        'done' => $vacancies->isNotEmpty(),
+                        'label' => __('onboarding.first_vacancy'),
+                        'hint' => __('onboarding.first_vacancy_hint'),
+                        'url' => route('employer.vacancies.create'),
+                    ],
+                    [
+                        'done' => $applicationsCount > 0,
+                        'label' => __('onboarding.first_candidate'),
+                        'hint' => __('onboarding.first_candidate_hint'),
+                        'url' => route('employer.applications.index'),
+                    ],
+                ];
+            @endphp
+            @include('partials.onboarding', ['items' => $onboardingItems])
+
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <p class="text-sm font-medium text-slate-500">{{ __('vacancies.active') }}</p>
                         <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
                     </div>
-                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $vacancies->count() }}</p>
+                    <p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ $vacancies->where('is_active', true)->count() }}</p>
                     <p class="mt-3 text-xs font-medium text-slate-400">{{ __('vacancies.published_by_company') }}</p>
                 </article>
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -100,7 +130,11 @@
                                         <div class="min-w-0">
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <h3 class="break-words font-bold text-slate-950">{{ $vacancy->title }}</h3>
-                                                <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ __('vacancies.active_singular') }}</span>
+                                                @if ($vacancy->is_active)
+                                                    <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">{{ __('vacancies.active_singular') }}</span>
+                                                @else
+                                                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">{{ __('vacancies.inactive') }}</span>
+                                                @endif
                                             </div>
                                             <p class="mt-1 break-words text-sm text-slate-500">
                                                 {{ collect([$vacancy->location, __('enums.employment_types.' . $vacancy->employment_type->value)])->filter()->join(' · ') }}
@@ -110,10 +144,32 @@
                                             class="flex gap-6 text-sm md:text-right md:hover:text-blue-700">
                                              <div><span class="block font-bold text-slate-900">{{ $vacancy->applications_count }}</span><span class="text-xs text-slate-400">{{ trans_choice('applications.count', $vacancy->applications_count, ['count' => $vacancy->applications_count]) }}</span></div>
                                         </a>
-                                        <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="{{ __('vacancies.view') }}"
-                                            class="hidden h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700 md:flex">
-                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
-                                        </a>
+                                        <div class="flex items-center gap-2">
+                                            <a href="{{ route('employer.vacancies.edit', $vacancy) }}" aria-label="{{ __('messages.edit') }}"
+                                               class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700">
+                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m4 20 4.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg>
+                                            </a>
+                                            <a href="{{ route('vacancies.show', $vacancy) }}" aria-label="{{ __('vacancies.view') }}"
+                                               class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-blue-300 hover:text-blue-700">
+                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></svg>
+                                            </a>
+                                            <form method="POST" action="{{ route($vacancy->is_active ? 'employer.vacancies.archive' : 'employer.vacancies.activate', $vacancy) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold">{{ $vacancy->is_active ? __('release.archive') : __('release.activate') }}</button>
+                                            </form>
+                                            @if ($vacancy->applications_count === 0)
+                                            <form method="POST" action="{{ route('employer.vacancies.destroy', $vacancy) }}"
+                                                  onsubmit="return confirm({{ \Illuminate\Support\Js::from(__('vacancies.delete_confirm')) }})">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" aria-label="{{ __('vacancies.delete_action') }}"
+                                                        class="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-red-300 hover:text-red-600">
+                                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                                </button>
+                                            </form>
+                                            @endif
+                                        </div>
                                     </div>
                                 @endforeach
                             </div>
@@ -171,11 +227,14 @@
                             </div>
                         </div>
                         <div class="mt-6">
-                            <div class="flex items-center justify-between text-sm"><span class="font-medium text-slate-700">{{ __('companies.profile') }}</span><span class="font-bold text-blue-600">80%</span></div>
-                            <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full w-4/5 rounded-full bg-blue-600"></div></div>
+                            <div class="flex items-center justify-between text-sm"><span class="font-medium text-slate-700">{{ __('companies.profile') }}</span><span class="font-bold text-blue-600">{{ $companyCompletion }}%</span></div>
+                            <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-blue-600" style="width: {{ $companyCompletion }}%"></div></div>
                             <p class="mt-3 text-sm leading-6 text-slate-500">{{ __('companies.profile_hint') }}</p>
                         </div>
-                        <button type="button" disabled class="mt-5 w-full cursor-not-allowed rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-400">{{ __('messages.editing_soon') }}</button>
+                        <a href="{{ route('profile.edit') }}#company" class="mt-5 block rounded-xl border border-slate-200 py-2.5 text-center text-sm font-semibold text-blue-600">{{ __('messages.edit') }}</a>
+                        @if ($company)
+                            <a href="{{ route('companies.show', $company) }}" class="mt-3 block text-center text-sm font-semibold text-blue-600">{{ __('release.public_company') }}</a>
+                        @endif
                     </article>
 
                     <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">

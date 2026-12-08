@@ -11,6 +11,32 @@ services:
     depends_on:
       - mysql
 
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: laravel_worker
+    working_dir: /var/www
+    restart: unless-stopped
+    command: php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+    volumes:
+      - .:/var/www
+    depends_on:
+      - mysql
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: laravel_scheduler
+    working_dir: /var/www
+    restart: unless-stopped
+    command: php artisan schedule:work
+    volumes:
+      - .:/var/www
+    depends_on:
+      - mysql
+
   node:
     image: node:22-alpine
     working_dir: /var/www

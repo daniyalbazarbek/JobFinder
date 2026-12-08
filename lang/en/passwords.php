@@ -19,4 +19,9 @@ return [
     'token' => 'This password reset token is invalid.',
     'user' => "We can't find a user with that email address.",
 
+    'mail_subject' => 'Reset your password — JobFinder',
+    'mail_greeting' => 'Hello, :name!',
+    'mail_line' => 'You requested a password reset for your JobFinder account. Click the button below to choose a new password.',
+    'mail_action' => 'Reset password',
+    'mail_footer' => 'If you did not request a password reset, you can safely ignore this email.',
 ];

@@ -22,7 +22,9 @@
     $colorClasses = $palette[$colorSeed % count($palette)];
 @endphp
 
-<div {{ $attributes->class([
+<div role="img"
+     aria-label="{{ $company->name }}"
+     {{ $attributes->class([
     'flex shrink-0 items-center justify-center bg-gradient-to-br font-bold text-white shadow-lg',
     $sizeClasses,
     $colorClasses,

@@ -7,11 +7,15 @@ ARG ZSH_SYNTAX_HIGHLIGHTING_COMMIT=1d85c692615a25fe2293bdd44b34c217d5d2bf04
 ARG ZSH_COMPLETIONS_COMMIT=4f5416f5fd9b42822de3ff0cebb831843f655d1d
 
 RUN apt-get update && apt-get install -y \
-    git unzip zip curl zsh \
+    git unzip zip curl zsh poppler-utils \
     libpng-dev libonig-dev libxml2-dev libzip-dev \
     && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+
+# Upload limits must stay in sync with the resume file validation rules (PDF, max 5 MB)
+# and with client_max_body_size in the nginx configs.
+RUN printf 'upload_max_filesize=8M\npost_max_size=10M\n' > /usr/local/etc/php/conf.d/uploads.ini
 
 RUN install_repo() { \
         repository="$1"; commit="$2"; destination="$3"; \
