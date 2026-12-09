@@ -1,8 +1,11 @@
 # Video presentation plan — Project 8, practice group 13-P
 
+**Recorded:** presentation video — <https://youtu.be/hTuCEQwYrtw>.
+**User story explanations:** <https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC>.
+
 The video is worth 30% of the grade. Target length **7–8 minutes**, English narration, 1080p,
 screen recording with webcam overlay optional. The plan below is a shot-by-shot storyboard that can
-be read almost verbatim.
+be read almost verbatim; it is the storyboard used for the recording above.
 
 ## Roles and running order
 

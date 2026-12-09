@@ -6,7 +6,7 @@ This document records what was added to the codebase for each user story from th
 PM workbook: story metadata, acceptance criteria, implementation artifacts, routes,
 automated tests and the commits that introduced them.
 
-Generated on 08.12.2026 from `assets/pm-sheet.xlsx` and the repository.
+Generated on 09.12.2026 from `assets/pm-sheet.xlsx` and the repository.
 
 ## Sources and how to read this document
 
@@ -21,6 +21,8 @@ Generated on 08.12.2026 from `assets/pm-sheet.xlsx` and the repository.
   Git history was consolidated during the project, so a commit can span several stories.
 - **Code excerpts** — extracted from the current source files when this document is
   generated. Methods are shown in full unless a note says that a fragment is trimmed.
+- **Presentation video** — <https://youtu.be/hTuCEQwYrtw>. Per-story walkthroughs are
+  collected in the [user story explanation folder](https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC).
 
 ## Summary
 

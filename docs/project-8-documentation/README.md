@@ -67,6 +67,8 @@ await page.pdf({ path: 'Project 8 documentation - practice group 13-P.pdf', form
 ## Public links
 
 - Working system — <https://sduapp.pp.ua>
+- Presentation video (30%) — <https://youtu.be/hTuCEQwYrtw>
+- User story explanation videos — <https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC>
 - Project management sheet — <https://pm.sduapp.pp.ua>
 - Source code — <https://github.com/daniyalbazarbek/JobFinder>
 - UI mock-ups — <https://github.com/daniyalbazarbek/JobFinder/tree/dev/docs/project-8-documentation/assets/ui>

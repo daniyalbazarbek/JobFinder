@@ -7,6 +7,7 @@
   @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
   * { box-sizing: border-box; }
   body { margin: 0; color: #111827; font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1; }
+  a { color: #1d4ed8; text-decoration: underline; }
   h1 { font-size: 18pt; margin: 0 0 7pt; page-break-after: avoid; }
   h2 { font-size: 14pt; margin: 12pt 0 4pt; page-break-after: avoid; }
   h3 { font-size: 12pt; margin: 10pt 0 3pt; page-break-after: avoid; }
@@ -65,7 +66,7 @@
     <tr><td><strong>Project management:</strong></td><td>https://pm.sduapp.pp.ua</td></tr>
     <tr><td><strong>Source code:</strong></td><td>https://github.com/daniyalbazarbek/JobFinder</td></tr>
   </table>
-  <div class="meta">Documentation version 1.0 · 7 December 2026</div>
+  <div class="meta">Documentation version 1.1 · 9 December 2026</div>
 </div>
 
 <!-- ================= TOC ================= -->
@@ -969,10 +970,12 @@ return [
   <table class="compact">
     <thead><tr><th>Artifact</th><th>Location</th></tr></thead>
     <tbody>
-      <tr><td>Working system</td><td>https://sduapp.pp.ua</td></tr>
-      <tr><td>Source code</td><td>https://github.com/daniyalbazarbek/JobFinder</td></tr>
-      <tr><td>PM sheet / user stories / QA</td><td>https://pm.sduapp.pp.ua</td></tr>
-      <tr><td>UI screenshots / mock-up repository</td><td>https://github.com/daniyalbazarbek/JobFinder/tree/dev/docs/project-8-documentation/assets/ui</td></tr>
+      <tr><td>Working system</td><td><a href="https://sduapp.pp.ua">https://sduapp.pp.ua</a></td></tr>
+      <tr><td>Presentation video (30%)</td><td><a href="https://youtu.be/hTuCEQwYrtw">https://youtu.be/hTuCEQwYrtw</a> — recorded project presentation</td></tr>
+      <tr><td>User story explanations</td><td><a href="https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC">Google Drive folder</a> — short video explanations of US1–US14</td></tr>
+      <tr><td>Source code</td><td><a href="https://github.com/daniyalbazarbek/JobFinder">https://github.com/daniyalbazarbek/JobFinder</a></td></tr>
+      <tr><td>PM sheet / user stories / QA</td><td><a href="https://pm.sduapp.pp.ua">https://pm.sduapp.pp.ua</a></td></tr>
+      <tr><td>UI screenshots / mock-up repository</td><td><a href="https://github.com/daniyalbazarbek/JobFinder/tree/dev/docs/project-8-documentation/assets/ui">UI screenshots folder</a></td></tr>
       <tr><td>Architecture diagram</td><td><code>assets/architecture.svg</code></td></tr>
       <tr><td>ER diagram</td><td><code>assets/er.svg</code></td></tr>
       <tr><td>Documentation source</td><td><code>documentation.html</code>, <code>documentation_template.html</code>, <code>build_docs.py</code></td></tr>
@@ -989,13 +992,16 @@ return [
     <thead><tr><th>Criterion</th><th>How this project addresses it</th><th>Evidence</th></tr></thead>
     <tbody>
       <tr><td>Accuracy — 50%</td><td>Requirements are traced to user stories, QA sheets and automated tests; delivery rules, statuses and permissions are enforced in code and database constraints.</td><td>Sections 1, 2, 7; Appendix B; 222 automated tests; PM sheet.</td></tr>
-      <tr><td>Attractiveness — 20%</td><td>Consistent public and authenticated UI, responsive mobile navigation, dark theme, clear cards and feedback; the presentation video covers the end-to-end journey.</td><td>Section 5 screenshots; video plan.</td></tr>
+      <tr><td>Attractiveness — 20%</td><td>Consistent public and authenticated UI, responsive mobile navigation, dark theme, clear cards and feedback; the presentation video covers the end-to-end journey.</td><td>Section 5 screenshots; recorded presentation video (Appendix D).</td></tr>
       <tr><td>Innovativeness — 15%</td><td>AI assistant, AI resume autofill, explainable matching, internships with academic profiles, student directory invitations and source-aware external content.</td><td>Sections 3, 6; US14–US18; code excerpts.</td></tr>
       <tr><td>Complexity — 10%</td><td>Layered architecture, JWT Web/API parity, two-sided workflow, chat with unread tracking, queued notifications, scheduler, external RSS adapter and Docker deployment.</td><td>Sections 3, 4, 6; architecture and ER diagrams.</td></tr>
       <tr><td>Prospective — 5%</td><td>Roadmap: invitation lifecycle, shortlists, semantic matching, research opportunities, admin moderation, accessibility and load testing.</td><td>Section 8 maintenance and next releases.</td></tr>
     </tbody>
   </table>
   <h2>E.1 Presentation video plan (30%)</h2>
+  <p><strong>Recorded presentation:</strong> <a href="https://youtu.be/hTuCEQwYrtw">https://youtu.be/hTuCEQwYrtw</a></p>
+  <p><strong>User story explanations:</strong> <a href="https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC">Google Drive folder</a> — the team explains each of the 14 planned stories in short videos.</p>
+  <p class="small">The table below is the storyboard the team used for the recording.</p>
   <table class="compact">
     <thead><tr><th>Part</th><th>Speaker</th><th>Content</th></tr></thead>
     <tbody>

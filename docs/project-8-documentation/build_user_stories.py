@@ -1027,6 +1027,8 @@ def render() -> str:
     add("  Git history was consolidated during the project, so a commit can span several stories.")
     add("- **Code excerpts** — extracted from the current source files when this document is")
     add("  generated. Methods are shown in full unless a note says that a fragment is trimmed.")
+    add("- **Presentation video** — <https://youtu.be/hTuCEQwYrtw>. Per-story walkthroughs are")
+    add("  collected in the [user story explanation folder](https://drive.google.com/drive/folders/1WZD82HwLDbAnqd8ueTDxGgTedo95bEZC).")
     add("")
     add("## Summary")
     add("")
